@@ -1,3 +1,10 @@
+# [1.70.0](https://github.com/bamiyanapp/examination/compare/v1.69.0...v1.70.0) (2026-12-05)
+
+
+### Features
+
+* **bot-stack:** 模擬面接の記録のプロンプトへ面接ノウハウを組み込む ([#818](https://github.com/bamiyanapp/examination/issues/818)) ([22c4e18](https://github.com/bamiyanapp/examination/commit/22c4e181fcc55e658060df263b43a43238f00b54)), closes [#814](https://github.com/bamiyanapp/examination/issues/814)
+
 # [1.69.0](https://github.com/bamiyanapp/examination/compare/v1.68.0...v1.69.0) (2026-12-05)
 
 
