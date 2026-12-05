@@ -2,7 +2,7 @@
 
 [面接ノウハウ](interview-knowledge.md)の作成で参照したWeb記事である。各記事は要約して使い、本文は転載していない。取得日は2026年12月5日である。
 
-## 参照した記事（26件）
+## 参照した記事（35件）
 
 | 区分 | URL |
 | --- | --- |
@@ -32,11 +32,23 @@
 | 受け方と注意 | https://www.tokyogakuen.co.jp/mensetsu/me05.html |
 | 先輩の体験談 | https://www.rieikai.com/ylp/7/ |
 | 子どもへの質問 | https://yuki-blog.site/interview-with-kids/ |
+| 親面接は練習量（note） | https://note.com/shomin_ojuken/n/n74dd0114fad7 |
+| 保護者の返答例の頻度（note） | https://note.com/somion2/n/n4dda07248145 |
+| 願書を暗記せず話す準備（note） | https://note.com/wcup5min/n/nded55cf0bb2a |
+| 父親の面接対策（note） | https://note.com/wisepath/n/n8c1fbde8aefa |
+| 子どもへの質問の回答（note） | https://note.com/ojukenpapa/n/nb4c77a7c3b72 |
+| 学校別の質問と回答例（note） | https://note.com/ojuken_study/n/na017cfd27077 |
+| 学校別の質問と回答例（note） | https://note.com/ojuken_study/n/n91a6960e1cb5 |
+| 父親の志望理由（note） | https://note.com/dadshift/n/n8eb4887334aa |
+| 国立の親子面接の解説（note） | https://note.com/pckidsschool/n/n7de8ace993ee |
 
 ## 取得の方法
 
-- 各ページを通常のHTTPアクセスで取得した。26件すべてが応答コード200だった
+- 各ページを通常のHTTPアクセスで取得した。26件すべてが応答コード200だった（note記事を除く）
 - 取得できなかったサイトは、除外している
+- note記事（9件）は、2026年12月5日に取得した。有料記事は、公開されている冒頭だけを使った。本文未確認の部分は反映していない
+- 次のnote記事は、取得できず、反映していない: https://note.com/futatsubusha/n/n4189036903f2（応答コード404）
+- 学校別の記事は、校名を載せず、傾向として一般化した（[Issue #822](https://github.com/bamiyanapp/examination/issues/822)）
 - 個別の記事の著作権は、各サイトに帰属する
 
 ## 家庭の記録の扱い
