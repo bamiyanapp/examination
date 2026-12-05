@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { ROLE_DESCRIPTIONS, DEFAULT_SITUATION, sanitizeFreeText, buildSystemPrompt, parseDualReply } from "./geminiConversation.js";
+import {
+  ROLE_DESCRIPTIONS,
+  DEFAULT_SITUATION,
+  sanitizeFreeText,
+  buildSystemPrompt,
+  buildSummaryPrompt,
+  parseDualReply,
+} from "./geminiConversation.js";
 
 // postJson・callGemini・summarizeMockInterviewはNode組み込みのhttpsモジュールを
 // requireで直接呼び出す。CommonJS requireで読み込まれるモジュールはvi.mockによる
@@ -108,5 +115,60 @@ describe("parseDualReply", () => {
   it("falls back when the parsed JSON is missing voice/text fields", () => {
     const raw = '{"foo": "bar"}';
     expect(parseDualReply(raw)).toEqual({ voice: raw, text: raw });
+  });
+});
+
+describe("buildSummaryPrompt（面接ノウハウの組み込み、examination#814）", () => {
+  const base = { situation: "小学校受験の面接", schoolCharacteristics: "", history: [], existingQuestions: [] };
+
+  it("本人には子ども向けのノウハウを渡し、保護者向けのノウハウを渡さない", () => {
+    const prompt = buildSummaryPrompt({ ...base, role: "本人" });
+    expect(prompt).toContain("【面接ノウハウ】");
+    expect(prompt).toContain("【子どもへの観点】");
+    expect(prompt).not.toContain("【保護者への観点】");
+  });
+
+  it("父・母には保護者向けのノウハウを渡し、子ども向けのノウハウを渡さない", () => {
+    for (const role of ["父", "母"]) {
+      const prompt = buildSummaryPrompt({ ...base, role });
+      expect(prompt).toContain("【保護者への観点】");
+      expect(prompt).not.toContain("【子どもへの観点】");
+    }
+  });
+
+  it("記録の書き方（全話者共通）と、優先度で絞る指示を含める", () => {
+    const prompt = buildSummaryPrompt({ ...base, role: "父" });
+    expect(prompt).toContain("【記録の書き方】");
+    expect(prompt).toContain("3〜5点に絞り");
+  });
+
+  it("志望先の特色を優先させ、ノウハウを断定的に当てはめない指示を含める", () => {
+    const prompt = buildSummaryPrompt({ ...base, role: "母", schoolCharacteristics: "自然体験を重視" });
+    expect(prompt).toContain("志望先の特色: 自然体験を重視");
+    expect(prompt).toContain("志望先の特色が示されている場合はそちらを優先し");
+  });
+
+  it("想定外の話者（ノウハウが無い）でも、ノウハウの節を足さずにプロンプトを作る", () => {
+    const prompt = buildSummaryPrompt({ ...base, role: "家族" });
+    expect(prompt).not.toContain("【面接ノウハウ】");
+    expect(prompt).toContain("よかった点");
+  });
+
+  it("ノウハウを足しても、JSON出力の形式指示が末尾に残る", () => {
+    const prompt = buildSummaryPrompt({ ...base, role: "本人" });
+    expect(prompt).toContain("出力は必ず次のJSON形式のみとし");
+    expect(prompt.trimEnd().endsWith("}]}")).toBe(true);
+  });
+
+  it("ノウハウを足しても、既存の質問一覧と会話内容を含める", () => {
+    const prompt = buildSummaryPrompt({
+      ...base,
+      role: "父",
+      history: [{ role: "assistant", content: "志望理由は？" }, { role: "user", content: "見学で感じたからです" }],
+      existingQuestions: [{ questionId: "q1", question: "志望理由は？" }],
+    });
+    expect(prompt).toContain("面接官: 志望理由は？");
+    expect(prompt).toContain("回答者: 見学で感じたからです");
+    expect(prompt).toContain("id: q1 / 質問: 志望理由は？");
   });
 });
