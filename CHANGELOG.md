@@ -1,3 +1,10 @@
+# [1.69.0](https://github.com/bamiyanapp/examination/compare/v1.68.0...v1.69.0) (2026-12-05)
+
+
+### Features
+
+* **bot-stack:** 面接ノウハウから話者別の知識を生成するスクリプトを追加する ([#815](https://github.com/bamiyanapp/examination/issues/815)) ([6f07a24](https://github.com/bamiyanapp/examination/commit/6f07a24f6ad55b28968636aadb82b82f69f9f83a)), closes [#814](https://github.com/bamiyanapp/examination/issues/814)
+
 # [1.68.0](https://github.com/bamiyanapp/examination/compare/v1.67.0...v1.68.0) (2026-11-27)
 
 
