@@ -34,6 +34,13 @@
 | [フィードバックの観点](interview-feedback-guidelines.md) | 助言の出し方と記録の型 |
 | [出典一覧](interview-knowledge-sources.md) | 参照したWeb記事のURL |
 
+## プロンプトへの組み込み
+
+- 設計は[Issue #812](https://github.com/bamiyanapp/examination/issues/812)にある
+- AIへ渡す話者別の知識は、`infra/bot-stack/functions/interviewKnowledge.generated.js`である
+- 本書の各文書を変えたら、`infra/bot-stack`で`npm run generate-knowledge`を実行して、生成物をコミットする
+- 実行を忘れると、同期テストがCIで失敗する
+
 ## 関連
 
 - [CI/CD仕様](cicd-pipeline-specification.md)
