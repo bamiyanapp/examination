@@ -1,0 +1,38 @@
+name: tmp-collect-knowledge
+# 一時workflow（examination#811）。取得後に削除する。
+# 本番の面談記録とWebページ本文を取得し、公開鍵で暗号化してアーティファクトに載せる。
+# 復号できるのは秘密鍵の保持者のみ。公開ログへは、件数とHTTPステータスしか出さない
+on:
+  push:
+    branches: [claude/interview-knowledge]
+    paths: [.github/workflows/tmp-collect-knowledge.yml, .github/tmp/**]
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: 依存をインストールする
+        working-directory: infra/bot-stack
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 取得して暗号化する
+        run: |
+          mkdir -p /tmp/out
+          node .github/tmp/collect.js /tmp/out
+          tar -C /tmp -czf /tmp/data.tgz out
+          openssl cms -encrypt -binary -aes256 -in /tmp/data.tgz -outform DER -out /tmp/data.cms .github/tmp/cert.pem
+          ls -l /tmp/data.cms | awk '{print $5" bytes (encrypted)"}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: knowledge-encrypted
+          path: /tmp/data.cms
+          retention-days: 1
