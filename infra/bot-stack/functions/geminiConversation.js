@@ -3,6 +3,8 @@
 const https = require("https");
 // deploy時に`npm run generate-config`が生成する（gitには含めない。.gitignore参照）
 const config = require("./configuration.json");
+// docs/interview-*.mdから生成した面接ノウハウ（話者別）。再生成: npm run generate-knowledge（examination#814）
+const { FEEDBACK_GUIDE, KNOWLEDGE_BY_ROLE } = require("./interviewKnowledge.generated.js");
 
 // gemini-2.0-flashはGoogle側で廃止(404 NOT_FOUND)されたため後継モデルに変更した
 // （examination#74）
@@ -222,6 +224,24 @@ async function callGemini(messages) {
 // 面接官への印象の生成もこの1回のGemini呼び出しに含める（examination#77要望3、
 // examination#147）。練習モード自体は引き続きAIが自由に質問を生成する方式
 // （examination#76）のままで、出題内容とテーブルの行は元々紐付いていないため、
+// 記録（サマリー）の評価・助言の根拠として、話者別の面接ノウハウを渡す（examination#814）。
+// 話者に対応する知識が無い場合（想定外のrole）は、何も足さない。学校ごとに評価は異なるため、
+// 志望先の特色が示されている場合はそちらを優先させ、一般論で断定させない
+function buildKnowledgeGuide(role) {
+  const knowledge = KNOWLEDGE_BY_ROLE[role];
+  if (!knowledge) return "";
+  return (
+    "サマリーの評価と助言は、次の面接ノウハウを踏まえてください。学校ごとに評価は異なるため、" +
+    "志望先の特色が示されている場合はそちらを優先し、ノウハウを断定的に当てはめないでください。" +
+    "改善点は優先度の高い3〜5点に絞り、理由と改善の方向をセットで示してください。\n\n" +
+    "【面接ノウハウ】\n" +
+    knowledge +
+    "\n\n【記録の書き方】\n" +
+    FEEDBACK_GUIDE +
+    "\n\n"
+  );
+}
+
 // 練習終了時にまとめて「今回の会話は既存のどの質問に対応するか」をAI自身に
 // 判定させる。別のGemini呼び出しを新設すると1日あたりのAI API上限
 // （aiApiLimit.js）を追加消費してしまうため、既存のサマリー生成と統合し
@@ -243,6 +263,7 @@ function buildSummaryPrompt({ role, situation, schoolCharacteristics, history, e
     "この会話を振り返り、模擬面接の記録として「よかった点」「改善が必要な点」「次回までのアクション」の" +
     "3項目で日本語のサマリーを作成してください。各項目は「・」で始まる箇条書きで、実際の発言内容に" +
     "具体的に触れながらまとめてください。\n\n" +
+    buildKnowledgeGuide(role) +
     "あわせて、この会話で実際にやり取りされた質問と回答のペアを抽出し、それぞれについて次を行ってください。\n" +
     "1. 下記の「既存の質問一覧」の中に同じ話題の質問が無いか確認する（あればそのidをmatchedQuestionIdとする。無ければnull）\n" +
     "2. 回答者の回答をもとに、より良い模範解答と、その回答が面接官にどう評価されるか（面接官への印象）を生成する\n" +
@@ -301,6 +322,7 @@ module.exports = {
   DEFAULT_SITUATION,
   sanitizeFreeText,
   buildSystemPrompt,
+  buildSummaryPrompt,
   callGemini,
   parseDualReply,
   summarizeMockInterview,
