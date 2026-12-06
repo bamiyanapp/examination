@@ -226,3 +226,18 @@ describe("validateSchool: GoogleマップのURL（mapUrl）", () => {
     for (const s of loadSchools()) expect(s.mapUrl, s.id).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
   });
 });
+
+describe("validateSchool: 年間の学費（cost。examination#986）", () => {
+  it("costは任意。円の整数と年度があれば正常", () => {
+    expect(validateSchool({ ...baseSchool(), cost: null })).toEqual([]);
+    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: null } })).toEqual([]);
+    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: 1200000, year: "2026年度", items: "授業料・施設費", note: "給食費は別" } })).toEqual([]);
+  });
+
+  it("金額が不正・年度なしは、エラー", () => {
+    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: 12.5, year: "2026年度" } })).toEqual(["cost.annualTotal: 0〜1000万の整数（円）またはnull"]);
+    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: -1, year: "2026年度" } })).toHaveLength(1);
+    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: 1200000 } })).toEqual(["cost.year: 金額の対象の年度が必要です"]);
+    expect(validateSchool({ ...baseSchool(), cost: [] })).toEqual(["cost: オブジェクトまたはnull"]);
+  });
+});

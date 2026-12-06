@@ -15,6 +15,8 @@ const MAX_WEIGHT = 5;
 const TOP_COUNT = 3;
 // 通学時間が上限を超えたとき、適合度が0になる超過の割合（上限の50%超過で0）
 const COMMUTE_FALLOFF = 0.5;
+// 年間の学費が、上限を超えたとき、上限の何割超で、適合度が0になるか（examination#986）
+const COST_FALLOFF = 0.5;
 
 const UNKNOWN = { fit: null, met: null };
 const result = (fit, met) => ({ fit, met });
@@ -38,6 +40,17 @@ const CONDITIONS = {
     evaluate: (school, ctx, { wanted = true }) => {
       const v = school.access.schoolBus?.available ?? null;
       return v === null ? UNKNOWN : binary(v === wanted);
+    },
+  },
+  // 年間の学費の上限（examination#986）。授業料・施設費など、毎年かかる費用の1年分（入学金など最初の費用は除く）。調べていない学校は、未確認
+  annualCost: {
+    label: "年間の学費",
+    validate: (p) => Number.isFinite(p.maxYen) && p.maxYen > 0,
+    evaluate: (school, ctx, { maxYen }) => {
+      const total = school.cost?.annualTotal ?? null;
+      if (total === null) return UNKNOWN;
+      if (total <= maxYen) return result(1, true);
+      return result(Math.max(0, 1 - (total - maxYen) / (maxYen * COST_FALLOFF)), false);
     },
   },
   // 給食の有無（examination#982）。学校が提供する「給食」だけを、ありとする。注文制（お弁当の注文）・なしは、なし。調べていない学校は、未確認

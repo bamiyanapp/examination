@@ -170,6 +170,22 @@ function validateImage(image, errors) {
 }
 
 // GoogleマップのURL（結果カードのリンク）。Maps URL（https://www.google.com/maps/...）のみ
+// 年間の学費（examination#986）。授業料・施設費など、毎年かかる費用の1年分。入学金など最初の費用は含めない。
+// annualTotal: 円（整数）、year: 対象の年度、items: 含めた費目の内訳、note: 含めなかった費目など
+function validateCost(cost, errors) {
+  if (cost === undefined || cost === null) return;
+  if (typeof cost !== "object" || Array.isArray(cost)) {
+    errors.push("cost: オブジェクトまたはnull");
+    return;
+  }
+  const total = cost.annualTotal ?? null;
+  if (total !== null && !(Number.isInteger(total) && total >= 0 && total <= 10000000)) errors.push("cost.annualTotal: 0〜1000万の整数（円）またはnull");
+  for (const key of ["year", "items", "note"]) {
+    if (!isNullOrString(cost[key] ?? null)) errors.push(`cost.${key}: 文字列またはnull`);
+  }
+  if (total !== null && !cost.year) errors.push("cost.year: 金額の対象の年度が必要です");
+}
+
 function validateMapUrl(mapUrl, errors) {
   if (mapUrl === undefined || mapUrl === null) return;
   if (typeof mapUrl !== "string" || mapUrl.length > 500 || !/^https:\/\/www\.google\.com\/maps\/[^\s]*$/.test(mapUrl)) {
@@ -199,6 +215,7 @@ function validateSchool(school) {
   validateImage(school.image, errors);
   validatePlaceId(school.placeId, errors);
   validateMapUrl(school.mapUrl, errors);
+  validateCost(school.cost, errors);
   validateCoverage(school, new Set(validateSources(school.sources, errors)), errors);
   return errors;
 }

@@ -23,6 +23,9 @@ interface SchoolItem {
   stations: Station[];
   schoolBus: boolean;
   lunch: string | null;
+  annualCost: number | null;
+  costYear: string | null;
+  costNote: string | null;
   internalRate: number | null;
   capacity: string | null;
   exams: string[];
@@ -64,7 +67,7 @@ function SchoolCard({ school }: { school: SchoolItem }) {
         {school.summary && <div className="small mt-1">{school.summary}</div>}
         {school.stations.length > 0 && <div className="small mt-1">最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>}
         <div className="small">
-          {[school.schoolBus && "スクールバスあり", school.lunch && `昼食: ${school.lunch}`, school.internalRate !== null && `内部進学 約${school.internalRate}%`, school.capacity && `募集: ${school.capacity}`]
+          {[school.schoolBus && "スクールバスあり", school.lunch && `昼食: ${school.lunch}`, typeof school.annualCost === "number" && `年間の学費 約${Math.round(school.annualCost / 10000)}万円（${school.costYear}）`, school.internalRate !== null && `内部進学 約${school.internalRate}%`, school.capacity && `募集: ${school.capacity}`]
             .filter(Boolean)
             .join(" / ")}
         </div>
