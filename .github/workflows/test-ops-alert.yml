@@ -1,0 +1,36 @@
+name: Test ops alert to LINE
+
+# 運用アラート（OpsAlertTopic → opsAlertToLine → 管理者のLINE）の経路を確認する（examination#866）。
+# SNSトピックへテスト文を1件送る。管理者のLINEに届けば、経路は正常。メールにも届く（購読は残してある）。
+# 手動実行のみ。AWS CLIが使えないスマホから、経路を確認するための診断用
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          # bot-stackはus-east-1に統一済み（examination#63）
+          aws-region: us-east-1
+
+      - name: Publish a test message to the ops alert topic
+        run: |
+          arn=$(aws sns list-topics --query "Topics[?ends_with(TopicArn, ':examination-bot-prod-ops-alert')].TopicArn | [0]" --output text)
+          if [ -z "$arn" ] || [ "$arn" = "None" ]; then
+            echo "SNSトピックが見つかりません" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          aws sns publish --topic-arn "$arn" --message "疎通テスト（GitHub Actionsから送信）" --output text
+          {
+            echo "### 運用アラートのテストを送信しました"
+            echo ""
+            echo "管理者のLINEに「【システム通知】疎通テスト」が届けば、経路は正常です。"
+          } >> "$GITHUB_STEP_SUMMARY"

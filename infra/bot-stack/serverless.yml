@@ -204,12 +204,22 @@ functions:
           path: /internal/delete-family-data
           method: POST
 
+  # 運用アラート（CloudWatchアラーム → OpsAlertTopic）を、管理者のLINEへ通知する（examination#866）。
+  # 通知先は、ADMIN_NOTIFY_EMAIL（新しい家族の登録通知と同じ管理者）。メールの通知は、そのまま残る
+  opsAlertToLine:
+    handler: functions/opsAlertToLine.handler
+    memorySize: 128
+    timeout: 15
+    events:
+      - sns:
+          arn: !Ref OpsAlertTopic
+
 resources:
   Resources:
     # Lambdaのサイレント障害検知（examination#604、dev-standards/docs/
     # ops-monitoring-pattern.md）。LINE通知用の運用監視専用チャンネルが未整備のため
-    # （examination#604）、暫定で通知先をメール（SNSのEmail protocol）にする。
-    # LINEチャンネル整備後はSubscriptionのProtocol/Endpointを切り替える想定
+    # （examination#604）、通知先はメール（SNSのEmail protocol）にしている。
+    # 管理者のLINEへも、opsAlertToLine（SNS購読のLambda）で通知する（examination#866）
     OpsAlertTopic:
       Type: AWS::SNS::Topic
       Properties:
@@ -505,6 +515,25 @@ resources:
         Dimensions:
           - Name: FunctionName
             Value: !Ref NotifyFamilyCreatedLambdaFunction
+        Statistic: Sum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 1
+        ComparisonOperator: GreaterThanOrEqualToThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Ref OpsAlertTopic
+
+    # 通知用Lambda自身のエラー（LINEへ送れなかった等）。メールへ届くため、LINEの通知が止まっても気づける
+    OpsAlertToLineErrorsAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-opsAlertToLine-errors
+        Namespace: AWS/Lambda
+        MetricName: Errors
+        Dimensions:
+          - Name: FunctionName
+            Value: !Ref OpsAlertToLineLambdaFunction
         Statistic: Sum
         Period: 300
         EvaluationPeriods: 1
