@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { MENU_ITEMS, MENU_REPLY, menuQuickReply, toMessage } = require("./lineMenu");
+const { PRACTICE_ROLE_CHOICES, MENU_ITEMS, MENU_REPLY, menuQuickReply, toMessage } = require("./lineMenu");
 
 describe("lineMenu", () => {
   it("文字列の返信は、ボタンなしのテキストメッセージにする", () => {
@@ -41,5 +41,11 @@ describe("lineMenu", () => {
     expect(items).toHaveLength(13);
     expect(items[0].action.label).toHaveLength(20);
     expect(items[0].action.text).toHaveLength(30);
+  });
+
+  it("面接練習の「誰向けか」は、本人・父・母のボタンになる（examination#926）", () => {
+    expect(PRACTICE_ROLE_CHOICES).toEqual(["本人", "父", "母"]);
+    const message = toMessage({ text: "誰の面接練習をしますか？", choices: PRACTICE_ROLE_CHOICES });
+    expect(message.quickReply.items.map((i) => i.action.text)).toEqual(["本人", "父", "母"]);
   });
 });
