@@ -22,12 +22,19 @@ async function issueVoiceToken(): Promise<string | null> {
 // LINE公式アカウントのID（examination#229）。app/line-link/のLINE_BOT_URLと同じ値。
 // アプリは独立ビルドのため共有できない。変更時は両方を更新する
 const LINE_BOT_ID = "@206epxcr";
-// 「学校選び」を入力済みにしたトークを開く（小学校選びサポート。examination#825）
-const SCHOOL_SELECTION_KEYWORD = "学校選び";
 
 const SECTIONS = [
   {
-    title: "教育",
+    // 小学校選びサポート（examination#825）。学校情報を見て、条件を決め、前回選んだ候補（おすすめの学校）を見る
+    title: "小学校選び",
+    links: [
+      { label: "学校情報一覧", href: "/education/school-list/" },
+      { label: "条件設定", href: "/settings/school-conditions/" },
+      { label: "前回選んだ候補（おすすめの学校）", href: "/education/school-results/" },
+    ],
+  },
+  {
+    title: "面接練習",
     links: [
       { label: "概要", href: "/education/" },
       { label: "想定問答", href: "/education/interview-questions/" },
@@ -36,22 +43,9 @@ const SECTIONS = [
     ],
   },
   {
-    // 小学校選びサポート（examination#825）。条件を決め、前回選んだ候補（おすすめの学校）を見る
-    title: "学校選び",
-    links: [
-      { label: "学校情報一覧", href: "/education/school-list/" },
-      { label: "条件設定", href: "/settings/school-conditions/" },
-      { label: "前回選んだ候補（おすすめの学校）", href: "/education/school-results/" },
-    ],
-  },
-  {
     title: "LINE",
     links: [
       { label: "LINE botを開く", href: `https://line.me/R/ti/p/${LINE_BOT_ID}` },
-      {
-        label: "小学校選びをLINEで始める",
-        href: `https://line.me/R/oaMessage/${LINE_BOT_ID}/?${encodeURIComponent(SCHOOL_SELECTION_KEYWORD)}`,
-      },
     ],
   },
   {
