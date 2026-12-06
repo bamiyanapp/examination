@@ -1,0 +1,99 @@
+{
+  "id": "st-cecilia-shogakko",
+  "name": "聖セシリア小学校",
+  "aliases": [],
+  "area": "神奈川県大和市",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": "カトリック"
+  },
+  "philosophy": {
+    "summary": "カトリック精神に基づき、表現・体験・個を生かす教育で、知育・徳育・体育を育てる",
+    "tags": [
+      "宗教教育",
+      "表現・芸術",
+      "少人数"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "南林間",
+        "line": "小田急江ノ島線",
+        "walkMinutes": 7
+      },
+      {
+        "station": "中央林間",
+        "line": "小田急江ノ島線・東急田園都市線",
+        "walkMinutes": 12
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": "学校運営の放課後スクール・放課後活動（セシリアジュニアアカデミー）あり"
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "お弁当の注文システムあり"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "女子のほとんどは系列中へ内部推薦で進学",
+    "juniorHighExamSupport": null,
+    "note": "男子は他校へ進学。他校（お茶の水女子大附属中など）へ進む例もある。内部進学率は未確認"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "第1回 男女30名・第2回 男女5名・第3回 男女5名",
+    "fee": 20000,
+    "exams": [
+      "ペーパー",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "第1回 出願 9月14日〜10月13日・考査 10月20日／第2回 出願 10月29日〜11月17日・考査 11月19日／第3回（総合型）出願 12月23日〜1月20日・考査 1月23日。合格発表は考査当日WEB",
+    "note": "選抜方法は、ペーパー・行動観察・受験者面接・親子面接。第1回は一般選抜と総合型選抜。WEB出願のみ。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140778",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy",
+        "access",
+        "life",
+        "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140778?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "life"
+      ]
+    }
+  ]
+}
