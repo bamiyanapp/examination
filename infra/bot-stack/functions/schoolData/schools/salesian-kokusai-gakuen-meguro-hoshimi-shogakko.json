@@ -1,0 +1,62 @@
+{
+  "id": "salesian-kokusai-gakuen-meguro-hoshimi-shogakko",
+  "name": "サレジアン国際学園目黒星美小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "愛情から信頼が生まれ、信頼から教育が生まれる。休み時間も先生と過ごす",
+    "tags": [
+      "情操・心の教育"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "なし",
+      "daysPerWeek": null,
+      "note": "パンの注文は可と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": null,
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life"
+      ]
+    }
+  ]
+}

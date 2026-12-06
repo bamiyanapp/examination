@@ -1,0 +1,65 @@
+{
+  "id": "caritas-shogakko",
+  "name": "カリタス小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "校訓は「愛」。フランス語と、発意から省察までのサイクルで考える力を伸ばす",
+    "tags": [
+      "国際・語学",
+      "探究・科学",
+      "情操・心の教育"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 5,
+      "note": null
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "男子は全員外部進学",
+    "juniorHighExamSupport": null,
+    "note": "男子は全員外部と聞き取り。女子の扱いは要確認"
+  },
+  "admission": {
+    "year": null,
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

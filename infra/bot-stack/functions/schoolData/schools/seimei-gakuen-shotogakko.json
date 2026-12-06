@@ -1,0 +1,63 @@
+{
+  "id": "seimei-gakuen-shotogakko",
+  "name": "清明学園初等学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "子どもと共に生き、子どもを生かし、子どもを通じて生きる",
+    "tags": [
+      "個性尊重"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": false,
+      "note": null
+    },
+    "lunch": {
+      "type": "なし",
+      "daysPerWeek": null,
+      "note": null
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "高校受験が中心",
+    "juniorHighExamSupport": null,
+    "note": "中学受験ではなく高校受験と聞き取り。要確認"
+  },
+  "admission": {
+    "year": null,
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

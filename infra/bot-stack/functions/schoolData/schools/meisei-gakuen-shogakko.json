@@ -1,0 +1,65 @@
+{
+  "id": "meisei-gakuen-shogakko",
+  "name": "明星学園小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "個性尊重・自主自立・自由平等。本物を追求する授業と、英語・留学の機会",
+    "tags": [
+      "個性尊重",
+      "自主・自立",
+      "国際・語学"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "校内販売ありと聞き取り"
+    },
+    "uniform": "なし"
+  },
+  "progression": {
+    "internalRate": 84,
+    "internalRateScope": null,
+    "attitude": "内部進学が大半",
+    "juniorHighExamSupport": null,
+    "note": "約84%と聞き取り。年度で変わるため、最新の公式資料で要確認"
+  },
+  "admission": {
+    "year": null,
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
