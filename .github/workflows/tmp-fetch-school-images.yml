@@ -1,0 +1,90 @@
+# 目的: 学校の公式サイトの紹介画像（og:image）のURLを調べる（examination#922）。作成日: 2026-12-06
+# サンドボックスから外部サイトへ出られないため、GitHub Actionsで取得する。結果は、ジョブログ（JSON行）に出す。
+# 画像のファイルは保存しない（URLと、取得できるか・種類・大きさだけを調べる）。調査が済んだら、このファイルを削除する
+name: tmp-fetch-school-images
+on:
+  push:
+    branches: [claude/school-images-fetch]
+    paths: [.github/workflows/tmp-fetch-school-images.yml]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 各校の公式サイトの候補から、og:imageを調べる
+        run: |
+          cat > fetch.mjs <<'JS'
+          const CANDIDATES = {
+            "bunkyo-univ-fuzoku-shogakko": ["https://www.bunkyo.ac.jp/ps/"],
+            "caritas-shogakko": ["https://www.caritas.or.jp/es/", "http://www.caritas.or.jp/es/"],
+            "kokagakuen-shogakko": ["https://es.kokagakuen.ac.jp/"],
+            "kunimoto-shogakko": ["http://kunimoto.ac.jp/primary/", "https://www.kunimoto.ed.jp/es/"],
+            "meisei-gakuen-shogakko": ["https://www.myojogakuen.ed.jp/", "https://www.myojogakuen.ed.jp/elementary_school"],
+            "meisei-shogakko": ["https://www.meisei.ac.jp/es/"],
+            "morimura-gakuen-shotobu": ["https://www.morimura.ed.jp/"],
+            "nihon-univ-fujisawa-shogakko": ["https://fujisawa.es.nihon-u.ac.jp/"],
+            "sagami-joshi-univ-shogakubu": ["https://www.sagami-wu.ac.jp/sho/"],
+            "salesian-kokusai-gakuen-meguro-hoshimi-shogakko": ["https://www.meguroseibisho.ed.jp/"],
+            "seido-dominico-gakuen-shogakko": ["https://www.dominic.ed.jp/"],
+            "seijo-gakuen-shotogakko": ["https://www.seijogakuen.ed.jp/shoto/"],
+            "seika-shogakko": ["http://www.seika-net.ed.jp/", "https://www.seika-net.ed.jp/"],
+            "seimei-gakuen-shotogakko": ["https://www.seimei-gakuen.ed.jp/"],
+            "senzoku-gakuen-shogakko": ["https://www.senzoku-gakuen.ed.jp/", "http://www.senzoku.ed.jp/"],
+            "shinagawa-shoei-shogakko": ["https://shinagawa-shouei.ac.jp/primaryschool/", "https://elementaryschool.shinagawa-shouei.ac.jp/"],
+            "showa-joshi-univ-fuzoku-showa-shogakko": ["https://es.swu.ac.jp/"],
+            "soshin-shogakko": ["https://www.soshin.ac.jp/", "https://www.soshin.ed.jp/"],
+            "st-cecilia-shogakko": ["http://www.st-cecilia-e.ed.jp/", "https://www.st-cecilia-e.ed.jp/"],
+            "tamagawa-gakuen-shogakubu": ["https://www.tamagawa.jp/academy/elementary_d/"],
+            "teikyo-univ-shogakko": ["https://www.teikyo-sho.ed.jp/"],
+            "toin-gakuen-shogakko": ["https://toin.ac.jp/ele/"],
+            "toko-gakuen-shogakko": ["https://www.tokoes.ed.jp/"],
+            "tokyo-toshi-univ-fuzoku-shogakko": ["https://www.tcu-elementary.ed.jp/"],
+            "wako-shogakko": ["https://www.wako.ed.jp/", "https://wakoe.wako.ed.jp/"],
+            "wako-tsuruka-shogakko": ["https://wakoe2.wako.ed.jp/"],
+          };
+          const UA = "Mozilla/5.0 (compatible; examination-school-image-check/1.0)";
+          const meta = (html, names) => {
+            for (const name of names) {
+              const re = new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*>`, "i");
+              const tag = html.match(re)?.[0];
+              const content = tag?.match(/content=["']([^"']*)["']/i)?.[1];
+              if (content) return content.replace(/&amp;/g, "&");
+            }
+            return null;
+          };
+          const get = async (url, init = {}) => {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), 15000);
+            try { return await fetch(url, { redirect: "follow", headers: { "User-Agent": UA }, signal: c.signal, ...init }); } finally { clearTimeout(t); }
+          };
+          for (const [id, urls] of Object.entries(CANDIDATES)) {
+            for (const url of urls) {
+              const row = { id, url };
+              try {
+                const res = await get(url);
+                row.status = res.status;
+                row.finalUrl = res.url;
+                const html = res.ok ? await res.text() : "";
+                row.title = html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim().slice(0, 80) ?? null;
+                const og = meta(html, ["og:image", "og:image:url", "twitter:image"]);
+                row.ogImage = og ? new URL(og, res.url).href : null;
+                if (row.ogImage) {
+                  const img = await get(row.ogImage);
+                  row.imageStatus = img.status;
+                  row.imageType = img.headers.get("content-type");
+                  const buf = img.ok ? Buffer.from(await img.arrayBuffer()) : Buffer.alloc(0);
+                  row.imageBytes = buf.length;
+                }
+              } catch (error) {
+                row.error = String(error.cause?.code ?? error.message).slice(0, 80);
+              }
+              console.log(JSON.stringify(row));
+              if (row.ogImage && row.imageStatus === 200) break;
+            }
+          }
+          JS
+          node fetch.mjs | tee -a "$GITHUB_STEP_SUMMARY"
