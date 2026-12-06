@@ -12,6 +12,14 @@ resources:
   # 未設定（Secretが無い）のまま、デプロイが失敗して、Googleログインまで止まることを避ける
   Conditions:
     HasLineLogin: !Not [!Equals ["${env:LINE_LOGIN_CLIENT_ID, ''}", ""]]
+    # クライアント（UserPoolClient）に、LINEを加えるか。LINEのIdPが、すでに存在するときだけ、trueにする
+    # （cd.ymlが、パラメータ lineInClient で渡す）。クライアントとIdPを同じデプロイで作ると、
+    # 作成順が不定で、「The provider LINE does not exist」で失敗する。条件付きリソースへのDependsOnは、
+    # LINEが無効のとき、テンプレートごと拒否される（#878）ため、使えない。そのため、IdPを先に作る回と、
+    # クライアントに加える回を、cd.ymlで分ける（examination#872）
+    LineInClient: !And
+      - !Condition HasLineLogin
+      - !Equals ["${param:lineInClient, 'false'}", "true"]
 
   Resources:
     UserPool:
@@ -84,7 +92,7 @@ resources:
         UserPoolId: !Ref UserPool
         GenerateSecret: true
         SupportedIdentityProviders: !If
-          - HasLineLogin
+          - LineInClient
           - - Google
             - LINE
           - - Google
