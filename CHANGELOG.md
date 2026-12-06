@@ -1,3 +1,10 @@
+# [1.105.0](https://github.com/bamiyanapp/examination/compare/v1.104.0...v1.105.0) (2026-12-06)
+
+
+### Features
+
+* **school-list:** 学校情報の一覧画面を追加し、トップの「学校選び」に載せる ([#975](https://github.com/bamiyanapp/examination/issues/975)) ([7bffd4b](https://github.com/bamiyanapp/examination/commit/7bffd4b0c1513e502c99d4c36cadf27b63ac42d1)), closes [#973](https://github.com/bamiyanapp/examination/issues/973) [#973](https://github.com/bamiyanapp/examination/issues/973)
+
 # [1.104.0](https://github.com/bamiyanapp/examination/compare/v1.103.0...v1.104.0) (2026-12-06)
 
 
