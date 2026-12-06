@@ -401,6 +401,9 @@ function lineUnlinkedResponse() {
 // 閲覧・追加・削除は自分の所属家族のメンバーに限定する（examination#243）。
 // 家族の新規作成は招待制ではなく公開登録制のため（examination#258）、この
 // APIに招待関連の操作は無い
+// 既存ロジックのテスト未整備のため、lint導入時点（examination#402）では
+// 挙動を変えるリファクタリングは見送る
+// eslint-disable-next-line complexity, sonarjs/cognitive-complexity
 async function handleAdminEmailsApi(request) {
   const payload = await verifyIdTokenFromCookie(request);
   if (!payload) {
@@ -614,9 +617,6 @@ async function handleVoiceTokenApi(request) {
   return jsonResponse(200, "OK", { token, expiresInSeconds: VOICE_TOKEN_TTL_SECONDS });
 }
 
-// 既存ロジックのテスト未整備のため、lint導入時点（examination#402）では
-// 挙動を変えるリファクタリングは見送る
-// eslint-disable-next-line complexity, sonarjs/cognitive-complexity
 const LINE_AUTO_COOKIE = "line_auto";
 const LINE_AUTO_COOKIE_SECONDS = 300;
 
