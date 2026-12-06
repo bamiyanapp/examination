@@ -80,9 +80,11 @@ describe("runSchoolConversation: 会話と保存", () => {
     const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
     withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }));
     const r = await run("結果", idle);
-    expect(r.reply).toContain("a小学校");
     expect(r.reply).toContain("必須を満たさず");
     expect(r.reply).toContain("b小学校（設置形態）");
+    // 上位校は、カード（Flexメッセージ）で出す
+    expect(r.flex.contents.contents).toHaveLength(1);
+    expect(JSON.stringify(r.flex)).toContain("a小学校");
     const puts = ddbMock.commandCalls(PutItemCommand);
     expect(puts).toHaveLength(1);
     const results = JSON.parse(puts[0].args[0].input.Item.resultsJson.S);
@@ -95,6 +97,21 @@ describe("runSchoolConversation: 会話と保存", () => {
   it("「結果」: 条件が未設定のときは、保存しない", async () => {
     withSelection(savedItem());
     await run("結果", idle);
+    expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+  });
+
+  it("開始: 履歴があれば、前回の結果をカードで出す。保存はしない（examination#925）", async () => {
+    const previous = {
+      computedAt: "2026-12-06T03:05:00.000Z",
+      nearestStation: "喜多見",
+      conditions: [],
+      top3: [{ schoolId: "a", name: "前回の学校", score: 50, coverage: 1, unknownMust: [], commute: null, image: null, sourceUrl: null, breakdown: [] }],
+      excluded: [],
+    };
+    withSelection(savedItem({ resultsJson: { S: JSON.stringify([previous]) } }));
+    const r = await run("学校選び", null);
+    expect(r.reply).toContain("前回の選定結果（12/6 12:05）");
+    expect(JSON.stringify(r.flex)).toContain("前回の学校");
     expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
   });
 
@@ -113,7 +130,8 @@ describe("runSchoolConversation: 会話と保存", () => {
     const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
     withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }));
     const r = await runSchoolConversation({ text: "結果", state: idle, email: "e", familySlug: "tanaka", callModel: async () => "{}" });
-    expect(r.reply).toContain("【条件に合う上位3校】");
+    expect(r.reply).toContain("【上位3校は、上のカードです】");
+    expect(r.flex.contents.contents).toHaveLength(3);
   });
 });
 

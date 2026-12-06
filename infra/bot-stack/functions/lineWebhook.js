@@ -24,7 +24,7 @@ const { saveQuestion, queryQuestionsByTargetPerson, applyReconciliationResults }
 // 小学校選びサポート（examination#825・#833）。会話の中身は schoolBot.js、保存・概算は schoolBotRunner.js
 const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner");
 // 「メニュー」のボタン（examination#860）
-const { MENU_KEYWORD, MENU_REPLY, toMessage } = require("./lineMenu");
+const { MENU_KEYWORD, MENU_REPLY, PRACTICE_ROLE_CHOICES, toMessages } = require("./lineMenu");
 
 // LINEはbotとのトーク画面のみで完結する体験を期待されやすく、案内メッセージに
 // 経路の名称（「設定 → LINE連携」）だけでなく実際にタップできるURLを含める
@@ -59,7 +59,7 @@ function replyMessage(replyToken, reply) {
     "api.line.me",
     "/v2/bot/message/reply",
     { Authorization: `Bearer ${config.lineChannelAccessToken}` },
-    { replyToken, messages: [toMessage(reply)] }
+    { replyToken, messages: toMessages(reply) }
   );
 }
 
@@ -165,7 +165,7 @@ const PRACTICE_EXIT_PATTERN = /^(終了|やめる|やめます|おわり|終わ�
 
 async function handlePracticeAskRole(lineUserId) {
   await saveSession(lineUserId, { mode: "practice_select_role" });
-  return "誰の面接練習をしますか？「本人」「父」「母」のいずれかを送ってください。";
+  return { text: "誰の面接練習をしますか？下のボタンから選んでください。", choices: PRACTICE_ROLE_CHOICES };
 }
 
 // シチュエーション・志望先の特色・その他前提情報はプロフィール編集画面
@@ -177,7 +177,7 @@ async function handlePracticeAskRole(lineUserId) {
 async function handlePracticeRoleSelected(lineUserId, text, email, familySlug) {
   const role = ROLE_ALIASES[text.trim()];
   if (!role) {
-    return "「本人」「父」「母」のいずれかを送ってください。";
+    return { text: "「本人」「父」「母」のいずれかを選んでください。", choices: PRACTICE_ROLE_CHOICES };
   }
   const { situation, schoolCharacteristics, otherContext } = await getFamilyProfile(familySlug);
   // 対象者の事前登録済み想定問答を練習開始時に一度だけ取得し、練習中は
@@ -267,7 +267,7 @@ async function handlePracticeTurn(lineUserId, session, text, email) {
 
 // 小学校選びの会話（examination#833）。state が null なら、新しく始める。会話が終われば、セッションを消す
 async function handleSchool(lineUserId, schoolState, text, email, familySlug) {
-  const { reply, state, choices } = await runSchoolConversation({
+  const { reply, state, choices, flex } = await runSchoolConversation({
     text,
     state: schoolState ?? null,
     email,
@@ -280,6 +280,7 @@ async function handleSchool(lineUserId, schoolState, text, email, familySlug) {
     await saveSession(lineUserId, { mode: "school", schoolState: state });
   }
   // 質問ごとの選択肢（クイックリプライ）を付ける。選択肢がなければ、文字列のまま返す
+  if (flex) return { text: reply, choices, flex };
   return choices && choices.length > 0 ? { text: reply, choices } : reply;
 }
 

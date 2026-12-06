@@ -191,11 +191,14 @@ function formatSchool(entry, rank) {
 }
 
 // 結果の文面。点数は、確認できた条件だけで計算している。データに無い項目は「未確認」と示す
-function formatResults({ result, selection }) {
+function formatResults({ result, selection, compact = false }) {
   if (selection.conditions.length === 0) return "条件が未設定です。「条件」と送って、条件を決めてください。";
   const lines = [];
   if (result.top3.length === 0) {
     lines.push("必須の条件を満たす学校が、見つかりませんでした。");
+  } else if (compact) {
+    // カード（結果の上位校）を別のメッセージで出すため、ここでは、補足だけを出す
+    lines.push(`【上位${result.top3.length}校は、上のカードです】`);
   } else {
     lines.push(`【条件に合う上位${result.top3.length}校】`, ...result.top3.map((e, i) => formatSchool(e, i + 1)));
   }
@@ -217,7 +220,10 @@ function formatResults({ result, selection }) {
 
 // 「結果」を保存する形にする（examination#919）。アプリの画面は、これを読むだけで、再計算しない。
 // 条件・最寄駅は、そのときの値を残す（後で条件を変えても、過去の結果の意味が分かるように）
-function buildResultSnapshot({ result, selection }) {
+function buildResultSnapshot({ result, selection, schools = [] }) {
+  const byId = new Map(schools.map((school) => [school.id, school]));
+  // 出典のリンク: 公式サイトの画像のページがあればそれ、無ければ、学校データの最初のweb出典
+  const sourceUrlOf = (id) => byId.get(id)?.sources?.find((src) => src.type === "web" && /^https:\/\//.test(src.url ?? ""))?.url ?? null;
   const labelOf = (key) => LABELS[key] ?? key;
   const commuteOf = (id) => {
     const entry = selection.commute?.[id];
@@ -233,10 +239,21 @@ function buildResultSnapshot({ result, selection }) {
       coverage: e.coverage,
       unknownMust: e.unknownMust.map(labelOf),
       commute: commuteOf(e.schoolId),
+      image: byId.get(e.schoolId)?.image ?? null,
+      sourceUrl: sourceUrlOf(e.schoolId),
       breakdown: e.breakdown.map((b) => ({ label: b.label, kind: b.kind, status: b.status, points: b.points ?? null })),
     })),
     excluded: result.excluded.slice(0, 10).map((e) => ({ name: e.name, reasons: e.reasons.map((r) => r.label) })),
   };
+}
+
+// 保存した日時（ISO）を、日本時間の「月/日 時:分」にする
+function formatJst(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "日時不明";
+  const parts = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("month")}/${get("day")} ${get("hour")}:${get("minute")}`;
 }
 
 function computeResults({ selection, schools }) {
@@ -258,7 +275,7 @@ function parseLevel(text) {
 
 const LEVEL_PROMPT = `「必須」か「希望」を送ってください。希望は、重みを${MIN_WEIGHT}〜${MAX_WEIGHT}で付けられます。（例: 希望4。数字なしは${DEFAULT_WEIGHT}）`;
 const base = (state) => ({ step: "menu", condIndex: 0, pending: null, skipped: [], ...state });
-const stay = (reply, state, extra = {}) => ({ reply, state, patch: null, action: null, snapshot: null, ...extra });
+const stay = (reply, state, extra = {}) => ({ reply, state, patch: null, action: null, snapshot: null, previous: null, ...extra });
 
 // 次に聞く条件の位置を返す。保存済みの条件と、今回スキップした条件は、聞かない
 function nextQuestionIndex(from, conditions, skipped) {
@@ -327,8 +344,10 @@ function handleCommand(command, state, selection, schools) {
     default: {
       const result = computeResults({ selection, schools });
       // 条件が未設定のときは、結果が無いので、保存しない
-      const snapshot = selection.conditions.length > 0 ? buildResultSnapshot({ result, selection }) : null;
-      return stay(formatResults({ result, selection }), base({ ...state, step: "menu" }), { snapshot });
+      const snapshot = selection.conditions.length > 0 ? buildResultSnapshot({ result, selection, schools }) : null;
+      // 上位校があれば、カード（snapshot）を別に出すため、文面は、補足だけにする
+      const compact = snapshot !== null && snapshot.top3.length > 0;
+      return stay(formatResults({ result, selection, compact }), base({ ...state, step: "menu" }), { snapshot });
     }
   }
 }
@@ -371,7 +390,10 @@ function handleSchoolMessage({ text, state, selection, schools }) {
     if (!selection.nearestStation) {
       return stay("小学校選びサポートです。最初に、最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ step: "station" }));
     }
-    return stay(`${formatSettings(selection)}\n\n${MENU}`, base());
+    // 過去に選定済みなら、最初に前回の結果（カード）を出す（examination#925）。再計算も保存もしない
+    const previous = selection.results?.[0] ?? null;
+    const head = previous ? `前回の選定結果（${formatJst(previous.computedAt)}）を、上のカードに出しました。\n選び直すときは「結果」、条件を変えるときは「条件」と送ってください。\n\n` : "";
+    return stay(`${head}${formatSettings(selection)}\n\n${MENU}`, base(), { previous });
   }
   const current = base(state);
   if (GLOBAL_COMMANDS.has(input)) return handleCommand(input, current, selection, schools);

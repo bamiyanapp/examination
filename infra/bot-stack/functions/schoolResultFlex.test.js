@@ -1,0 +1,72 @@
+import { describe, it, expect } from "vitest";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { buildResultFlex } = require("./schoolResultFlex");
+
+const school = (over = {}) => ({
+  schoolId: "a",
+  name: "A小学校",
+  score: 80,
+  coverage: 0.5,
+  unknownMust: ["通学時間"],
+  commute: { minutes: 35, status: "地図で算出" },
+  image: null,
+  sourceUrl: null,
+  breakdown: [
+    { label: "共学", kind: "want", status: "met", points: 3 },
+    { label: "設置形態", kind: "must", status: "met", points: null },
+    { label: "宗教", kind: "want", status: "unknown", points: null },
+  ],
+  ...over,
+});
+
+describe("buildResultFlex", () => {
+  it("上位校が無ければ null（文字だけの返信にする）", () => {
+    expect(buildResultFlex({ top3: [] })).toBeNull();
+    expect(buildResultFlex(null)).toBeNull();
+  });
+
+  it("学校ごとに1枚のカードを、カルーセルで返す。代替テキストに、順位と学校名を入れる", () => {
+    const flex = buildResultFlex({ top3: [school(), school({ schoolId: "b", name: "B小学校" })] });
+    expect(flex.type).toBe("flex");
+    expect(flex.contents.type).toBe("carousel");
+    expect(flex.contents.contents).toHaveLength(2);
+    expect(flex.altText).toContain("1位 A小学校");
+    expect(flex.altText).toContain("2位 B小学校");
+  });
+
+  it("カードに、順位・点数・通学時間・内訳・未確認の必須を出す", () => {
+    const json = JSON.stringify(buildResultFlex({ top3: [school()] }));
+    for (const part of ["1位", "A小学校", "80点（確認できた希望 50%）", "通学時間 約35分（地図で算出）", "◎ 共学 3点", "？ 宗教（未確認）", "※必須のうち未確認: 通学時間"]) {
+      expect(json).toContain(part);
+    }
+    expect(json).not.toContain("設置形態 null");
+  });
+
+  it("画像があれば、heroに画像・出典の名前・出典のページへのボタンを付ける", () => {
+    const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
+    const bubble = buildResultFlex({ top3: [school({ image })] }).contents.contents[0];
+    expect(bubble.hero.url).toBe("https://img.example.jp/a.jpg");
+    expect(bubble.hero.action.uri).toBe("https://a.example.jp/");
+    expect(JSON.stringify(bubble.body)).toContain("画像: A小学校公式サイト");
+    expect(bubble.footer.contents[0].action.uri).toBe("https://a.example.jp/");
+  });
+
+  it("画像が無い学校は、heroなし。出典のURLがあれば、ボタンだけ付ける。何も無ければ、フッターなし", () => {
+    const withSource = buildResultFlex({ top3: [school({ sourceUrl: "https://src.example.jp/a" })] }).contents.contents[0];
+    expect(withSource.hero).toBeUndefined();
+    expect(withSource.footer.contents[0].action.uri).toBe("https://src.example.jp/a");
+    const none = buildResultFlex({ top3: [school()] }).contents.contents[0];
+    expect(none.hero).toBeUndefined();
+    expect(none.footer).toBeUndefined();
+  });
+
+  it("内訳が多いときは、8行に切り詰め、残りの件数を出す", () => {
+    const breakdown = Array.from({ length: 10 }, (_, i) => ({ label: `条件${i}`, kind: "want", status: "met", points: 1 }));
+    const json = JSON.stringify(buildResultFlex({ top3: [school({ breakdown })] }));
+    expect(json).toContain("条件7");
+    expect(json).not.toContain("条件8");
+    expect(json).toContain("ほか2件");
+  });
+});
