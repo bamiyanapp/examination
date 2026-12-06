@@ -1,3 +1,10 @@
+# [1.72.0](https://github.com/bamiyanapp/examination/compare/v1.71.1...v1.72.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 小学校選びサポートの学校データのスキーマと、3校分のデータを追加する ([#837](https://github.com/bamiyanapp/examination/issues/837)) ([f3e0781](https://github.com/bamiyanapp/examination/commit/f3e0781f132d864f5281686da5ba67a9a87487c8)), closes [#830](https://github.com/bamiyanapp/examination/issues/830)
+
 ## [1.71.1](https://github.com/bamiyanapp/examination/compare/v1.71.0...v1.71.1) (2026-12-06)
 
 
