@@ -1,3 +1,10 @@
+# [1.108.0](https://github.com/bamiyanapp/examination/compare/v1.107.0...v1.108.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 条件に年間の学費を追加する（仕組み） ([#987](https://github.com/bamiyanapp/examination/issues/987)) ([8f6853a](https://github.com/bamiyanapp/examination/commit/8f6853abf84b6396b79f06e2cd3e8d06af9bb0d8)), closes [#986](https://github.com/bamiyanapp/examination/issues/986)
+
 # [1.107.0](https://github.com/bamiyanapp/examination/compare/v1.106.0...v1.107.0) (2026-12-06)
 
 
