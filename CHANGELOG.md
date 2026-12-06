@@ -1,3 +1,10 @@
+# [1.95.0](https://github.com/bamiyanapp/examination/compare/v1.94.0...v1.95.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 10校へ、公式サイトの紹介画像のURLを、出典つきで足す ([#934](https://github.com/bamiyanapp/examination/issues/934)) ([a2d3bd0](https://github.com/bamiyanapp/examination/commit/a2d3bd0dc512d16b7878c53fbb0aa46c5c7cd94b))
+
 # [1.94.0](https://github.com/bamiyanapp/examination/compare/v1.93.0...v1.94.0) (2026-12-06)
 
 
