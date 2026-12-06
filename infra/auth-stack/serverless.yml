@@ -76,9 +76,10 @@ resources:
     # （.github/workflows/cd.yml参照）
     UserPoolClient:
       Type: AWS::Cognito::UserPoolClient
-      DependsOn:
-        - GoogleIdentityProvider
-        - LineIdentityProvider
+      # LineIdentityProviderへのDependsOnは、書かない。条件付き（HasLineLogin）のリソースへ、
+      # 無条件にDependsOnすると、LINEが無効のとき、CloudFormationが「依存先が無い」と
+      # テンプレートごと拒否する（examination#878）
+      DependsOn: GoogleIdentityProvider
       Properties:
         UserPoolId: !Ref UserPool
         GenerateSecret: true
