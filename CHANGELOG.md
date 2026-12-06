@@ -1,3 +1,10 @@
+# [1.84.0](https://github.com/bamiyanapp/examination/compare/v1.83.2...v1.84.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 通学時間を、Googleマップ（Routes API）の経路検索で計算し、値を永続化する ([#885](https://github.com/bamiyanapp/examination/issues/885)) ([1afa5c4](https://github.com/bamiyanapp/examination/commit/1afa5c40afe7631aac9f023bd56b881a7fa16c75)), closes [#884](https://github.com/bamiyanapp/examination/issues/884)
+
 ## [1.83.2](https://github.com/bamiyanapp/examination/compare/v1.83.1...v1.83.2) (2026-12-06)
 
 
