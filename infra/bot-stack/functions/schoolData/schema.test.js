@@ -1,0 +1,168 @@
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { validateSchool, MAX_SUMMARY_LENGTH, GROUPS } from "./schema.js";
+import { loadSchools } from "./index.js";
+
+const baseSchool = () => structuredClone(loadSchools()[0]);
+
+describe("学校データ（schools/*.json）", () => {
+  const schools = loadSchools();
+
+  it("最初の3校（成城学園初等学校・国本小学校・聖ドミニコ学園小学校）が入っている", () => {
+    expect(schools.map((s) => s.name).sort()).toEqual(["国本小学校", "成城学園初等学校", "聖ドミニコ学園小学校"].sort());
+  });
+
+  it("idが重複せず、ファイル名と一致する", () => {
+    expect(new Set(schools.map((s) => s.id)).size).toBe(schools.length);
+  });
+
+  it("すべて、スキーマの検証を通る", () => {
+    for (const s of schools) expect(validateSchool(s), s.name).toEqual([]);
+  });
+
+  it("全グループに、値があれば、裏付ける出典がある", () => {
+    for (const s of schools) {
+      const covered = new Set(s.sources.flatMap((x) => x.fields));
+      for (const g of GROUPS) {
+        if (Object.values(s[g]).some((v) => v !== null)) expect(covered.has(g), `${s.name}:${g}`).toBe(true);
+      }
+    }
+  });
+
+  it("方針は、短い要約で、原文の転載ではない", () => {
+    for (const s of schools) expect(s.philosophy.summary.length).toBeLessThanOrEqual(MAX_SUMMARY_LENGTH);
+  });
+
+  it("家庭固有の情報（通学時間・ランク・メモ）を含めない", () => {
+    const text = JSON.stringify(schools);
+    for (const word of ["通学時間", "commute", "rank", "memo", "メモ", "ランク"]) expect(text).not.toContain(word);
+  });
+
+  it("3校で、性質が分かれている（宗教・内部進学・スクールバス）", () => {
+    const by = Object.fromEntries(schools.map((s) => [s.name, s]));
+    expect(by["聖ドミニコ学園小学校"].basic.religion).toBe("カトリック");
+    expect(by["聖ドミニコ学園小学校"].access.schoolBus.available).toBe(true);
+    expect(by["成城学園初等学校"].progression.internalRate).toBeGreaterThan(90);
+    expect(by["国本小学校"].philosophy.tags).toContain("少人数");
+  });
+});
+
+describe("validateSchool", () => {
+  it("正常なデータは、エラーが無い", () => {
+    expect(validateSchool(baseSchool())).toEqual([]);
+  });
+
+  it("不明な項目は、nullでよい（未確認）", () => {
+    const s = baseSchool();
+    s.admission.competition = null;
+    s.access.stations = null;
+    expect(validateSchool(s)).toEqual([]);
+  });
+
+  it("項目が欠けている（nullでもない）と、失敗する", () => {
+    const s = baseSchool();
+    delete s.life.uniform;
+    expect(validateSchool(s).join()).toContain("life.uniform");
+  });
+
+  it("未知の項目は、失敗する", () => {
+    const s = baseSchool();
+    s.basic.unknownField = "x";
+    expect(validateSchool(s).join()).toContain("basic.unknownField");
+  });
+
+  it("列挙外の値は、失敗する", () => {
+    const s = baseSchool();
+    s.basic.establishment = "株式会社立";
+    s.philosophy.tags = ["未定義のタグ"];
+    s.admission.exams = ["筆記"];
+    const text = validateSchool(s).join();
+    expect(text).toContain("basic.establishment");
+    expect(text).toContain("philosophy.tags");
+    expect(text).toContain("admission.exams");
+  });
+
+  it("方針の要約が長すぎる（原文の転載の疑い）と、失敗する", () => {
+    const s = baseSchool();
+    s.philosophy.summary = "あ".repeat(MAX_SUMMARY_LENGTH + 1);
+    expect(validateSchool(s).join()).toContain("philosophy.summary");
+  });
+
+  it("内部進学率が0〜100の範囲外だと、失敗する", () => {
+    const s = baseSchool();
+    s.progression.internalRate = 120;
+    expect(validateSchool(s).join()).toContain("progression.internalRate");
+  });
+
+  it("出典が無いと、失敗する", () => {
+    const s = baseSchool();
+    s.sources = [];
+    expect(validateSchool(s).join()).toContain("sources");
+  });
+
+  it("値があるグループに、裏付ける出典が無いと、失敗する", () => {
+    const s = baseSchool();
+    s.sources = s.sources.map((x) => ({ ...x, fields: x.fields.filter((f) => f !== "admission") }));
+    expect(validateSchool(s).join()).toContain("admission: 値があるのに");
+  });
+
+  it("webの出典は、URLと取得日が必須", () => {
+    const s = baseSchool();
+    s.sources = [{ type: "web", status: "二次情報で確認", fields: ["basic"] }];
+    const text = validateSchool(s).join();
+    expect(text).toContain("url");
+    expect(text).toContain("retrievedOn");
+  });
+
+  it("聞き取りの出典は、出所の名前が必須", () => {
+    const s = baseSchool();
+    s.sources = [{ type: "briefing", status: "聞き取り", fields: ["basic"] }];
+    expect(validateSchool(s).join()).toContain("label");
+  });
+
+  it("出典の確認状況が、列挙外だと、失敗する", () => {
+    const s = baseSchool();
+    s.sources[0].status = "たぶん確認済";
+    expect(validateSchool(s).join()).toContain("status");
+  });
+
+  it("家庭固有のキー（通学時間・住所など）は、深い階層でも失敗する", () => {
+    const s = baseSchool();
+    s.life.afterSchool = { available: true, 住所: "x" };
+    expect(validateSchool(s).join()).toContain("住所");
+    const t = baseSchool();
+    t.commute = 30;
+    expect(validateSchool(t).join()).toContain("commute");
+  });
+
+  it("オブジェクトでない入力は、失敗する", () => {
+    expect(validateSchool(null)).toHaveLength(1);
+  });
+});
+
+describe("loadSchools", () => {
+  const withDir = (files) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "schools-"));
+    for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), JSON.stringify(content));
+    return dir;
+  };
+
+  it("idとファイル名が違うと、例外にする", () => {
+    const dir = withDir({ "other.json": baseSchool() });
+    expect(() => loadSchools(dir)).toThrow("idとファイル名が一致しません");
+  });
+
+  it("検証に失敗するデータは、ファイル名つきの例外にする", () => {
+    const bad = { ...baseSchool(), sources: [] };
+    const dir = withDir({ [`${bad.id}.json`]: bad });
+    expect(() => loadSchools(dir)).toThrow(`${bad.id}.json`);
+  });
+
+  it("json以外のファイルは、読み込まない", () => {
+    const dir = withDir({});
+    fs.writeFileSync(path.join(dir, "README.md"), "x");
+    expect(loadSchools(dir)).toEqual([]);
+  });
+});

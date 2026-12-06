@@ -1,0 +1,113 @@
+{
+  "id": "seido-dominico-gakuen-shogakko",
+  "name": "聖ドミニコ学園小学校",
+  "aliases": [],
+  "area": "東京都世田谷区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": "カトリック"
+  },
+  "philosophy": {
+    "summary": "カトリックの世界観に立つ教育。宗教・フランス語・英語など7教科を、専科の教員が担当",
+    "tags": [
+      "宗教教育",
+      "国際・語学",
+      "情操・心の教育"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": {
+      "available": true,
+      "stations": [
+        "成城学園前"
+      ]
+    }
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 3,
+      "note": "週3回と聞き取り。郷土色・国際色のある献立"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": 80,
+    "internalRateScope": "女子のみ",
+    "attitude": "女子は聖ドミニコ学園中学校（女子校）へ内部進学。男子は中学受験",
+    "juniorHighExamSupport": null,
+    "note": "女子の内部進学は約80%（2024年度）。男子は内部進学の対象外"
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "入試A 30名・入試B 30名・入試C 若干名",
+    "fee": 25000,
+    "exams": [
+      "面接",
+      "ペーパー",
+      "行動観察"
+    ],
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "入試A 11月1日・入試B 11月3日または4日・入試C 11月22日",
+    "note": "面接が、保護者のものか本人のものかは未確認。倍率・最寄駅は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131279",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy",
+        "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131279?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131279?page=6",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "philosophy",
+        "life"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.minkou.jp/primary/school/31312/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "life"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "access",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

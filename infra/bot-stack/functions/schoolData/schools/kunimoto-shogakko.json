@@ -1,0 +1,132 @@
+{
+  "id": "kunimoto-shogakko",
+  "name": "国本小学校",
+  "aliases": [],
+  "area": "東京都世田谷区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「見えない根っこ」をテーマに非認知能力を育む。1クラス25名以下の少人数で、生活と学習をきめ細かく指導",
+    "tags": [
+      "少人数",
+      "情操・心の教育",
+      "国際・語学"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "喜多見",
+        "line": "小田急線",
+        "walkMinutes": 2
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 3,
+      "note": "週3回と聞き取り。口コミでは給食ありとされる"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": "女子のみ",
+    "attitude": "中学受験も盛ん",
+    "juniorHighExamSupport": null,
+    "note": "国本女子中学校への内部進学は女子のみ（小学校長の推薦。2024年の資料）。男子は他校を受験する"
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "1次 男女計60名、2次・3次は若干名",
+    "fee": 20000,
+    "exams": [
+      "知能テスト",
+      "運動",
+      "行動観察"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "1次11月6日・2次11月20日・3次12月13日",
+    "note": "親子面接が、考査日より前にある。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131274?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2026shogakko_23.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2025sp_kunimoto.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131274?page=6",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.univpress.co.jp/wp-content/uploads/2024shogakko_07.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.minkou.jp/primary/school/31311/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "life"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
