@@ -1,0 +1,42 @@
+# 目的: 学校案内PDF（公開資料）から、年間の学費の表を読み取る（examination#986）。作成日: 2026-12-07
+# 各PDFの本文から、学費に関する行だけを出す。確認後、このブランチごと削除する
+name: tmp-fetch-school-pdfs
+on:
+  push:
+    branches: [claude/fetch-school-pdfs]
+    paths: [.github/workflows/tmp-fetch-school-pdfs.yml]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: poppler-utilsを入れる
+        run: sudo apt-get install -y -qq poppler-utils
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 各PDFの学費の行を出す
+        run: |
+          cat > f.mjs <<'JS'
+          import { execFileSync } from "node:child_process";
+          import { writeFileSync } from "node:fs";
+          const PDFS = {"bunkyo-univ-fuzoku-shogakko": ["https://www.univpress.co.jp/wp-content/uploads/2026shogakko_30.pdf"], "kokagakuen-shogakko": ["https://www.univpress.co.jp/wp-content/uploads/2026shogakkou.pdf"], "kunimoto-shogakko": ["https://univpress.co.jp/wp-content/uploads/2026shogakko_23.pdf", "https://univpress.co.jp/wp-content/uploads/2025sp_kunimoto.pdf", "https://www.univpress.co.jp/wp-content/uploads/2024shogakko_07.pdf"], "meisei-shogakko": ["https://www.univpress.co.jp/wp-content/uploads/57meisei-.pdf"], "seijo-gakuen-shotogakko": ["https://univpress.co.jp/wp-content/uploads/2026shogakko_16.pdf", "https://www.univpress.co.jp/wp-content/uploads/2020_049seijogakuen.pdf"], "showa-joshi-univ-fuzoku-showa-shogakko": ["https://univpress.co.jp/wp-content/uploads/2026shogakko_12.pdf"], "tamagawa-gakuen-shogakubu": ["https://www.univpress.co.jp/wp-content/uploads/2026shogakkou.pdf"], "teikyo-univ-shogakko": ["https://www.univpress.co.jp/wp-content/uploads/2027shogakko_20.pdf", "https://www.teikyo-u.ac.jp/application/files/4017/8409/4615/01_2027.pdf", "https://univpress.co.jp/wp-content/uploads/2026shogakko_20.pdf"], "toin-gakuen-shogakko": ["https://toin.ac.jp/ele/wp-content/uploads/sites/9/2026/05/2027%E5%B9%B4%E5%BA%A6%E4%B8%80%E8%88%AC%E5%85%A5%E8%A9%A6%E3%80%80%E5%85%90%E7%AB%A5%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85.pdf", "https://univpress.co.jp/wp-content/uploads/2026shogakko_37.pdf"], "toko-gakuen-shogakko": ["https://univpress.co.jp/wp-content/uploads/2026shogakko_38.pdf"], "tokyo-toshi-univ-fuzoku-shogakko": ["https://www.univpress.co.jp/wp-content/uploads/2027shogakko_23.pdf"]};
+          for (const [id, urls] of Object.entries(PDFS)) {
+            for (const [i, url] of urls.entries()) {
+              try {
+                const res = await fetch(url, { headers: { "User-Agent": "examination-school-check/1.0 (family knowledge base)" } });
+                if (!res.ok) { console.log("PDF " + JSON.stringify({ id, url, status: res.status })); continue; }
+                writeFileSync("a.pdf", Buffer.from(await res.arrayBuffer()));
+                const text = execFileSync("pdftotext", ["-layout", "a.pdf", "-"], { maxBuffer: 64 * 1024 * 1024 }).toString("utf8");
+                const lines = text.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+                const idx = lines.map((l, n) => (/(授業料|学費|納付金|納入金|施設費|施設設備|教育充実|入学金)/.test(l) ? n : -1)).filter((n) => n >= 0);
+                const keep = new Set();
+                for (const n of idx) for (let k = Math.max(0, n - 1); k <= Math.min(lines.length - 1, n + 3); k++) keep.add(k);
+                const out = [...keep].sort((a, b) => a - b).map((n) => lines[n]).filter((l) => l.length < 200).slice(0, 60);
+                console.log("PDF " + JSON.stringify({ id, url, status: res.status, pages: lines.length, hits: idx.length, lines: out }));
+              } catch (e) { console.log("PDF " + JSON.stringify({ id, url, error: String(e.message).slice(0, 80) })); }
+            }
+          }
+          JS
+          node f.mjs
