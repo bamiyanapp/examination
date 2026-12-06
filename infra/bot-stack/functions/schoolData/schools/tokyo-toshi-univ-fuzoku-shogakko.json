@@ -1,0 +1,91 @@
+{
+  "id": "tokyo-toshi-univ-fuzoku-shogakko",
+  "name": "東京都市大学付属小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "メディアリテラシー教育や、1年生からの宿泊学習を通して、世界で活躍する凛とした子どもを育てる",
+    "tags": [
+      "探究・科学",
+      "規律・礼儀"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": {
+      "available": true,
+      "stations": [
+        "二子玉川"
+      ]
+    }
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 4,
+      "note": "週4回と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "中学受験も",
+    "juniorHighExamSupport": true,
+    "note": "中学受験のサポートは「あり」と聞き取り。内部進学の割合・男女比は、説明会で質問したい項目"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "男女計76名（内部進学者約10名を含む）",
+    "fee": 25000,
+    "exams": [
+      "ペーパー",
+      "行動観察"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "出願10月1日〜4日（Web）、考査は11月2〜4日のいずれか1日、合格発表11月5日",
+    "note": "個人考査（ペーパー）・集団適応考査・保護者面接。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131276?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.univpress.co.jp/wp-content/uploads/2027shogakko_23.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "access",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "wako-shogakko",
+  "name": "和光小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "子どもが主人公。実体験を重んじ、教科の枠を超えて総合的に学ぶ（カイコの飼育など）",
+    "tags": [
+      "個性尊重",
+      "自然・体験",
+      "探究・科学"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "発注システムで注文する形と聞き取り"
+    },
+    "uniform": "一部"
+  },
+  "progression": {
+    "internalRate": 64,
+    "internalRateScope": null,
+    "attitude": "内部進学が過半",
+    "juniorHighExamSupport": null,
+    "note": "約64%と聞き取り。年度で変わるため、最新の公式資料で要確認"
+  },
+  "admission": {
+    "year": null,
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

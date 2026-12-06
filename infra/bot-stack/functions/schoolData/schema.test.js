@@ -11,7 +11,15 @@ describe("学校データ（schools/*.json）", () => {
   const schools = loadSchools();
 
   it("最初の3校（成城学園初等学校・国本小学校・聖ドミニコ学園小学校）が入っている", () => {
-    expect(schools.map((s) => s.name).sort()).toEqual(["国本小学校", "成城学園初等学校", "聖ドミニコ学園小学校"].sort());
+    const names = schools.map((s) => s.name);
+    for (const name of ["国本小学校", "成城学園初等学校", "聖ドミニコ学園小学校"]) expect(names).toContain(name);
+  });
+
+  it("拡充の1回目（6校）が入っている", () => {
+    const names = schools.map((s) => s.name);
+    for (const name of ["東京都市大学付属小学校", "和光小学校", "帝京大学小学校", "昭和女子大学附属昭和小学校", "明星小学校", "晃華学園小学校"]) {
+      expect(names).toContain(name);
+    }
   });
 
   it("idが重複せず、ファイル名と一致する", () => {

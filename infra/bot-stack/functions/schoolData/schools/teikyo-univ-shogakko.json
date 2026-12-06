@@ -1,0 +1,104 @@
+{
+  "id": "teikyo-univ-shogakko",
+  "name": "帝京大学小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "キャリア教育に力を入れ、里山プロジェクトなどの体験を通して、なりたい自分を目指す",
+    "tags": [
+      "自然・体験",
+      "自主・自立"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": {
+      "available": true,
+      "stations": [
+        "若葉台",
+        "多摩センター",
+        "分倍河原"
+      ]
+    }
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 5,
+      "note": "週5回と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": 45,
+    "internalRateScope": null,
+    "attitude": "内部の中学へ約45%",
+    "juniorHighExamSupport": null,
+    "note": "約45%と聞き取り。中学受験のサポートは、聞き取りでは「△」（内容は要確認）"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "男女計約80名",
+    "fee": 30000,
+    "exams": [
+      "ペーパー",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "Ⅰ期11月1日・Ⅱ期11月14日・Ⅲ期11月21日・Ⅳ期12月6日",
+    "note": "総合的な能力検査（ペーパー・行動観察）と、児童・保護者の面接。面接は、事前または考査日。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32500084?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.univpress.co.jp/wp-content/uploads/2027shogakko_20.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.teikyo-u.ac.jp/application/files/4017/8409/4615/01_2027.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "access",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
