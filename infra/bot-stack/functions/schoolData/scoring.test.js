@@ -235,8 +235,14 @@ describe("純粋性", () => {
 });
 
 describe("実データ（最初の3校）", () => {
-  const schools = loadSchools();
+  // 学校データは、今後増える（#835）。この3校を前提にしたテストなので、増えても壊れないよう、3校に固定する
+  const FIRST_THREE = ["成城学園初等学校", "国本小学校", "聖ドミニコ学園小学校"];
+  const schools = loadSchools().filter((s) => FIRST_THREE.includes(s.name));
   const idOf = (name) => schools.find((s) => s.name === name).id;
+
+  it("最初の3校が、読み込めている", () => {
+    expect(schools).toHaveLength(FIRST_THREE.length);
+  });
 
   it("宗教を希望すると、カトリックの学校が先頭に来る。内訳から理由が分かる", () => {
     const r = scoreSchools({
