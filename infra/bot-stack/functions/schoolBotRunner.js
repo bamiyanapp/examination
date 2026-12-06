@@ -3,6 +3,7 @@
 const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection, prependResult } = require("./schoolSelection");
 const { loadSchools } = require("./schoolData");
 const { handleSchoolMessage, quickReplyChoices } = require("./schoolBot");
+const { buildResultFlex } = require("./schoolResultFlex");
 const { runCommuteEstimate } = require("./commuteEstimateRunner");
 
 // 小学校選びのLINE botの会話を、保存・概算とつなぐ（examination#833）。
@@ -73,7 +74,9 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
     const result = await runCommuteEstimate({ selection: current, familySlug, email, schools, callModel, mapsResolver });
     return { reply: formatEstimateReply(result, schools), state: turn.state, choices: quickReplyChoices(turn.state) };
   }
-  return { reply: turn.reply, state: turn.state, choices: quickReplyChoices(turn.state) };
+  // 「結果」には、画像つきのカードを添える（上位校が無ければ null）
+  const flex = turn.snapshot ? buildResultFlex(turn.snapshot) : null;
+  return { reply: turn.reply, state: turn.state, choices: quickReplyChoices(turn.state), flex };
 }
 
 module.exports = { SCHOOL_BOT_KEYWORD, runSchoolConversation, formatEstimateReply };

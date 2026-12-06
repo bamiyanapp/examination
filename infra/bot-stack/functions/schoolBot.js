@@ -191,11 +191,14 @@ function formatSchool(entry, rank) {
 }
 
 // 結果の文面。点数は、確認できた条件だけで計算している。データに無い項目は「未確認」と示す
-function formatResults({ result, selection }) {
+function formatResults({ result, selection, compact = false }) {
   if (selection.conditions.length === 0) return "条件が未設定です。「条件」と送って、条件を決めてください。";
   const lines = [];
   if (result.top3.length === 0) {
     lines.push("必須の条件を満たす学校が、見つかりませんでした。");
+  } else if (compact) {
+    // カード（結果の上位校）を別のメッセージで出すため、ここでは、補足だけを出す
+    lines.push(`【上位${result.top3.length}校は、上のカードです】`);
   } else {
     lines.push(`【条件に合う上位${result.top3.length}校】`, ...result.top3.map((e, i) => formatSchool(e, i + 1)));
   }
@@ -217,7 +220,10 @@ function formatResults({ result, selection }) {
 
 // 「結果」を保存する形にする（examination#919）。アプリの画面は、これを読むだけで、再計算しない。
 // 条件・最寄駅は、そのときの値を残す（後で条件を変えても、過去の結果の意味が分かるように）
-function buildResultSnapshot({ result, selection }) {
+function buildResultSnapshot({ result, selection, schools = [] }) {
+  const byId = new Map(schools.map((school) => [school.id, school]));
+  // 出典のリンク: 公式サイトの画像のページがあればそれ、無ければ、学校データの最初のweb出典
+  const sourceUrlOf = (id) => byId.get(id)?.sources?.find((src) => src.type === "web" && /^https:\/\//.test(src.url ?? ""))?.url ?? null;
   const labelOf = (key) => LABELS[key] ?? key;
   const commuteOf = (id) => {
     const entry = selection.commute?.[id];
@@ -233,6 +239,8 @@ function buildResultSnapshot({ result, selection }) {
       coverage: e.coverage,
       unknownMust: e.unknownMust.map(labelOf),
       commute: commuteOf(e.schoolId),
+      image: byId.get(e.schoolId)?.image ?? null,
+      sourceUrl: sourceUrlOf(e.schoolId),
       breakdown: e.breakdown.map((b) => ({ label: b.label, kind: b.kind, status: b.status, points: b.points ?? null })),
     })),
     excluded: result.excluded.slice(0, 10).map((e) => ({ name: e.name, reasons: e.reasons.map((r) => r.label) })),
@@ -327,8 +335,10 @@ function handleCommand(command, state, selection, schools) {
     default: {
       const result = computeResults({ selection, schools });
       // 条件が未設定のときは、結果が無いので、保存しない
-      const snapshot = selection.conditions.length > 0 ? buildResultSnapshot({ result, selection }) : null;
-      return stay(formatResults({ result, selection }), base({ ...state, step: "menu" }), { snapshot });
+      const snapshot = selection.conditions.length > 0 ? buildResultSnapshot({ result, selection, schools }) : null;
+      // 上位校があれば、カード（snapshot）を別に出すため、文面は、補足だけにする
+      const compact = snapshot !== null && snapshot.top3.length > 0;
+      return stay(formatResults({ result, selection, compact }), base({ ...state, step: "menu" }), { snapshot });
     }
   }
 }

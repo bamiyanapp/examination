@@ -15,6 +15,8 @@ export interface ResultSchool {
   coverage: number;
   unknownMust: string[];
   commute: { minutes: number; status?: string } | null;
+  image?: { url: string; pageUrl: string; credit: string } | null;
+  sourceUrl?: string | null;
   breakdown: BreakdownItem[];
 }
 export interface SchoolResult {
@@ -36,6 +38,11 @@ function formatDate(iso: string): string {
 function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
   return (
     <div className="card mb-2">
+      {school.image && (
+        <a href={school.image.pageUrl} target="_blank" rel="noreferrer">
+          <img src={school.image.url} alt={`${school.name}の紹介画像`} loading="lazy" className="card-img-top" style={{ aspectRatio: "20 / 13", objectFit: "cover" }} />
+        </a>
+      )}
       <div className="card-body py-2">
         <div className="fw-bold">
           {rank}位 {school.name}
@@ -57,6 +64,14 @@ function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
           ))}
         </ul>
         {school.unknownMust.length > 0 && <div className="small text-warning-emphasis mt-1">※必須のうち未確認: {school.unknownMust.join("・")}</div>}
+        {(school.image?.pageUrl || school.sourceUrl) && (
+          <div className="small mt-1">
+            <a href={school.image?.pageUrl || school.sourceUrl || undefined} target="_blank" rel="noreferrer">
+              出典を見る
+            </a>
+            {school.image && <span className="ms-2 text-muted">画像: {school.image.credit}</span>}
+          </div>
+        )}
       </div>
     </div>
   );

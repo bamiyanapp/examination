@@ -152,6 +152,21 @@ function validateHeader(school, errors) {
   for (const path of findForbiddenKeys(school)) errors.push(`${path}: 家庭固有の情報は、公開データに入れません`);
 }
 
+// 学校の画像（公式サイトの紹介画像のURL。examination#922）。画像ファイルは、リポジトリへ置かない。
+// 表示のたびに、公式サイトの画像を参照する。出典（ページのURL・取得日）を、必ず持つ
+function validateImage(image, errors) {
+  if (image === undefined || image === null) return;
+  const isHttps = (v) => typeof v === "string" && /^https:\/\/[^\s]+$/.test(v) && v.length <= 1000;
+  if (typeof image !== "object" || Array.isArray(image)) {
+    errors.push("image: オブジェクトまたはnull");
+    return;
+  }
+  if (!isHttps(image.url)) errors.push("image.url: httpsのURLが必要です");
+  if (!isHttps(image.pageUrl)) errors.push("image.pageUrl: 出典のページ（https）が必要です");
+  if (typeof image.credit !== "string" || image.credit.length === 0) errors.push("image.credit: 出典の名前が必要です");
+  if (typeof image.checkedAt !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(image.checkedAt)) errors.push("image.checkedAt: 取得日（YYYY-MM-DD）が必要です");
+}
+
 function validateCoverage(school, covered, errors) {
   for (const group of GROUPS) {
     const missing = school[group] && groupHasValue(school[group]) && !covered.has(group);
@@ -165,6 +180,7 @@ function validateSchool(school) {
   const errors = [];
   validateHeader(school, errors);
   validateGroups(school, errors);
+  validateImage(school.image, errors);
   validateCoverage(school, new Set(validateSources(school.sources, errors)), errors);
   return errors;
 }

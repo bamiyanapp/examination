@@ -212,11 +212,28 @@ describe("コマンド", () => {
     ];
     const sel = selection({ conditions: [cond("establishment", { anyOf: ["私立"] }, "must"), cond("schoolBus", { wanted: true }, "want", 5)] });
     const r = send("結果", idle, sel, schools);
-    expect(r.reply).toContain("【条件に合う上位2校】");
-    expect(r.reply).toContain("1位 A小学校（100点）");
-    expect(r.reply).toContain("2位 B小学校（0点）");
-    expect(r.reply).toContain("◎ スクールバス 100点");
-    expect(r.reply).toContain("確認できた希望: 100%");
+    // 上位校は、カード（別のメッセージ）で出すため、文面は補足だけ。内訳は、保存する結果（snapshot）に入る
+    expect(r.reply).toContain("【上位2校は、上のカードです】");
+    expect(r.snapshot.top3.map((e) => e.name)).toEqual(["A小学校", "B小学校"]);
+    expect(r.snapshot.top3[0].score).toBe(100);
+    expect(r.snapshot.top3[0].breakdown.some((b) => b.label === "スクールバス" && b.points === 100)).toBe(true);
+    // カードを使わない文面（アプリ以外の表示）は、従来どおり、点数と内訳を文字で出す
+    const verbose = formatResults({ result: computeResults({ selection: sel, schools }), selection: sel });
+    expect(verbose).toContain("【条件に合う上位2校】");
+    expect(verbose).toContain("1位 A小学校（100点）");
+    expect(verbose).toContain("◎ スクールバス 100点");
+    expect(verbose).toContain("確認できた希望: 100%");
+  });
+
+  it("「結果」: 学校データの画像と出典のURLを、保存する結果へ含める（examination#922）", () => {
+    const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
+    const schools = [{ ...school("A", { basic: { establishment: "私立" } }), image, sources: [{ type: "web", url: "https://src.example.jp/a" }] }, school("B", { basic: { establishment: "私立" } })];
+    const sel = selection({ conditions: [cond("establishment", { anyOf: ["私立"] }, "must")] });
+    const { top3 } = send("結果", idle, sel, schools).snapshot;
+    expect(top3[0].image).toEqual(image);
+    expect(top3[0].sourceUrl).toBe("https://src.example.jp/a");
+    expect(top3[1].image).toBeNull();
+    expect(top3[1].sourceUrl).toBeNull();
   });
 });
 

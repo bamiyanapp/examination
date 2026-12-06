@@ -1,0 +1,77 @@
+"use strict";
+
+// 小学校選びの「結果」を、LINEのカード（Flexメッセージのカルーセル）にする（examination#922）。
+// 学校ごとに1枚。画像（公式サイトの紹介画像。無ければ画像なし）・順位・学校名・点数・通学時間・条件の内訳・出典へのボタン。
+// 保存した結果（schoolBot.js の buildResultSnapshot）だけを入力にする、純粋な関数
+
+const STATUS_MARK = { met: "◎", partial: "△", unmet: "×", unknown: "？" };
+const STATUS_COLOR = { met: "#198754", partial: "#b58105", unmet: "#dc3545", unknown: "#6c757d" };
+const MAX_BREAKDOWN_LINES = 8;
+const MAX_ALT_TEXT = 400;
+
+const text = (value, extra = {}) => ({ type: "text", text: String(value), wrap: true, ...extra });
+
+function breakdownLine(b) {
+  const points = b.status === "unknown" || b.kind === "must" || b.points === null || b.points === undefined ? "" : ` ${b.points}点`;
+  const note = b.status === "unknown" ? "（未確認）" : "";
+  return text(`${STATUS_MARK[b.status] ?? "？"} ${b.label}${points}${note}`, { size: "sm", color: STATUS_COLOR[b.status] ?? STATUS_COLOR.unknown });
+}
+
+function scoreLabel(school) {
+  if (school.score === null) return "点数なし";
+  const percent = Math.round((school.coverage ?? 0) * 100);
+  return `${school.score}点（確認できた希望 ${percent}%）`;
+}
+
+function commuteLabel(commute) {
+  const status = commute.status ? `（${commute.status}）` : "";
+  return `通学時間 約${commute.minutes}分${status}`;
+}
+
+// 画像（公式サイトの紹介画像）。無ければ null
+function heroOf(image) {
+  if (!image?.url) return null;
+  const action = image.pageUrl ? { action: { type: "uri", label: "公式サイト", uri: image.pageUrl } } : {};
+  return { type: "image", url: image.url, size: "full", aspectRatio: "20:13", aspectMode: "cover", ...action };
+}
+
+// 出典へのボタン。URLが無ければ null
+function footerOf(url) {
+  if (!url) return null;
+  return { type: "box", layout: "vertical", contents: [{ type: "button", style: "link", height: "sm", action: { type: "uri", label: "出典を見る", uri: url } }] };
+}
+
+function schoolBubble(school, rank) {
+  const body = [
+    text(`${rank}位`, { size: "xs", color: "#6c757d" }),
+    text(school.name, { weight: "bold", size: "lg" }),
+    text(scoreLabel(school), { size: "sm", margin: "sm" }),
+  ];
+  if (school.commute) body.push(text(commuteLabel(school.commute), { size: "sm" }));
+  const lines = (school.breakdown ?? []).slice(0, MAX_BREAKDOWN_LINES).map(breakdownLine);
+  if (lines.length > 0) body.push({ type: "box", layout: "vertical", margin: "md", spacing: "xs", contents: lines });
+  if ((school.breakdown ?? []).length > MAX_BREAKDOWN_LINES) body.push(text(`ほか${school.breakdown.length - MAX_BREAKDOWN_LINES}件`, { size: "xs", color: "#6c757d" }));
+  if (school.unknownMust?.length > 0) body.push(text(`※必須のうち未確認: ${school.unknownMust.join("・")}`, { size: "xs", color: "#b58105", margin: "sm" }));
+  if (school.image?.credit) body.push(text(`画像: ${school.image.credit}`, { size: "xxs", color: "#999999", margin: "md" }));
+
+  const bubble = { type: "bubble", size: "mega", body: { type: "box", layout: "vertical", spacing: "xs", contents: body } };
+  const hero = heroOf(school.image);
+  if (hero) bubble.hero = hero;
+  const footer = footerOf(school.image?.pageUrl || school.sourceUrl);
+  if (footer) bubble.footer = footer;
+  return bubble;
+}
+
+/**
+ * 保存する結果から、カルーセルのFlexメッセージを作る。上位校が無ければ null（文字だけの返信にする）
+ * @param {{top3: object[]}} snapshot
+ */
+function buildResultFlex(snapshot) {
+  const top3 = snapshot?.top3 ?? [];
+  if (top3.length === 0) return null;
+  const names = top3.map((s, i) => `${i + 1}位 ${s.name}`).join("、");
+  const altText = `おすすめの学校 上位${top3.length}校: ${names}`.slice(0, MAX_ALT_TEXT);
+  return { type: "flex", altText, contents: { type: "carousel", contents: top3.map((school, i) => schoolBubble(school, i + 1)) } };
+}
+
+module.exports = { buildResultFlex };

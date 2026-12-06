@@ -49,4 +49,12 @@ function toMessage(reply) {
   return { type: "text", text: reply.text, ...(reply.menu ? { quickReply: menuQuickReply() } : {}) };
 }
 
-module.exports = { MENU_ITEMS, MINI_APP_URL, MINI_APP_LABEL, MENU_KEYWORD, MENU_TEXT, MENU_REPLY, menuQuickReply, toMessage };
+// 返信の値から、LINEへ送るメッセージの配列を作る。カード（flex）があれば、カードを先に、文面（とボタン）を後に送る
+function toMessages(reply) {
+  const message = toMessage(reply);
+  if (typeof reply === "object" && reply.flex) return [reply.flex, message];
+  return [message];
+}
+
+module.exports = {
+  toMessages, MENU_ITEMS, MINI_APP_URL, MINI_APP_LABEL, MENU_KEYWORD, MENU_TEXT, MENU_REPLY, menuQuickReply, toMessage };

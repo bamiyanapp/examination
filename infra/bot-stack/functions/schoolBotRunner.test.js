@@ -80,9 +80,11 @@ describe("runSchoolConversation: 会話と保存", () => {
     const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
     withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }));
     const r = await run("結果", idle);
-    expect(r.reply).toContain("a小学校");
     expect(r.reply).toContain("必須を満たさず");
     expect(r.reply).toContain("b小学校（設置形態）");
+    // 上位校は、カード（Flexメッセージ）で出す
+    expect(r.flex.contents.contents).toHaveLength(1);
+    expect(JSON.stringify(r.flex)).toContain("a小学校");
     const puts = ddbMock.commandCalls(PutItemCommand);
     expect(puts).toHaveLength(1);
     const results = JSON.parse(puts[0].args[0].input.Item.resultsJson.S);
@@ -113,7 +115,8 @@ describe("runSchoolConversation: 会話と保存", () => {
     const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
     withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }));
     const r = await runSchoolConversation({ text: "結果", state: idle, email: "e", familySlug: "tanaka", callModel: async () => "{}" });
-    expect(r.reply).toContain("【条件に合う上位3校】");
+    expect(r.reply).toContain("【上位3校は、上のカードです】");
+    expect(r.flex.contents.contents).toHaveLength(3);
   });
 });
 

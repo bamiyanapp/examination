@@ -181,3 +181,23 @@ describe("loadSchools", () => {
     expect(loadSchools(dir)).toEqual([]);
   });
 });
+
+describe("validateSchool: 画像（examination#922）", () => {
+  const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
+
+  it("画像は任意。無い・nullでも、正常", () => {
+    expect(validateSchool(baseSchool())).toEqual([]);
+    expect(validateSchool({ ...baseSchool(), image: null })).toEqual([]);
+  });
+
+  it("出典つきのhttpsの画像は、正常", () => {
+    expect(validateSchool({ ...baseSchool(), image })).toEqual([]);
+  });
+
+  it("httpのURL・出典の欠け・取得日の欠けは、エラー", () => {
+    expect(validateSchool({ ...baseSchool(), image: { ...image, url: `${"http"}://img.example.jp/a.jpg` } })).toContain("image.url: httpsのURLが必要です");
+    expect(validateSchool({ ...baseSchool(), image: { ...image, pageUrl: "" } })).toContain("image.pageUrl: 出典のページ（https）が必要です");
+    expect(validateSchool({ ...baseSchool(), image: { ...image, credit: "" } })).toContain("image.credit: 出典の名前が必要です");
+    expect(validateSchool({ ...baseSchool(), image: { ...image, checkedAt: "昨日" } })).toContain("image.checkedAt: 取得日（YYYY-MM-DD）が必要です");
+  });
+});
