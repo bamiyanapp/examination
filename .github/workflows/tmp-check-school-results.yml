@@ -30,3 +30,16 @@ jobs:
               console.log(`家族${i + 1}: resultsJsonの有無=${item.resultsJson !== undefined} 件数=${Array.isArray(results) ? results.length : results} 更新=${item.updatedAt?.S} 計算日時=${JSON.stringify(times)}`);
             });
           ' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 保存の失敗がログに無いか、入出力履歴の件数（内容は出さない）を確認する
+        run: |
+          START=$(( ($(date +%s) - 43200) * 1000 ))
+          for pattern in '"Failed to save school result history"' '"Failed to record io log"'; do
+            n=$(aws logs filter-log-events --log-group-name /aws/lambda/examination-bot-prod-lineWebhook --region us-east-1 --start-time "$START" --filter-pattern "$pattern" --query 'length(events)' --output text 2>&1 | tail -1)
+            echo "lineWebhookログ ${pattern}: ${n}件" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          n=$(aws logs filter-log-events --log-group-name /aws/lambda/examination-bot-prod-lineWebhook --region us-east-1 --start-time "$START" --query 'length(events)' --output text 2>&1 | tail -1)
+          echo "lineWebhookログ（直近12時間の全イベント）: ${n}件" | tee -a "$GITHUB_STEP_SUMMARY"
+          for d in $(date -u -d '+9 hours' +%F) $(date -u -d '+9 hours -1 day' +%F); do
+            c=$(aws dynamodb query --table-name examination-io-log --region us-east-1 --key-condition-expression 'logDate = :d' --expression-attribute-values "{\":d\":{\"S\":\"$d\"}}" --select COUNT --query Count --output text 2>&1 | tail -1)
+            echo "入出力履歴 ${d}: ${c}件" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
