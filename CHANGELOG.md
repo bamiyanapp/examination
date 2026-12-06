@@ -1,3 +1,10 @@
+# [1.87.0](https://github.com/bamiyanapp/examination/compare/v1.86.0...v1.87.0) (2026-12-06)
+
+
+### Features
+
+* **voice-practice:** 音声認識に対応しない環境でも、文字入力で面接練習できるようにする ([#906](https://github.com/bamiyanapp/examination/issues/906)) ([e5258c6](https://github.com/bamiyanapp/examination/commit/e5258c67cfe16374d8eda93830fe334d4e186952)), closes [#893](https://github.com/bamiyanapp/examination/issues/893)
+
 # [1.86.0](https://github.com/bamiyanapp/examination/compare/v1.85.0...v1.86.0) (2026-12-06)
 
 
