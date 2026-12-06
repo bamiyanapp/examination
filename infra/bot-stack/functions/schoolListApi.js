@@ -35,10 +35,10 @@ function toListItem(school) {
 }
 
 // 登録済みの学校の一覧を返す。想定問答の閲覧等と同じ短期トークン（/_voice-token）で認証する
-exports.handler = async (event, schools = loadSchools) => {
+exports.handler = async (event) => {
   const auth = await verifyBearerEmail(event);
   if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
-  return jsonResponse(200, { schools: schools().map(toListItem) });
+  return jsonResponse(200, { schools: loadSchools().map(toListItem) });
 };
 
 exports.toListItem = toListItem;

@@ -26,7 +26,8 @@ describe("schoolListApi", () => {
 
   it("認証済みなら、登録済みの全校を、一覧用の項目で返す", async () => {
     authorize();
-    const res = await handler({ requestContext: { http: { method: "GET" } }, headers: { authorization: "Bearer valid-token" } });
+    // Lambdaは、第2引数に context を渡す（#976: これを関数として呼んで、500になった）
+    const res = await handler({ requestContext: { http: { method: "GET" } }, headers: { authorization: "Bearer valid-token" } }, { awsRequestId: "x" });
     expect(res.statusCode).toBe(200);
     const { schools } = JSON.parse(res.body);
     expect(schools.length).toBeGreaterThanOrEqual(26);
