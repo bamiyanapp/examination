@@ -10,6 +10,16 @@ Issue #6（AWS配信基盤: S3 + CloudFront + Cognito Google認証）のイン�
 
 デプロイは`.github/workflows/cd.yml`の`deploy`ジョブが`main`へのpush時に自動実行する。`deploy`ジョブは同じワークフロー内の`release`ジョブ（semantic-release、[Issue #137](https://github.com/bamiyanapp/examination/issues/137)。詳細は`docs/cicd-pipeline-specification.md`参照）に依存（`needs: release`）しており、`release`ジョブが確定させた`package.json`のバージョンを読み取ってから実行される。
 
+## LINEアカウントでのログイン（シングルサインオン、[Issue #872](https://github.com/bamiyanapp/examination/issues/872)）
+
+ログイン画面（Cognito Hosted UI）に、Googleに加えて、LINEの入口がある。LINE Loginを、CognitoのOIDC Identity Providerとして足している（`auth-stack`の`LineIdentityProvider`）。
+
+- LINEのIDトークンには、メールが無い（メールの権限は使わない）。`site-stack`の`checkAuth.js`が、LINEのユーザーID（署名済みトークンの`identities`）から、`examination-line-links`（LINE連携の記録）を引き、**連携済みのGoogleメール**として扱う
+- LINE連携は、Googleでログインして発行するワンタイムコードをbotへ送ることで成立する（そのGoogleアカウントの持ち主であることの確認）。**連携していないLINEは、ログインできない**（案内を表示し、Cookieは発行しない）
+- LINE Loginチャネルは、Messaging APIと**同じプロバイダー**の中に作る。別のプロバイダーだと、同じ人でもユーザーIDが変わり、連携の記録から引けない
+- 資格情報は、GitHubのSecrets `LINE_LOGIN_CLIENT_ID`（チャネルID）・`LINE_LOGIN_CLIENT_SECRET`（チャネルシークレット）。未設定のときは、LINEのIdentity Providerを作らず、Googleログインのみになる
+- LINE Loginチャネルの「コールバックURL」には、`https://<Cognitoドメイン>/oauth2/idpresponse`を登録する。値は、デプロイ（`cd.yml`）のJob Summaryの「LINE Login」に出る
+
 ## 運用監視（Lambdaのサイレント障害検知、[Issue #604](https://github.com/bamiyanapp/examination/issues/604)）
 
 `bot-stack`の各Lambda関数（`lineWebhook`・`voiceChat`等8関数）にCloudWatch Alarmを設定している。`dev-standards/docs/ops-monitoring-pattern.md`参考の構成である。`Errors`メトリクスが5分間に1件以上で発火する。

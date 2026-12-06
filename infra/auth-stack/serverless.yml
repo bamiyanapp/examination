@@ -8,6 +8,11 @@ provider:
   stage: prod
 
 resources:
+  # LINE Login（examination#872）の資格情報（チャネルID）が渡されたときだけ、LINEのIdentity Providerを作る。
+  # 未設定（Secretが無い）のまま、デプロイが失敗して、Googleログインまで止まることを避ける
+  Conditions:
+    HasLineLogin: !Not [!Equals ["${env:LINE_LOGIN_CLIENT_ID, ''}", ""]]
+
   Resources:
     UserPool:
       Type: AWS::Cognito::UserPool
@@ -42,17 +47,46 @@ resources:
           name: name
           picture: picture
 
+    # LINEアカウントでのログイン（シングルサインオン、examination#872）。LINE LoginはOpenID Connectに
+    # 対応しているため、CognitoのOIDC Identity Providerとして足す。ログイン画面（Hosted UI）には、
+    # GoogleとLINEの2つの入口が出る。LINEのIDトークンには、メールが無い（メールの権限は使わない）。
+    # LINEのユーザーID（sub）から、連携済みのGoogleメールを引くのは、site-stackのcheckAuth.js。
+    # LINE Loginチャネルは、Messaging APIと同じプロバイダーの中に作ること（同じユーザーが同じIDになる）。
+    # LINE Login側の「コールバックURL」には、Outputsの LineLoginCallbackUrl を登録する
+    LineIdentityProvider:
+      Type: AWS::Cognito::UserPoolIdentityProvider
+      Condition: HasLineLogin
+      Properties:
+        UserPoolId: !Ref UserPool
+        ProviderName: LINE
+        ProviderType: OIDC
+        ProviderDetails:
+          client_id: ${env:LINE_LOGIN_CLIENT_ID, ''}
+          client_secret: ${env:LINE_LOGIN_CLIENT_SECRET, ''}
+          authorize_scopes: "openid profile"
+          oidc_issuer: https://access.line.me
+          attributes_request_method: GET
+        AttributeMapping:
+          username: sub
+          name: name
+          picture: picture
+
     # CloudFrontドメインは作成後不変のため、初回ブートストラップ時のみプレースホルダーを使い、
     # 実際のドメイン判明後にCallbackURLs/LogoutURLsを更新するため2回deployする
     # （.github/workflows/cd.yml参照）
     UserPoolClient:
       Type: AWS::Cognito::UserPoolClient
-      DependsOn: GoogleIdentityProvider
+      DependsOn:
+        - GoogleIdentityProvider
+        - LineIdentityProvider
       Properties:
         UserPoolId: !Ref UserPool
         GenerateSecret: true
-        SupportedIdentityProviders:
-          - Google
+        SupportedIdentityProviders: !If
+          - HasLineLogin
+          - - Google
+            - LINE
+          - - Google
         AllowedOAuthFlows:
           - code
         AllowedOAuthScopes:
@@ -88,6 +122,9 @@ resources:
           - picture
 
   Outputs:
+    # LINE Loginチャネルの「コールバックURL」へ登録する値（examination#872）
+    LineLoginCallbackUrl:
+      Value: "https://${param:cognitoDomainPrefix, 'bamiyanapp-examination'}.auth.${param:region, 'ap-northeast-1'}.amazoncognito.com/oauth2/idpresponse"
     UserPoolId:
       Value: !Ref UserPool
     UserPoolClientId:

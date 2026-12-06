@@ -31,6 +31,14 @@ provider:
             - dynamodb:UpdateItem
           Resource:
             - !GetAtt VoiceTokenIssuanceTable.Arn
+        # LINEでログインしたユーザーを、連携済みのGoogleメールへ引く（examination#872）。
+        # テーブルはbot-stack（同じアカウント・us-east-1）の所有のため、ARNを名前から組み立て、
+        # 読み取り（GetItem）だけ許可する
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+          Resource:
+            - !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/examination-line-links"
 
 functions:
   checkAuth:

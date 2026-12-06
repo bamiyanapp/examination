@@ -41,6 +41,9 @@ const LINE_LINK_CODE_TTL_SECONDS = 60 * 10;
 const CSRF_NONCES_TABLE = "examination-csrf-nonces";
 const CSRF_NONCE_TTL_SECONDS = 300;
 const VOICE_TOKENS_TABLE = "examination-voice-tokens";
+// LINE連携の記録（lineUserId→email）。bot-stackのテーブル（同じアカウント・us-east-1）。
+// LINEでログインしたユーザーを、連携済みのGoogleメールへ引くために、読み取りだけ行う（examination#872）
+const LINE_LINKS_TABLE = "examination-line-links";
 const VOICE_TOKEN_TTL_SECONDS = 60 * 60;
 const VOICE_TOKEN_ISSUANCE_TABLE = "examination-voice-token-issuance";
 // 誤操作・アカウント乗っ取り等でAPI呼び出しが想定外に増えるリスクを抑えるための
@@ -317,15 +320,74 @@ async function createFamily({ email, situation, isE2ETest }) {
 // eslint-disable-next-line sonarjs/super-linear-regex
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// LINEでログインしたユーザー（examination#872）。CognitoのOIDC Identity Providerとして、LINE Loginを
+// 足している。LINEのIDトークンには、メールがない（メールの権限は使わない）。そのため、署名済みの
+// id_tokenの`identities`クレーム（LINEのユーザーID）から、LINE連携の記録（examination-line-links）を引き、
+// 連携済みのGoogleメールを、emailとして扱う。連携していないLINEアカウントは、lineUnlinked=trueにする。
+// 連携は、アプリへGoogleでログインして発行するワンタイムコードをbotへ送ることで成立する
+// （＝そのGoogleアカウントの持ち主であることの確認）。メールだけの入力では、連携させない
+function lineUserIdOf(payload) {
+  const identities = Array.isArray(payload.identities) ? payload.identities : [];
+  const line = identities.find((identity) => identity && identity.providerName === "LINE");
+  return (line && typeof line.userId === "string" && line.userId) || "";
+}
+
+async function findEmailByLineUserId(lineUserId) {
+  try {
+    const result = await ddb.send(
+      new GetItemCommand({ TableName: LINE_LINKS_TABLE, Key: { lineUserId: { S: lineUserId } } })
+    );
+    return (result.Item && result.Item.email && result.Item.email.S) || "";
+  } catch (error) {
+    console.error("DynamoDB GetItem (line-links) failed", error.message);
+    return "";
+  }
+}
+
+// emailがあるトークン（Googleログイン）は、そのまま返す。LINEログインは、連携済みのメールを補う
+async function resolveLinePayload(payload) {
+  if (!payload || payload.email) return payload;
+  const lineUserId = lineUserIdOf(payload);
+  if (!lineUserId) return payload;
+  const email = await findEmailByLineUserId(lineUserId);
+  return email ? { ...payload, email: email.toLowerCase() } : { ...payload, lineUnlinked: true };
+}
+
 async function verifyIdTokenFromCookie(request) {
   const cookies = parseCookies(request.headers);
   if (!cookies.id_token) return null;
   try {
-    return await cognitoTokens.verifyIdToken(cookies.id_token);
+    const payload = await resolveLinePayload(await cognitoTokens.verifyIdToken(cookies.id_token));
+    // 連携が解除された等で、メールを引けないLINEログインは、未認証として扱う
+    return payload && payload.lineUnlinked ? null : payload;
   } catch (error) {
     console.warn("id_token verification failed", error.message);
     return null;
   }
+}
+
+// 連携していないLINEアカウントでログインしたときの案内（Cookieは発行しない）
+function lineUnlinkedResponse() {
+  return {
+    status: "403",
+    statusDescription: "Forbidden",
+    headers: { "content-type": [{ key: "Content-Type", value: "text/html; charset=utf-8" }] },
+    body: [
+      "<!doctype html>",
+      '<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+      "<title>LINEが未連携です</title></head>",
+      '<body style="font-family:sans-serif;max-width:32rem;margin:2rem auto;padding:0 1rem;line-height:1.7">',
+      "<h1>このLINEアカウントは、まだ連携されていません</h1>",
+      "<p>LINEでログインするには、先に、連携が必要です。</p>",
+      "<ol>",
+      "<li>Googleアカウントでログインします。</li>",
+      "<li>「LINE連携」で、ワンタイムコードを発行します。</li>",
+      "<li>LINE botへ、6桁のコードを送ります。</li>",
+      "</ol>",
+      '<p><a href="/_login">Googleでログインする</a></p>',
+      "</body></html>",
+    ].join("\n"),
+  };
 }
 
 // ログインCSRF対策のnonceをサーバー側（DynamoDB）で発行する（examination#143）。
@@ -648,7 +710,10 @@ exports.handler = async (event) => {
       cognitoDomainHost,
     });
     if (callback.response) return callback.response;
-    const { payload, tokens, originalUri } = callback;
+    const { tokens, originalUri } = callback;
+    // LINEログイン（examination#872）: 連携済みのメールを補う。未連携なら、Cookieを発行せず、案内を返す
+    const payload = await resolveLinePayload(callback.payload);
+    if (payload.lineUnlinked) return lineUnlinkedResponse();
     // 家族新規作成ユーザー（examination#242・#258）は、ログイン直後の時点では
     // まだisAllowedEmailを満たさない。公開登録制のため、この場合に403で
     // 行き止まりにするのではなく、家族新規作成ページへ案内する（examination#264。
@@ -693,7 +758,9 @@ exports.handler = async (event) => {
   if (cookies.refresh_token) {
     try {
       const tokens = await cognitoTokens.exchangeRefreshToken(cookies.refresh_token, cognitoDomainHost);
-      const refreshedPayload = await cognitoTokens.verifyIdToken(tokens.id_token);
+      const refreshedPayload = await resolveLinePayload(await cognitoTokens.verifyIdToken(tokens.id_token));
+      // 連携が解除されたLINEログインは、更新しない（未認証として、下へ進む）
+      if (refreshedPayload.lineUnlinked) throw new Error("LINE account is no longer linked");
       // 未登録ユーザーは家族新規作成ページへ誘導する（examination#258・#264、
       // 上記/_callback・通常リクエストの2箇所と同じ方針）
       const isAllowed = await isAllowedEmail(refreshedPayload.email);
