@@ -255,6 +255,7 @@ describe("コマンド", () => {
     const { top3 } = send("結果", idle, sel, schools).snapshot;
     expect(top3[0].image).toEqual(image);
     expect(top3[0].placeId).toBeNull();
+    expect(top3[0].mapUrl).toBeNull();
     expect(top3[0].sourceUrl).toBe("https://src.example.jp/a");
     expect(top3[1].image).toBeNull();
     expect(top3[1].sourceUrl).toBeNull();

@@ -35,10 +35,15 @@ function heroOf(image) {
   return { type: "image", url: image.url, size: "full", aspectRatio: "20:13", aspectMode: "cover", ...action };
 }
 
-// 出典へのボタン。URLが無ければ null
-function footerOf(url) {
-  if (!url) return null;
-  return { type: "box", layout: "vertical", contents: [{ type: "button", style: "link", height: "sm", action: { type: "uri", label: "出典を見る", uri: url } }] };
+// カード下部のボタン（Googleマップ・出典）。URLが無いボタンは、出さない。両方無ければ null
+function footerOf({ mapUrl, sourceUrl }) {
+  const links = [
+    mapUrl && { label: "Googleマップ", uri: mapUrl },
+    sourceUrl && { label: "出典を見る", uri: sourceUrl },
+  ].filter(Boolean);
+  if (links.length === 0) return null;
+  const contents = links.map(({ label, uri }) => ({ type: "button", style: "link", height: "sm", action: { type: "uri", label, uri } }));
+  return { type: "box", layout: "vertical", contents };
 }
 
 function schoolBubble(school, rank, photo) {
@@ -58,7 +63,7 @@ function schoolBubble(school, rank, photo) {
   const bubble = { type: "bubble", size: "mega", body: { type: "box", layout: "vertical", spacing: "xs", contents: body } };
   const hero = heroOf(picture);
   if (hero) bubble.hero = hero;
-  const footer = footerOf(picture?.pageUrl || school.sourceUrl);
+  const footer = footerOf({ mapUrl: school.mapUrl, sourceUrl: picture?.pageUrl || school.sourceUrl });
   if (footer) bubble.footer = footer;
   return bubble;
 }

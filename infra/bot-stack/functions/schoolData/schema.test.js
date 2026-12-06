@@ -211,3 +211,18 @@ describe("validateSchool: Googleマップのplace_id（examination#949）", () =
     expect(validateSchool({ ...baseSchool(), placeId: 123 }).join()).toContain("placeId");
   });
 });
+
+describe("validateSchool: GoogleマップのURL（mapUrl）", () => {
+  it("mapUrlは任意。Maps URL（https://www.google.com/maps/）なら正常、それ以外はエラー", () => {
+    const ok = "https://www.google.com/maps/search/?api=1&query=%E5%AD%A6%E6%A0%A1";
+    expect(validateSchool({ ...baseSchool(), mapUrl: ok })).toEqual([]);
+    expect(validateSchool({ ...baseSchool(), mapUrl: null })).toEqual([]);
+    for (const bad of [`${"http"}://www.google.com/maps/x`, "https://evil.example.com/maps/", "https://www.google.com/search?q=x", "https://www.google.com/maps/ x", 123]) {
+      expect(validateSchool({ ...baseSchool(), mapUrl: bad }).join(), String(bad)).toContain("mapUrl");
+    }
+  });
+
+  it("実データの全校に、mapUrlがある", () => {
+    for (const s of loadSchools()) expect(s.mapUrl, s.id).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+  });
+});

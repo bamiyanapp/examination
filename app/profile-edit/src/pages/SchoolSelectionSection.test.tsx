@@ -66,6 +66,7 @@ describe("SchoolSelectionSection", () => {
       coverage: 1,
       unknownMust: ["通学時間"],
       commute: { minutes: 35, status: "地図で算出" },
+      mapUrl: name === "新しい学校" ? "https://www.google.com/maps/search/?api=1&query=x" : null,
       image: name === "新しい学校" ? { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "新しい学校公式サイト" } : null,
       breakdown: [{ label: "共学", kind: "want", status: "met", points: 3 }],
     });
@@ -88,6 +89,7 @@ describe("SchoolSelectionSection", () => {
     expect(screen.getByText(/外れた学校（設置形態）/)).toBeInTheDocument();
     expect(screen.getByAltText("新しい学校の紹介画像")).toHaveAttribute("src", "https://img.example.jp/a.jpg");
     expect(screen.getByText(/画像: 新しい学校公式サイト/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Googleマップ" })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=x");
     fireEvent.change(screen.getByLabelText("過去の結果:"), { target: { value: "1" } });
     expect(screen.getByText(/1位 古い学校/)).toBeInTheDocument();
     expect(screen.queryByText(/1位 新しい学校/)).not.toBeInTheDocument();
