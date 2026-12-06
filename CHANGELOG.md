@@ -1,3 +1,10 @@
+# [1.91.0](https://github.com/bamiyanapp/examination/compare/v1.90.0...v1.91.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** おすすめの学校の結果を保存し、アプリ画面から見られるようにする ([#921](https://github.com/bamiyanapp/examination/issues/921)) ([913e0b8](https://github.com/bamiyanapp/examination/commit/913e0b8be27d906e6e2a9666cf6dcd0919c22197))
+
 # [1.90.0](https://github.com/bamiyanapp/examination/compare/v1.89.0...v1.90.0) (2026-12-06)
 
 
