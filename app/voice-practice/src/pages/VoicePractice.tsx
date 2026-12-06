@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition.js";
 
 // bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
@@ -58,6 +58,7 @@ export default function VoicePractice() {
   const [isError, setIsError] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [textAnswer, setTextAnswer] = useState("");
 
   const voiceTokenRef = useRef<string | null>(null);
   const historyRef = useRef<unknown[]>([]);
@@ -65,22 +66,7 @@ export default function VoicePractice() {
 
   const { isSupported: isSpeechRecognitionSupported, start: startSpeechRecognition } = useSpeechRecognition({
     lang: "ja-JP",
-    onResult: async (said: string) => {
-      setMessages((prev) => [...prev, { speaker: "あなた", text: said }]);
-      setStatus("AIが応答を考えています...");
-      try {
-        const data = await sendToVoiceChat(said);
-        historyRef.current = data.history;
-        setMessages((prev) => [...prev, { speaker: "面接官", text: data.reply }]);
-        speak(data.reply, voicesRef.current);
-        setStatus("");
-      } catch (error) {
-        setIsError(true);
-        setStatus(error instanceof Error ? error.message : String(error));
-      } finally {
-        setIsListening(false);
-      }
-    },
+    onResult: (said: string) => submitUtterance(said),
     onError: (error: string) => {
       setIsError(true);
       setStatus(`音声認識でエラーが発生しました（${error}）`);
@@ -169,6 +155,35 @@ export default function VoicePractice() {
     return data;
   }
 
+  // 発話（音声認識の結果、または文字入力）をAIへ送り、面接官の返答を表示・読み上げる
+  async function submitUtterance(said: string) {
+    setMessages((prev) => [...prev, { speaker: "あなた", text: said }]);
+    setStatus("AIが応答を考えています...");
+    try {
+      const data = await sendToVoiceChat(said);
+      historyRef.current = data.history;
+      setMessages((prev) => [...prev, { speaker: "面接官", text: data.reply }]);
+      speak(data.reply, voicesRef.current);
+      setStatus("");
+    } catch (error) {
+      setIsError(true);
+      setStatus(error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsListening(false);
+    }
+  }
+
+  // 音声認識に対応しない環境（LINEアプリ内ブラウザ等。examination#905）向けの、文字入力での回答
+  function handleTextSubmit(event: FormEvent) {
+    event.preventDefault();
+    const said = textAnswer.trim();
+    if (!said || isListening || isBusy) return;
+    setTextAnswer("");
+    setIsError(false);
+    setIsListening(true);
+    submitUtterance(said);
+  }
+
   async function handleStart() {
     setIsError(false);
     setMessages([]);
@@ -183,8 +198,8 @@ export default function VoicePractice() {
       speak(data.reply, voicesRef.current);
       setStarted(true);
       if (!isSpeechRecognitionSupported) {
-        setIsError(true);
-        setStatus("このブラウザは音声認識に対応していません。Google Chrome等をお試しください。");
+        setIsError(false);
+        setStatus("このブラウザは音声認識に対応していないため、文字で答えて練習できます。");
       } else {
         setStatus("");
       }
@@ -237,7 +252,7 @@ export default function VoicePractice() {
       </p>
       <ul className="mt-2 small text-muted">
         <li>音声認識・音声合成はブラウザ標準機能を使うため追加費用はかかりません</li>
-        <li>対応ブラウザ: Google Chrome、Microsoft Edge等（Safari・Firefoxは音声認識に対応していない場合があります）</li>
+        <li>対応ブラウザ: Google Chrome、Microsoft Edge等。音声認識に対応しない環境（LINEアプリ内等）では、文字で答えて練習できます</li>
         <li>LINE botの面接練習とは別の、ブラウザだけで完結する会話形式の練習です</li>
       </ul>
 
@@ -297,15 +312,27 @@ export default function VoicePractice() {
               </div>
             ))}
           </div>
+          {!isSpeechRecognitionSupported && (
+            <form onSubmit={handleTextSubmit} className="mt-3 d-flex gap-2">
+              <input
+                type="text"
+                value={textAnswer}
+                onChange={(event) => setTextAnswer(event.target.value)}
+                aria-label="回答を文字で入力"
+                placeholder="回答を入力"
+                className="form-control"
+              />
+              <button type="submit" disabled={!textAnswer.trim() || isListening || isBusy} className="btn btn-primary text-nowrap">
+                送信
+              </button>
+            </form>
+          )}
           <div className="mt-3 d-flex gap-2">
-            <button
-              type="button"
-              onClick={handleSpeak}
-              disabled={!isSpeechRecognitionSupported || isListening || isBusy}
-              className="btn btn-primary"
-            >
-              話す
-            </button>
+            {isSpeechRecognitionSupported && (
+              <button type="button" onClick={handleSpeak} disabled={isListening || isBusy} className="btn btn-primary">
+                話す
+              </button>
+            )}
             <button type="button" onClick={handleEnd} disabled={isListening || isBusy} className="btn btn-outline-secondary">
               練習を終える
             </button>
