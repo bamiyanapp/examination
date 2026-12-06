@@ -42,21 +42,26 @@ describe("TopPage", () => {
     }
   });
 
-  it("has a 学校選び section with the conditions page and the last recommended schools (examination#965)", () => {
+  it("has a 小学校選び section with the conditions page and the last recommended schools (examination#965)", () => {
     render(<TopPage />);
-    const heading = screen.getByRole("heading", { level: 2, name: "学校選び" });
+    const heading = screen.getByRole("heading", { level: 2, name: "小学校選び" });
     const section = heading.closest("section") as HTMLElement;
     expect(within(section).getByRole("link", { name: /学校情報一覧/ })).toHaveAttribute("href", "/education/school-list/");
     expect(within(section).getByRole("link", { name: /条件設定/ })).toHaveAttribute("href", "/settings/school-conditions/");
     expect(within(section).getByRole("link", { name: /前回選んだ候補/ })).toHaveAttribute("href", "/education/school-results/");
   });
 
-  it("links to the LINE bot chat and to the school-selection chat with the keyword prefilled (examination#856)", () => {
+  it("links to the LINE bot chat, without the school-selection start button (removed)", () => {
     render(<TopPage />);
     const open = screen.getByRole("link", { name: /LINE botを開く/ });
     expect(open).toHaveAttribute("href", "https://line.me/R/ti/p/@206epxcr");
-    const start = screen.getByRole("link", { name: /小学校選びをLINEで始める/ });
-    expect(start).toHaveAttribute("href", `https://line.me/R/oaMessage/@206epxcr/?${encodeURIComponent("学校選び")}`);
+    expect(screen.queryByRole("link", { name: /LINEで始める/ })).toBeNull();
+  });
+
+  it("orders the sections: 小学校選び first, 面接練習 second", () => {
+    render(<TopPage />);
+    const headingTexts = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headingTexts.slice(0, 2)).toEqual(["小学校選び", "面接練習"]);
   });
 
   it("does not link to the removed sections (保育園・旅行・住まい・車・AI活用)", () => {
@@ -76,7 +81,7 @@ describe("TopPage", () => {
   it("shows section headings", () => {
     render(<TopPage />);
     const headingTexts = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    for (const title of ["教育", "LINE", "設定"]) {
+    for (const title of ["小学校選び", "面接練習", "LINE", "設定"]) {
       expect(headingTexts).toContain(title);
     }
     for (const removedTitle of ["保育園", "旅行", "住まい", "車", "AI活用", "家族"]) {

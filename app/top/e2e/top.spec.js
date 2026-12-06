@@ -11,15 +11,15 @@ test("認証済みでトップページの主要セクションが表示され�
   console.log(`到達したURL: ${page.url()}`);
   await captureScreenshot(page, testInfo, "top-page", "トップページ（認証済み）");
   // 「条件設定」等のリンクの文言とも一致するため、見出しのロールで指定する
-  await expect(page.getByRole("heading", { name: "教育" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "学校選び" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "面接練習", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "小学校選び" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "設定", exact: true })).toBeVisible();
 });
 
 test("ユーザーメニューからページ共有モーダルを開ける", async ({ page, context }, testInfo) => {
   await loginAsE2ETestUser(context);
   await page.goto("/");
-  await expect(page.getByText("教育")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "面接練習", exact: true })).toBeVisible();
 
   // iOS Safariのタップ時フォーカス挙動対応（examination#349）により、
   // ボタンをクリックするとCSSの:focus-withinでドロップダウンが開く
@@ -43,7 +43,7 @@ test("ユーザーメニューからページ共有モーダルを開ける", as
 test("「想定問答」リンクから想定問答ページへ遷移できる", async ({ page, context }) => {
   await loginAsE2ETestUser(context);
   await page.goto("/");
-  await expect(page.getByText("教育")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "面接練習", exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "想定問答" }).click();
   await expect(page).toHaveURL(/\/education\/interview-questions\/$/);
