@@ -1,3 +1,11 @@
+# [1.83.0](https://github.com/bamiyanapp/examination/compare/v1.82.1...v1.83.0) (2026-12-06)
+
+
+### Features
+
+* **auth:** サイトへのログインを、LINEアカウントでもできるようにする ([#875](https://github.com/bamiyanapp/examination/issues/875)) ([82245ff](https://github.com/bamiyanapp/examination/commit/82245fff74b1f3088a6c3b0a904ffbc30f10ce66)), closes [#872](https://github.com/bamiyanapp/examination/issues/872)
+* **bot-stack:** システムのエラーを、管理者のLINEへ通知する ([#867](https://github.com/bamiyanapp/examination/issues/867)) ([6918fbc](https://github.com/bamiyanapp/examination/commit/6918fbcce2c5271c8c37276ffcd7db331be01eb6)), closes [#866](https://github.com/bamiyanapp/examination/issues/866)
+
 ## [1.82.1](https://github.com/bamiyanapp/examination/compare/v1.82.0...v1.82.1) (2026-12-06)
 
 
