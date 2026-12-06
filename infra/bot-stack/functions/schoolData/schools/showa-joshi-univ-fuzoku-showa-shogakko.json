@@ -1,0 +1,91 @@
+{
+  "id": "showa-joshi-univ-fuzoku-showa-shogakko",
+  "name": "昭和女子大学附属昭和小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "英語で学ぶ国際コースと、STEAMS教育の探究コースを持ち、リーダーシップを育てる",
+    "tags": [
+      "国際・語学",
+      "探究・科学",
+      "自主・自立"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "三軒茶屋",
+        "line": "東急田園都市線",
+        "walkMinutes": 7
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 5,
+      "note": "週5回と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "中学受験",
+    "juniorHighExamSupport": null,
+    "note": "聞き取りでは「中学受験」。内部進学の扱いは要確認"
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "国際コース36名・探究コース60名（内部進学者を含む）",
+    "fee": 30000,
+    "exams": null,
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "親子面接は10月11日〜26日の土日。発育調査は、国際コース11月1日・探究コース11月1〜3日",
+    "note": "国際コースは、英語での面接がある。発育調査の内容・倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131277?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2026shogakko_12.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "philosophy",
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
