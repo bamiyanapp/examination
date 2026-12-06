@@ -1,0 +1,105 @@
+"use strict";
+
+// 通学時間の概算（examination#825・#832）。家庭の最寄駅から各校までの片道の所要時間を、AIに概算させる。
+// AIの出力は「下書き」。家庭が確認・修正するまでは、状態を「概算」とし、点数計算にも、概算として使う。
+// 方式は後から差し替えられる（経路検索APIなど）。点数計算は、通学時間を入力値として受け取るだけ。
+// 送るのは、駅名と学校名・最寄駅だけ。住所・家族の情報は、送らない
+
+const BATCH_SIZE = 10;
+const MAX_MINUTES = 300;
+const MAX_ROUTE_LENGTH = 200;
+const CONFIRMED = "確認済";
+const ESTIMATED = "概算";
+
+// 概算する学校を選ぶ。確認済みの通学時間は、概算で上書きしない。1回の呼び出しは、BATCH_SIZE校まで
+function selectTargets({ schools, commute, schoolIds }) {
+  const wanted = Array.isArray(schoolIds) ? new Set(schoolIds) : null;
+  const candidates = schools.filter((s) => (wanted ? wanted.has(s.id) : true) && commute?.[s.id]?.status !== CONFIRMED);
+  return { targets: candidates.slice(0, BATCH_SIZE), remaining: Math.max(0, candidates.length - BATCH_SIZE) };
+}
+
+function describeSchool(school) {
+  const lineOf = (s) => (s.line ? "（" + s.line + "）" : "");
+  const stations = (school.access.stations ?? []).map((s) => s.station + "駅" + lineOf(s)).join("・");
+  const bus = school.access.schoolBus?.available ? `スクールバス発着: ${school.access.schoolBus.stations.join("・")}` : "";
+  const parts = [`id: ${school.id}`, `校名: ${school.name}`, school.area ? `所在地: ${school.area}` : "", stations && `最寄駅: ${stations}`, bus];
+  return `- ${parts.filter(Boolean).join(" / ")}`;
+}
+
+function buildEstimatePrompt({ nearestStation, schools }) {
+  return (
+    "次の出発駅から、下の各小学校まで、朝の通学時間帯に電車・バスなどで通う場合の、片道の所要時間（分）を概算してください。" +
+    "乗換と待ち時間を含め、駅から学校までの徒歩・バスも含めてください。\n\n" +
+    `出発駅: ${nearestStation}\n\n学校:\n` +
+    schools.map(describeSchool).join("\n") +
+    "\n\n守ること:\n" +
+    "- 正確に分からない学校は、推測で断定せず、minutes を null にする\n" +
+    `- route には、使う路線と乗換駅を、駅名と路線名だけで、${MAX_ROUTE_LENGTH}文字以内で書く（分からなければ空文字）\n` +
+    "- 概算であり、正確な値は、利用者が後で確認する\n\n" +
+    "出力は必ず次のJSON形式のみとし、他の文章を含めないでください。\n" +
+    '{"results": [{"id": "学校のid", "minutes": 数値またはnull, "route": "路線と乗換駅"}]}'
+  );
+}
+
+// AIの返答から、概算を取り出す。依頼していないid・範囲外の値・形式不備は、取り除く。壊れた返答は、空にする
+function parseEstimateReply(raw, requestedIds) {
+  let parsed;
+  try {
+    // Geminiの応答（信頼できる外部APIのレスポンス）からJSON部分を抽出する、既存と同じパターン
+    // eslint-disable-next-line sonarjs/super-linear-regex
+    const match = String(raw).match(/\{[\s\S]*\}/);
+    parsed = JSON.parse(match ? match[0] : raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed?.results)) return [];
+  const allowed = new Set(requestedIds);
+  const seen = new Set();
+  const results = [];
+  for (const item of parsed.results) {
+    if (!item || !allowed.has(item.id) || seen.has(item.id)) continue;
+    seen.add(item.id);
+    const minutes = Number.isFinite(item.minutes) && item.minutes >= 0 && item.minutes <= MAX_MINUTES ? Math.round(item.minutes) : null;
+    const route = typeof item.route === "string" ? item.route.trim().slice(0, MAX_ROUTE_LENGTH) : "";
+    results.push({ id: item.id, minutes, route: minutes === null ? "" : route });
+  }
+  return results;
+}
+
+// 概算を、保存済みの通学時間へ反映する。確認済みは変えない。minutes が null（分からない）は、保存しない
+function mergeEstimates(commute, estimates) {
+  const merged = { ...(commute ?? {}) };
+  const estimatedIds = [];
+  const unknownIds = [];
+  for (const { id, minutes, route } of estimates) {
+    if (merged[id]?.status === CONFIRMED) continue;
+    if (minutes === null) {
+      unknownIds.push(id);
+      continue;
+    }
+    merged[id] = { minutes, route, status: ESTIMATED };
+    estimatedIds.push(id);
+  }
+  return { commute: merged, estimatedIds, unknownIds };
+}
+
+// callModel は、プロンプト（文字列）を受け取り、AIの返答（文字列）を返す関数（既定は geminiConversation.callGemini）
+async function estimateCommutes({ nearestStation, schools, callModel }) {
+  const prompt = buildEstimatePrompt({ nearestStation, schools });
+  const raw = await callModel(prompt);
+  return parseEstimateReply(
+    raw,
+    schools.map((s) => s.id),
+  );
+}
+
+module.exports = {
+  BATCH_SIZE,
+  CONFIRMED,
+  ESTIMATED,
+  selectTargets,
+  buildEstimatePrompt,
+  parseEstimateReply,
+  mergeEstimates,
+  estimateCommutes,
+};
