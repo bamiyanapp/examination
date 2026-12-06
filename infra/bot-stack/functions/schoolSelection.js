@@ -14,7 +14,8 @@ const MAX_COMMUTE_MINUTES = 300;
 // 「結果」の履歴（examination#919）。新しい順に、直近の数回分だけ残す
 const MAX_RESULTS = 5;
 const GENDERS = ["女子", "男子"];
-const COMMUTE_STATUSES = ["概算", "地図で算出", "確認済"];
+// 未取得: AIが分からなかった学校（minutes は null）。概算を繰り返したとき、先へ進めるため、試したことを残す
+const COMMUTE_STATUSES = ["概算", "地図で算出", "確認済", "未取得"];
 
 const ddb = new DynamoDBClient({ region: "us-east-1" });
 

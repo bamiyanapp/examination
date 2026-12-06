@@ -12,11 +12,22 @@ const CONFIRMED = "確認済";
 const ESTIMATED = "概算";
 // Googleマップの経路検索で計算した値（examination#884）。AIの概算より、信頼できる
 const MAPS_COMPUTED = "地図で算出";
+// AIが分からなかった学校（minutes は null）。試したことを残し、概算を繰り返したとき、まだ試していない学校を先に処理する
+const UNKNOWN = "未取得";
 
-// 概算する学校を選ぶ。確認済みの通学時間は、概算で上書きしない。1回の呼び出しは、BATCH_SIZE校まで
+// 概算する学校を選ぶ。確認済みの通学時間は、概算で上書きしない。1回の呼び出しは、BATCH_SIZE校まで。
+// schoolIds を指定しない（LINEの「概算」）ときは、まだ値が無い学校だけを対象にする。概算済み・地図で算出済みは、除く。
+// まだ試していない学校を先に、AIが分からなかった学校（未取得）を後にする。これで、繰り返すと、残りへ進む。
+// schoolIds を指定したとき（画面から、特定の学校を取り直す）は、その学校を、確認済み以外、すべて対象にする
 function selectTargets({ schools, commute, schoolIds }) {
   const wanted = Array.isArray(schoolIds) ? new Set(schoolIds) : null;
-  const candidates = schools.filter((s) => (wanted ? wanted.has(s.id) : true) && commute?.[s.id]?.status !== CONFIRMED);
+  const needsEstimate = (entry) => !entry || entry.minutes === null || entry.minutes === undefined;
+  const rank = (school) => (commute?.[school.id] ? 1 : 0);
+  const candidates = schools
+    .filter((s) => (wanted ? wanted.has(s.id) : needsEstimate(commute?.[s.id])) && commute?.[s.id]?.status !== CONFIRMED)
+    .map((school, index) => ({ school, index }))
+    .sort((a, b) => rank(a.school) - rank(b.school) || a.index - b.index)
+    .map(({ school }) => school);
   return { targets: candidates.slice(0, BATCH_SIZE), remaining: Math.max(0, candidates.length - BATCH_SIZE) };
 }
 
@@ -68,7 +79,8 @@ function parseEstimateReply(raw, requestedIds) {
   return results;
 }
 
-// 概算を、保存済みの通学時間へ反映する。確認済みは変えない。minutes が null（分からない）は、保存しない。
+// 概算を、保存済みの通学時間へ反映する。確認済みは変えない。minutes が null（分からない）は、既存の値を消さず、
+// まだ値が無い学校だけ、「未取得」として残す（試したことが分かり、繰り返したとき、先へ進める）。
 // 地図で計算した値（source: "maps"）は、状態を「地図で算出」にする
 function mergeEstimates(commute, estimates) {
   const merged = { ...(commute ?? {}) };
@@ -78,6 +90,7 @@ function mergeEstimates(commute, estimates) {
     if (merged[id]?.status === CONFIRMED) continue;
     if (minutes === null) {
       unknownIds.push(id);
+      if (merged[id]?.minutes === null || merged[id]?.minutes === undefined) merged[id] = { minutes: null, route: "", status: UNKNOWN };
       continue;
     }
     merged[id] = { minutes, route, status: source === "maps" ? MAPS_COMPUTED : ESTIMATED };
@@ -122,6 +135,7 @@ module.exports = {
   CONFIRMED,
   ESTIMATED,
   MAPS_COMPUTED,
+  UNKNOWN,
   selectTargets,
   buildEstimatePrompt,
   parseEstimateReply,

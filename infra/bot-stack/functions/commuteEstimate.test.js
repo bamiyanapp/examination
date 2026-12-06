@@ -20,10 +20,43 @@ const school = (id, over = {}) => ({
 const many = (n) => Array.from({ length: n }, (_, i) => school(`s${i}`));
 
 describe("selectTargets", () => {
-  it("確認済みの学校は対象外。概算済み・未設定は対象", () => {
-    const commute = { a: { minutes: 30, route: "", status: "確認済" }, b: { minutes: 40, route: "", status: "概算" } };
-    const { targets } = selectTargets({ schools: [school("a"), school("b"), school("c")], commute });
-    expect(targets.map((s) => s.id)).toEqual(["b", "c"]);
+  it("値のある学校（確認済み・概算・地図で算出）は対象外。未設定と、未取得（AIが分からなかった）は対象", () => {
+    const commute = {
+      a: { minutes: 30, route: "", status: "確認済" },
+      b: { minutes: 40, route: "", status: "概算" },
+      d: { minutes: 25, route: "", status: "地図で算出" },
+      e: { minutes: null, route: "", status: "未取得" },
+    };
+    const { targets } = selectTargets({ schools: [school("a"), school("b"), school("c"), school("d"), school("e")], commute });
+    expect(targets.map((s) => s.id)).toEqual(["c", "e"]);
+  });
+
+  it("まだ試していない学校を先に、未取得を後にする（繰り返すと、先へ進める）", () => {
+    const commute = { s0: { minutes: null, route: "", status: "未取得" }, s1: { minutes: null, route: "", status: "未取得" } };
+    const { targets } = selectTargets({ schools: many(4), commute });
+    expect(targets.map((s) => s.id)).toEqual(["s2", "s3", "s0", "s1"]);
+  });
+
+  it("概算を繰り返すと、全校が処理され、残りが無くなる（同じ学校を繰り返さない）", () => {
+    const schools = many(BATCH_SIZE * 2 + 5);
+    let commute = {};
+    const seen = [];
+    for (let round = 0; round < 5; round += 1) {
+      const { targets, remaining } = selectTargets({ schools, commute });
+      if (targets.length === 0) break;
+      seen.push(...targets.map((s) => s.id));
+      // AIが、偶数番号の学校は答え、奇数番号の学校は「分からない」と答えた場合
+      const estimates = targets.map((s) => ({ id: s.id, minutes: Number(s.id.slice(1)) % 2 === 0 ? 30 : null, route: "" }));
+      commute = mergeEstimates(commute, estimates).commute;
+      if (round === 0) expect(remaining).toBe(schools.length - BATCH_SIZE);
+    }
+    expect(new Set(seen.slice(0, schools.length)).size).toBe(schools.length);
+  });
+
+  it("schoolIdsを指定すると、概算済みの学校も、取り直す（確認済みは除く）", () => {
+    const commute = { s0: { minutes: 20, route: "", status: "概算" }, s1: { minutes: 20, route: "", status: "確認済" } };
+    const { targets } = selectTargets({ schools: many(3), commute, schoolIds: ["s0", "s1"] });
+    expect(targets.map((s) => s.id)).toEqual(["s0"]);
   });
 
   it("1回の呼び出しは、BATCH_SIZE校まで。残りの数を返す", () => {
@@ -126,10 +159,10 @@ describe("mergeEstimates", () => {
     expect(mergeEstimates(commute, [{ id: "a", minutes: 35, route: "新しい" }]).commute.a.minutes).toBe(35);
   });
 
-  it("分からない（null）は保存せず、unknownとして返す。既存の値は消さない", () => {
+  it("分からない（null）は、unknownとして返す。既存の値は消さない。値が無い学校は、「未取得」として残す", () => {
     const commute = { a: { minutes: 30, route: "", status: "概算" } };
     const result = mergeEstimates(commute, [{ id: "a", minutes: null, route: "" }, { id: "b", minutes: null, route: "" }]);
-    expect(result.commute).toEqual({ a: { minutes: 30, route: "", status: "概算" } });
+    expect(result.commute).toEqual({ a: { minutes: 30, route: "", status: "概算" }, b: { minutes: null, route: "", status: "未取得" } });
     expect(result.unknownIds).toEqual(["a", "b"]);
   });
 
