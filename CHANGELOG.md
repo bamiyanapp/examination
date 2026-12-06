@@ -1,3 +1,10 @@
+## [1.100.1](https://github.com/bamiyanapp/examination/compare/v1.100.0...v1.100.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **school-selection:** 通学時間の概算が残りの学校へ進むようにし、効かない地図の呼び出しを既定で止める ([#961](https://github.com/bamiyanapp/examination/issues/961)) ([e516a3d](https://github.com/bamiyanapp/examination/commit/e516a3d44cba205553d46423bde11f6b6a83844a))
+
 # [1.100.0](https://github.com/bamiyanapp/examination/compare/v1.99.0...v1.100.0) (2026-12-06)
 
 
