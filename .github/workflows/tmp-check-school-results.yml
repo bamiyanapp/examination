@@ -1,0 +1,32 @@
+# 目的: 「結果」の履歴（resultsJson）が、本番のDynamoDBへ保存されているかを調べる（examination#935）。作成日: 2026-12-06
+# 件数と日時だけを出す（利用者の発言・条件・学校名は出さない）。調査が済んだら、このファイルを削除する
+name: tmp-check-school-results
+on:
+  push:
+    branches: [claude/check-school-results-data]
+    paths: [.github/workflows/tmp-check-school-results.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: 履歴の件数と日時だけを出す
+        run: |
+          aws dynamodb scan --table-name examination-school-selection --region us-east-1 \
+            --projection-expression "resultsJson, updatedAt" --output json > scan.json
+          node -e '
+            const items = JSON.parse(require("fs").readFileSync("scan.json", "utf8")).Items;
+            console.log("家族の件数:", items.length);
+            items.forEach((item, i) => {
+              let results = [];
+              try { results = JSON.parse(item.resultsJson?.S ?? "[]"); } catch { results = "壊れている"; }
+              const times = Array.isArray(results) ? results.map((r) => r.computedAt) : results;
+              console.log(`家族${i + 1}: resultsJsonの有無=${item.resultsJson !== undefined} 件数=${Array.isArray(results) ? results.length : results} 更新=${item.updatedAt?.S} 計算日時=${JSON.stringify(times)}`);
+            });
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
