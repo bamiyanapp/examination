@@ -1,3 +1,10 @@
+## [1.83.1](https://github.com/bamiyanapp/examination/compare/v1.83.0...v1.83.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **auth:** LINEのIdPへの無条件の依存を外し、CDの失敗を直す ([#879](https://github.com/bamiyanapp/examination/issues/879)) ([0bb71e3](https://github.com/bamiyanapp/examination/commit/0bb71e3c60c75e749bd1a217bd0f1887ec642d22)), closes [#878](https://github.com/bamiyanapp/examination/issues/878)
+
 # [1.83.0](https://github.com/bamiyanapp/examination/compare/v1.82.1...v1.83.0) (2026-12-06)
 
 
