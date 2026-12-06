@@ -1,0 +1,105 @@
+import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import SchoolResultsPage from "./SchoolResultsPage.tsx";
+
+let fetchMock: Mock;
+let apiResponses: unknown[];
+
+beforeEach(() => {
+  apiResponses = [];
+  fetchMock = vi.fn((url: string) => {
+    if (url === "/_voice-token") return Promise.resolve({ ok: true, json: async () => ({ token: "t" }) });
+    return Promise.resolve(apiResponses.shift());
+  });
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
+});
+
+const school = (name: string, over = {}) => ({
+  schoolId: name,
+  name,
+  score: 80,
+  coverage: 1,
+  unknownMust: ["通学時間"],
+  commute: { minutes: 35, status: "地図で算出" },
+  image: null,
+  sourceUrl: null,
+  mapUrl: null,
+  breakdown: [{ label: "共学", kind: "want", status: "met", points: 3 }],
+  ...over,
+});
+const result = (computedAt: string, top3: unknown[], excluded: unknown[] = []) => ({ computedAt, nearestStation: "立川", conditions: ["必須 通学時間: 40分以内"], top3, excluded });
+const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
+
+describe("SchoolResultsPage", () => {
+  it("保存済みの結果（上位3校・点数・通学時間・内訳・未確認の必須・外れた学校）を表示する", async () => {
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("新しい学校")], [{ name: "外れた学校", reasons: ["設置形態"] }])] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText(/1位 新しい学校/)).toBeInTheDocument());
+    expect(screen.getByText(/80点/)).toBeInTheDocument();
+    expect(screen.getByText(/通学時間: 約35分（地図で算出）/)).toBeInTheDocument();
+    expect(screen.getByText(/必須のうち未確認: 通学時間/)).toBeInTheDocument();
+    expect(screen.getByText(/外れた学校（設置形態）/)).toBeInTheDocument();
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer t");
+    expect(screen.getByRole("link", { name: "プロフィール編集" })).toHaveAttribute("href", "/settings/profile-edit/");
+  });
+
+  it("画像・Googleマップ・出典のリンクを出す", async () => {
+    const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト" };
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("A学校", { image, mapUrl: "https://www.google.com/maps/search/?api=1&query=x" })])] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByAltText("A学校の紹介画像")).toHaveAttribute("src", "https://img.example.jp/a.jpg"));
+    expect(screen.getByRole("link", { name: "Googleマップ" })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=x");
+    expect(screen.getByRole("link", { name: "出典を見る" })).toHaveAttribute("href", "https://a.example.jp/");
+    expect(screen.getByText(/画像: A小学校公式サイト/)).toBeInTheDocument();
+  });
+
+  it("出典だけ・何も無い学校は、それぞれのリンクだけ出す", async () => {
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("出典だけ", { sourceUrl: "https://src.example.jp/" }), school("何も無い")])] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText(/1位 出典だけ/)).toBeInTheDocument());
+    expect(screen.getAllByRole("link", { name: "出典を見る" })).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: "Googleマップ" })).not.toBeInTheDocument();
+  });
+
+  it("過去の結果へ切り替えられる。上位校が無い結果は、その旨を出す", async () => {
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("新しい学校")]), result("2026-12-05T03:00:00.000Z", [])] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText(/1位 新しい学校/)).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText("過去の結果:"), { target: { value: "1" } });
+    expect(screen.getByText("必須の条件を満たす学校が、見つかりませんでした。")).toBeInTheDocument();
+  });
+
+  it("結果が無いときは、案内を出す。ボタンで、おすすめを出して保存し、画面へ出す", async () => {
+    apiResponses.push(ok({ results: [] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText(/まだ結果がありません/)).toBeInTheDocument());
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("出した学校")])] }));
+    fireEvent.click(screen.getByRole("button", { name: "今の条件でおすすめを出す" }));
+    await waitFor(() => expect(screen.getByText(/1位 出した学校/)).toBeInTheDocument());
+    const [url, init] = fetchMock.mock.calls.at(-1)!;
+    expect(url).toMatch(/\/school-selection\/recommend$/);
+    expect(init.method).toBe("POST");
+  });
+
+  it("おすすめを出せなかったとき（条件が未設定など）は、エラーを出す", async () => {
+    apiResponses.push(ok({ results: [] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "今の条件でおすすめを出す" })).toBeInTheDocument());
+    apiResponses.push({ ok: false, status: 400, json: async () => ({ error: "条件が未設定です。先に、条件を保存してください" }) });
+    fireEvent.click(screen.getByRole("button", { name: "今の条件でおすすめを出す" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("条件が未設定です"));
+    apiResponses.push({ ok: false, status: 500, json: async () => ({}) });
+    fireEvent.click(screen.getByRole("button", { name: "今の条件でおすすめを出す" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("おすすめの学校の処理に失敗しました（500）"));
+  });
+
+  it("読み込みに失敗したら、エラーを出す。トークンの発行に失敗した場合も", async () => {
+    apiResponses.push({ ok: false, status: 403, json: async () => ({ error: "アクセスが許可されていません" }) });
+    const { unmount } = render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("アクセスが許可されていません"));
+    unmount();
+    fetchMock.mockImplementationOnce(() => Promise.resolve({ ok: false, status: 429, json: async () => ({ error: "上限です" }) }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("上限です"));
+  });
+});
