@@ -80,7 +80,7 @@ function formatBuildInfo() {
   return `${version}（${sha}, ${formattedTime}更新）`;
 }
 
-const DEFAULT_TITLE = "小学校受験対策";
+const DEFAULT_TITLE = "おうち受験ラボ";
 
 export default function TopPage() {
   const [title, setTitle] = useState(DEFAULT_TITLE);

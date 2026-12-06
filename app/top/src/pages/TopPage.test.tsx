@@ -125,7 +125,7 @@ describe("TopPage", () => {
     render(<TopPage />);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("小学校受験対策");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("おうち受験ラボ");
   });
 
   it("falls back to the default heading when issuing the voice token fails (examination#305)", async () => {
@@ -133,7 +133,7 @@ describe("TopPage", () => {
     render(<TopPage />);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/_voice-token", { method: "POST" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("小学校受験対策");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("おうち受験ラボ");
   });
 
   it("falls back to the default heading when the network request fails (examination#305)", async () => {
@@ -141,6 +141,6 @@ describe("TopPage", () => {
     render(<TopPage />);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/_voice-token", { method: "POST" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("小学校受験対策");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("おうち受験ラボ");
   });
 });

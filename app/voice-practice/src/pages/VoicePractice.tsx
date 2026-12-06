@@ -129,7 +129,7 @@ export default function VoicePractice() {
           // シチュエーションを未設定の場合も、画面表示（シチュエーション:
           // {situation}）と一致させるためDEFAULT_SITUATIONへフォールバックする
           // （examination#157再発: 未設定時にタイトルが更新されない不具合を修正）
-          document.title = `${resolvedSituation} | 小学校受験対策`;
+          document.title = `${resolvedSituation} | おうち受験ラボ`;
         }
       } catch {
         // プロフィールの参照表示に失敗しても、練習自体（サーバー側が別途プロフィールを
