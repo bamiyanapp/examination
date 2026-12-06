@@ -163,6 +163,16 @@ functions:
           path: /school-selection/recommend
           method: POST
 
+  # 学校情報の一覧の取得API（examination#973）。登録済みの学校の、一覧で見る項目を返す
+  schoolListApi:
+    handler: functions/schoolListApi.handler
+    memorySize: 256
+    timeout: 10
+    events:
+      - httpApi:
+          path: /schools
+          method: GET
+
   # ユーザーの入出力の履歴の閲覧API（examination#930）。管理者（ADMIN_NOTIFY_EMAIL）だけ
   ioLogApi:
     handler: functions/ioLogApi.handler

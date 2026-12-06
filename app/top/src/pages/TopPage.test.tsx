@@ -29,6 +29,7 @@ describe("TopPage", () => {
       "/education/mock-interviews/",
       "/education/voice-practice/",
       "/education/school-results/",
+      "/education/school-list/",
       "/settings/school-conditions/",
       "/settings/allowed-emails/",
       "/settings/line-link/",
@@ -45,6 +46,7 @@ describe("TopPage", () => {
     render(<TopPage />);
     const heading = screen.getByRole("heading", { level: 2, name: "学校選び" });
     const section = heading.closest("section") as HTMLElement;
+    expect(within(section).getByRole("link", { name: /学校情報一覧/ })).toHaveAttribute("href", "/education/school-list/");
     expect(within(section).getByRole("link", { name: /条件設定/ })).toHaveAttribute("href", "/settings/school-conditions/");
     expect(within(section).getByRole("link", { name: /前回選んだ候補/ })).toHaveAttribute("href", "/education/school-results/");
   });

@@ -1,0 +1,43 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { mockClient } from "aws-sdk-client-mock";
+import { DynamoDBClient, GetItemCommand } from "@aws-sdk/client-dynamodb";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { handler, toListItem } = require("./schoolListApi.js");
+
+const ddbMock = mockClient(DynamoDBClient);
+
+beforeEach(() => {
+  ddbMock.reset();
+});
+
+function authorize() {
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+  ddbMock.on(GetItemCommand, { TableName: "examination-voice-tokens" }).resolves({ Item: { email: { S: "family@example.com" }, expiresAt: { N: String(expiresAt) } } });
+  ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: { familySlug: { S: "tanaka" } } });
+}
+
+describe("schoolListApi", () => {
+  it("認証が無ければ403", async () => {
+    const res = await handler({ requestContext: { http: { method: "GET" } }, headers: {} });
+    expect(res.statusCode).toBe(403);
+  });
+
+  it("認証済みなら、登録済みの全校を、一覧用の項目で返す", async () => {
+    authorize();
+    const res = await handler({ requestContext: { http: { method: "GET" } }, headers: { authorization: "Bearer valid-token" } });
+    expect(res.statusCode).toBe(200);
+    const { schools } = JSON.parse(res.body);
+    expect(schools.length).toBeGreaterThanOrEqual(26);
+    expect(schools[0]).toHaveProperty("name");
+    expect(schools[0]).not.toHaveProperty("admission");
+  });
+});
+
+describe("toListItem", () => {
+  it("欠けた項目は、null・空配列にし、https以外の出典は使わない", () => {
+    const item = toListItem({ id: "a", name: "A", sources: [{ type: "web", url: "http://x.example/" }, { type: "web", url: "https://y.example/" }] });
+    expect(item).toMatchObject({ id: "a", area: null, tags: [], stations: [], schoolBus: false, exams: [], sourceUrl: "https://y.example/" });
+  });
+});
