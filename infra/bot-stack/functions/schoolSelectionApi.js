@@ -1,7 +1,9 @@
 "use strict";
 
 const { verifyBearerEmail } = require("./apiAuth");
-const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection } = require("./schoolSelection");
+const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection, prependResult } = require("./schoolSelection");
+const { loadSchools } = require("./schoolData");
+const { computeResults, buildResultSnapshot } = require("./schoolBot");
 
 function jsonResponse(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
@@ -11,6 +13,20 @@ function jsonResponse(statusCode, body) {
 // LINE bot（#833）とプロフィール編集画面（#836）が、同じデータを読み書きする。
 // 想定問答の閲覧等と同じ短期トークン（/_voice-token）で認証し、familySlugは認証結果から解決する
 // （他の家族のデータは、読み書きできない）
+function isRecommendRequest(event) {
+  return event.requestContext?.http?.method === "POST" && String(event.rawPath ?? "").endsWith("/recommend");
+}
+
+async function recommend({ familySlug, email, schools = loadSchools() }) {
+  const selection = await getSchoolSelection(familySlug);
+  if (selection.conditions.length === 0) return jsonResponse(400, { error: "条件が未設定です。先に、条件を保存してください" });
+  const result = computeResults({ selection, schools });
+  const snapshot = { computedAt: new Date().toISOString(), ...buildResultSnapshot({ result, selection, schools }) };
+  const results = prependResult(selection.results, snapshot);
+  await saveSchoolSelection({ familySlug, ...selection, results, updatedBy: email });
+  return jsonResponse(200, { results });
+}
+
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   const auth = await verifyBearerEmail(event);
@@ -18,6 +34,9 @@ exports.handler = async (event) => {
   const { email, familySlug } = auth;
 
   if (method === "GET") return jsonResponse(200, await getSchoolSelection(familySlug));
+
+  // アプリ画面から、保存済みの条件で、おすすめを出して保存する（examination#936）。LINEの「結果」と、同じ計算・同じ保存
+  if (isRecommendRequest(event)) return recommend({ familySlug, email });
 
   if (method === "POST") {
     let payload;
@@ -41,3 +60,5 @@ exports.handler = async (event) => {
 
   return jsonResponse(405, { error: "method not allowed" });
 };
+
+exports.recommend = recommend;

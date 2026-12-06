@@ -77,7 +77,15 @@ function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
   );
 }
 
-export default function SchoolResults({ results }: { results: SchoolResult[] }) {
+interface Props {
+  results: SchoolResult[];
+  // 今の条件で、おすすめを出して保存する（examination#936）。画面から、結果を出せるようにする
+  onRecommend: () => void;
+  isRecommending: boolean;
+  error?: string;
+}
+
+export default function SchoolResults({ results, onRecommend, isRecommending, error }: Props) {
   const [index, setIndex] = useState(0);
   const current = results[index] ?? results[0];
 
@@ -88,7 +96,8 @@ export default function SchoolResults({ results }: { results: SchoolResult[] }) 
       </h2>
       {!current ? (
         <p className="small text-muted">
-          まだ結果がありません。LINE botで「学校選び」→「結果」と送ると、条件に合う上位3校が、ここに残ります。
+          まだ結果がありません。下のボタンで、今の条件に合う上位3校を出せます。LINE botで「学校選び」→「結果」と送った分も、ここに残ります。
+          （LINEの履歴の保存は、2026年12月6日から始まったため、それより前に出した結果は、残っていません）
         </p>
       ) : (
         <>
@@ -130,6 +139,17 @@ export default function SchoolResults({ results }: { results: SchoolResult[] }) 
           )}
           <p className="small text-muted mb-0">◎満たす △一部 ×満たさない ？未確認。点数は、確認できた条件だけで計算しています。データは、最新の公式情報で確認してください。</p>
         </>
+      )}
+      <div className="mt-3">
+        <button type="button" className="btn btn-outline-primary btn-sm" disabled={isRecommending} onClick={onRecommend}>
+          {isRecommending ? "計算中..." : "今の条件でおすすめを出す"}
+        </button>
+        <span className="small text-muted ms-2">上の条件（保存済み）で、上位3校を出して、履歴に残します</span>
+      </div>
+      {error && (
+        <div role="alert" className="alert alert-danger mt-2 mb-0">
+          {error}
+        </div>
       )}
     </section>
   );

@@ -98,4 +98,40 @@ describe("SchoolSelectionSection", () => {
     render(<SchoolSelectionSection getToken={getToken} />);
     await waitFor(() => expect(screen.getByText(/まだ結果がありません/)).toBeInTheDocument());
   });
+
+  it("「今の条件でおすすめを出す」で、おすすめを計算・保存し、結果を画面へ出す（examination#936）", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ conditions: [], results: [] }) });
+    render(<SchoolSelectionSection getToken={getToken} />);
+    await waitFor(() => expect(screen.getByText(/まだ結果がありません/)).toBeInTheDocument());
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        results: [{ computedAt: "2026-12-06T03:00:00.000Z", nearestStation: "", conditions: [], top3: [{ schoolId: "a", name: "出した学校", score: 70, coverage: 1, unknownMust: [], commute: null, breakdown: [] }], excluded: [] }],
+      }),
+    });
+    fireEvent.click(screen.getByRole("button", { name: "今の条件でおすすめを出す" }));
+    await waitFor(() => expect(screen.getByText(/1位 出した学校/)).toBeInTheDocument());
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(url).toMatch(/\/school-selection\/recommend$/);
+    expect(init.method).toBe("POST");
+    expect(init.headers.Authorization).toBe("Bearer token");
+  });
+
+  it("おすすめの計算に失敗したら、エラーを出す（条件が未設定のとき等）", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ conditions: [] }) });
+    render(<SchoolSelectionSection getToken={getToken} />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "今の条件でおすすめを出す" })).toBeInTheDocument());
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ error: "条件が未設定です。先に、条件を保存してください" }) });
+    fireEvent.click(screen.getByRole("button", { name: "今の条件でおすすめを出す" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("条件が未設定です"));
+  });
+
+  it("エラー本文が無い失敗や、通信の失敗でも、メッセージを出す", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ conditions: [] }) });
+    render(<SchoolSelectionSection getToken={getToken} />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "今の条件でおすすめを出す" })).toBeInTheDocument());
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) });
+    fireEvent.click(screen.getByRole("button", { name: "今の条件でおすすめを出す" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("おすすめの計算に失敗しました（500）"));
+  });
 });
