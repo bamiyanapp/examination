@@ -61,5 +61,11 @@
         "progression"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://www.sagami-wu.ac.jp/sho/wp/wp-content/themes/sagami-wu_sho/images/common/OGP.png",
+    "pageUrl": "https://www.sagami-wu.ac.jp/sho/",
+    "credit": "相模女子大学小学部公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }

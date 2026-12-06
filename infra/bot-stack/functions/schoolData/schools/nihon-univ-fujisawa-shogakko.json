@@ -61,5 +61,11 @@
         "progression"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://fujisawa.es.nihon-u.ac.jp/wp/wp-content/themes/fujisawa/assets/imgs/common/og-img.png",
+    "pageUrl": "https://fujisawa.es.nihon-u.ac.jp/",
+    "credit": "日本大学藤沢小学校公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }

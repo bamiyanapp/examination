@@ -89,5 +89,11 @@
         "progression"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://www.meisei.ac.jp/es/WSR/ogimg.jpg",
+    "pageUrl": "https://www.meisei.ac.jp/es/",
+    "credit": "明星小学校公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }
