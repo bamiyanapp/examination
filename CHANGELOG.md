@@ -1,3 +1,10 @@
+## [1.105.1](https://github.com/bamiyanapp/examination/compare/v1.105.0...v1.105.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **school-list:** 学校情報一覧の取得が500になる不具合を直す ([#978](https://github.com/bamiyanapp/examination/issues/978)) ([3f4b96c](https://github.com/bamiyanapp/examination/commit/3f4b96c7e02c918485b532a511b6d73ade05e351)), closes [#977](https://github.com/bamiyanapp/examination/issues/977)
+
 # [1.105.0](https://github.com/bamiyanapp/examination/compare/v1.104.0...v1.105.0) (2026-12-06)
 
 
