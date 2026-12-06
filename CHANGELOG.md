@@ -1,3 +1,10 @@
+# [1.85.0](https://github.com/bamiyanapp/examination/compare/v1.84.2...v1.85.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** リッチメニューに、ミニアプリを開くボタンを足す ([#898](https://github.com/bamiyanapp/examination/issues/898)) ([7ba3e57](https://github.com/bamiyanapp/examination/commit/7ba3e57a2c440c270e00d1a1746828bfbde43451)), closes [#897](https://github.com/bamiyanapp/examination/issues/897) [#897](https://github.com/bamiyanapp/examination/issues/897)
+
 ## [1.84.2](https://github.com/bamiyanapp/examination/compare/v1.84.1...v1.84.2) (2026-12-06)
 
 
