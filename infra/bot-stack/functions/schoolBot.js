@@ -208,10 +208,10 @@ function formatResults({ result, selection, compact = false }) {
     lines.push(`\n必須を満たさず、候補から外れた学校: ${shown.join("、")}${more}`);
   }
   const hasCommute = selection.conditions.some((c) => c.key === "commuteTime");
-  const entries = Object.values(selection.commute ?? {});
+  const entries = Object.values(selection.commute ?? {}).filter((e) => e.minutes !== null && e.minutes !== undefined);
   const estimated = entries.some((e) => e.status === "概算");
   const computed = entries.some((e) => e.status === "地図で算出");
-  if (hasCommute && Object.keys(selection.commute ?? {}).length === 0) lines.push("\n※通学時間が未登録です。「概算」と送ると、地図の経路検索（なければAI）で求めます。");
+  if (hasCommute && entries.length === 0) lines.push("\n※通学時間が未登録です。「概算」と送ると、地図の経路検索（なければAI）で求めます。");
   if (hasCommute && estimated) lines.push("\n※通学時間は、AIの概算を含みます（目安です）。");
   if (hasCommute && computed) lines.push("\n※通学時間は、地図の経路検索（平日の朝に着く場合）による値を含みます。");
   lines.push("\n◎満たす △一部 ×満たさない ？未確認。点数は、確認できた条件だけで計算しています。データは、最新の公式情報で確認してください。");
