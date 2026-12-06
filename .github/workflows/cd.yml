@@ -27,7 +27,7 @@ jobs:
   # （プロダクト固有）Deploy jobs）に合わせ、下記deployジョブをこのジョブに
   # 依存させることで、デプロイ時点で確定済みのバージョンを読み取れるようにする
   release:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-cd.yml@v2.194.0
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-cd.yml@v2.195.0
     with:
       enable_shared_release_config: true
     secrets:
@@ -232,8 +232,37 @@ jobs:
             --query "Stacks[0].Outputs[?OutputKey=='DistributionDomainName'].OutputValue" --output text 2>/dev/null || true)
           echo "domain=${DOMAIN:-TBD.cloudfront.net}" >> "$GITHUB_OUTPUT"
 
+      # LINEのIdentity Provider（examination#872）の作成順を、確実にする。Cognitoのクライアントに「LINE」を
+      # 加えるのは、IdPが、すでに存在するときだけにする（同じデプロイで、両方を作ると、作成順が不定で
+      # 「The provider LINE does not exist」で失敗する。examination#895）。
+      #   - シークレットが未設定: LINEは使わない（in_client=false、2回目も不要）
+      #   - IdPが、すでにある: 1回のデプロイで、クライアントにLINEを加える（in_client=true）
+      #   - IdPが、まだ無い: 1回目でIdPだけ作り、2回目で、クライアントに加える（needs_second=true）
+      # 確認に失敗したとき（権限不足等）は、「まだ無い」として、2回に分ける（安全側。差分が無ければ、2回目は何も変えない）
+      - name: Detect the LINE identity provider state
+        id: line-idp
+        env:
+          LINE_LOGIN_CLIENT_ID: ${{ secrets.LINE_LOGIN_CLIENT_ID }}
+          LINE_LOGIN_CLIENT_SECRET: ${{ secrets.LINE_LOGIN_CLIENT_SECRET }}
+        run: |
+          in_client=false
+          needs_second=false
+          if [ -n "$LINE_LOGIN_CLIENT_ID" ] && [ -n "$LINE_LOGIN_CLIENT_SECRET" ]; then
+            pool=$(aws cloudformation describe-stacks --region ap-northeast-1 --stack-name examination-auth-prod \
+              --query "Stacks[0].Outputs[?OutputKey=='UserPoolId'].OutputValue" --output text 2>/dev/null || true)
+            if [ -n "$pool" ] && [ "$pool" != "None" ] && aws cognito-idp describe-identity-provider \
+                 --region ap-northeast-1 --user-pool-id "$pool" --provider-name LINE >/dev/null 2>&1; then
+              in_client=true
+            else
+              needs_second=true
+            fi
+          fi
+          echo "in_client=$in_client" >> "$GITHUB_OUTPUT"
+          echo "needs_second=$needs_second" >> "$GITHUB_OUTPUT"
+          echo "LINE IdP: in_client=$in_client needs_second=$needs_second"
+
       - name: Deploy auth-stack (Cognito)
-        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.194.0
+        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.195.0
         with:
           working-directory: infra/auth-stack
           node-version: "24"
@@ -242,12 +271,34 @@ jobs:
             --param="region=ap-northeast-1"
             --param="cognitoDomainPrefix=${{ vars.COGNITO_DOMAIN_PREFIX || 'bamiyanapp-examination' }}"
             --param="cloudFrontDomain=${{ steps.current-domain.outputs.domain }}"
+            --param="lineInClient=${{ steps.line-idp.outputs.in_client }}"
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         env:
           GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
           # LINE Login（examination#872）。未設定なら、LINEのIdentity Providerは作らない（Googleログインのみ）
+          LINE_LOGIN_CLIENT_ID: ${{ secrets.LINE_LOGIN_CLIENT_ID }}
+          LINE_LOGIN_CLIENT_SECRET: ${{ secrets.LINE_LOGIN_CLIENT_SECRET }}
+
+      # LINEのIdPを、1回目で作った場合だけ、クライアントにLINEを加える（examination#895）
+      - name: Add LINE to the Cognito client (second pass, only right after the IdP is created)
+        if: steps.line-idp.outputs.needs_second == 'true'
+        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.195.0
+        with:
+          working-directory: infra/auth-stack
+          node-version: "24"
+          deploy-command: >-
+            npx serverless deploy
+            --param="region=ap-northeast-1"
+            --param="cognitoDomainPrefix=${{ vars.COGNITO_DOMAIN_PREFIX || 'bamiyanapp-examination' }}"
+            --param="cloudFrontDomain=${{ steps.current-domain.outputs.domain }}"
+            --param="lineInClient=true"
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        env:
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
           LINE_LOGIN_CLIENT_ID: ${{ secrets.LINE_LOGIN_CLIENT_ID }}
           LINE_LOGIN_CLIENT_SECRET: ${{ secrets.LINE_LOGIN_CLIENT_SECRET }}
 
@@ -299,7 +350,7 @@ jobs:
       # ケースをServerless Frameworkの変更検知が拾えず「No changes to deploy」でスキップされ、
       # OAuthシークレットのローテーション等がLambda@Edgeへ反映されないことがある（examination#51）
       - name: Deploy site-stack (S3 + CloudFront + Lambda@Edge)
-        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.194.0
+        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.195.0
         with:
           working-directory: infra/site-stack
           node-version: "24"
@@ -368,7 +419,7 @@ jobs:
       # 確定させるためもう一度deployする（2回目以降の通常デプロイでは差分が無いためスキップされる）
       - name: Re-deploy auth-stack with the real CloudFront domain (first-time bootstrap only)
         if: steps.current-domain.outputs.domain != steps.real-domain.outputs.domain
-        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.194.0
+        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.195.0
         with:
           working-directory: infra/auth-stack
           node-version: "24"
@@ -377,6 +428,7 @@ jobs:
             --param="region=ap-northeast-1"
             --param="cognitoDomainPrefix=${{ vars.COGNITO_DOMAIN_PREFIX || 'bamiyanapp-examination' }}"
             --param="cloudFrontDomain=${{ steps.real-domain.outputs.domain }}"
+            --param="lineInClient=${{ (steps.line-idp.outputs.in_client == 'true' || steps.line-idp.outputs.needs_second == 'true') && 'true' || 'false' }}"
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         env:
@@ -414,13 +466,17 @@ jobs:
       # ケースをServerless Frameworkの変更検知が拾えず「No changes to deploy」でスキップされ、
       # LINE_CHANNEL_SECRET等の更新がLambdaへ反映されないことがある（examination#51で実際に発生）
       - name: Deploy bot-stack (LINE bot)
-        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.194.0
+        uses: bamiyanapp/dev-standards/.github/actions/deploy-serverless@v2.195.0
         with:
           working-directory: infra/bot-stack
           node-version: "24"
           deploy-command: npx serverless deploy --force
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        env:
+          # Googleマップ（Routes API）のAPIキー（examination#884）。未設定でも、デプロイは止まらない
+          # （通学時間の概算は、AIだけになる）。リポジトリのSecretsへ登録する
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
 
       # knowledge/education/mock-interviews.mdの既存記録をDynamoDBへ一度きり移行する
       # （examination#93）。familySlug・createdAt・roleから決定的なsessionIdを生成する

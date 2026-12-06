@@ -11,7 +11,7 @@ const MAX_COMMUTE_ENTRIES = 100;
 const MAX_ROUTE_LENGTH = 200;
 const MAX_COMMUTE_MINUTES = 300;
 const GENDERS = ["女子", "男子"];
-const COMMUTE_STATUSES = ["概算", "確認済"];
+const COMMUTE_STATUSES = ["概算", "地図で算出", "確認済"];
 
 const ddb = new DynamoDBClient({ region: "us-east-1" });
 
@@ -67,7 +67,7 @@ function validateCommuteEntry(schoolId, entry) {
   return { minutes, route: route ?? "", status };
 }
 
-// 通学時間は、学校idごとの {minutes, route, status}。概算（AIの下書き）か、家庭が確認済みかを残す
+// 通学時間は、学校idごとの {minutes, route, status}。概算（AIの下書き）か、地図で算出か、家庭が確認済みかを残す
 function validateCommute(value) {
   if (!isPlainObject(value)) throw new ValidationError("commute はオブジェクトで渡してください");
   const ids = Object.keys(value);

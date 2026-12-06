@@ -31,6 +31,7 @@ provider:
             - !GetAtt MockInterviewsTable.Arn
             - !GetAtt FamilyProfileTable.Arn
             - !GetAtt SchoolSelectionTable.Arn
+            - !GetAtt CommuteRouteCacheTable.Arn
         # 新規家族登録の通知（examination#259）で、管理用Googleアカウントのemailから
         # lineUserIdを逆引きするために必要（LineLinksTableのPKはlineUserIdのため
         # Scan＋FilterExpressionを使う）。他のActionとは分けて宣言する
@@ -68,6 +69,10 @@ functions:
   lineWebhook:
     handler: functions/lineWebhook.handler
     memorySize: 256
+    # Googleマップ（Routes API）のAPIキー（examination#884）。小学校選びの「概算」で使う。
+    # 未設定（空）のときは、AIの概算だけにする
+    environment:
+      GOOGLE_MAPS_API_KEY: ${env:GOOGLE_MAPS_API_KEY, ''}
     # HTTP APIのタイムアウトは30秒固定のため、Lambda側はそれより短くして
     # ゲートウェイタイムアウト（クライアントには失敗と見えるがLambdaは処理継続する状態）を避ける
     timeout: 25
@@ -160,6 +165,9 @@ functions:
     handler: functions/schoolCommuteEstimateApi.handler
     memorySize: 256
     timeout: 29
+    # Googleマップ（Routes API）のAPIキー（examination#884）。未設定（空）のときは、AIの概算だけにする
+    environment:
+      GOOGLE_MAPS_API_KEY: ${env:GOOGLE_MAPS_API_KEY, ''}
     events:
       - httpApi:
           path: /school-selection/estimate
@@ -334,6 +342,28 @@ resources:
           - AttributeName: familySlug
             KeyType: HASH
         BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
+
+    # 駅×学校ごとの通学時間（所要時間と路線）の保存（examination#884）。Googleマップ（Routes API）の
+    # 費用を抑えるため、取得した値を永続化する。駅と学校が同じなら、どの家庭でも同じ値のため、家庭に共通。
+    # 個人情報は含まない。電車の時刻・路線は、たまに変わるため、TTL（180日）で自動失効させ、次の利用で取り直す。
+    # 再取得できる値だが、費用がかかるため、PITR・削除保護を設定する
+    CommuteRouteCacheTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: examination-commute-route-cache
+        AttributeDefinitions:
+          - AttributeName: routeKey
+            AttributeType: S
+        KeySchema:
+          - AttributeName: routeKey
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+        TimeToLiveSpecification:
+          AttributeName: expiresAt
+          Enabled: true
         PointInTimeRecoverySpecification:
           PointInTimeRecoveryEnabled: true
         DeletionProtectionEnabled: true

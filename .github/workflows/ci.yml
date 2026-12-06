@@ -16,10 +16,10 @@ permissions:
 
 jobs:
   ci:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.194.0
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.195.0
     with:
       # self_ref: 上記usesのrefと同じ値を渡す必須入力（dev-standards#1071、PR #1124）
-      self_ref: v2.194.0
+      self_ref: v2.195.0
       # 音声対話・管理画面等のインタラクティブなページはapp/配下のページごとに
       # 独立したReact（Vite）アプリへ段階移行中（examination#78）。それ以外は
       # 静的コンテンツ（Markdown）のみのままのため、matrix構成でapp/配下の
@@ -99,13 +99,16 @@ jobs:
       # 上記packagesの各要素と同じ24を明示する
       # 複数アプリのE2Eを、1回の呼び出しで実行する（dev-standards#1665、examination#772）。
       # 呼び出しを1つにすると、コミットメッセージ検証・標準化チェック・自動マージ判定の重複実行も無くなる
+      # enable_e2e_path_selection（dev-standards#1705）: E2Eは本番APIを叩くため、無関係なPRでAI等の日次上限を
+      # 消費しないよう、変更に関係するアプリだけ実行する。pathsは、自アプリ配下以外の、影響する共通ファイル
       e2e_packages: >-
-        [{"dir":"app/top","coverage_threshold":40},
-        {"dir":"app/voice-practice","coverage_threshold":40},
-        {"dir":"app/interview-questions","coverage_threshold":25},
-        {"dir":"app/mock-interviews","coverage_threshold":20},
-        {"dir":"app/allowed-emails","coverage_threshold":35},
-        {"dir":"app/family-create","coverage_threshold":40}]
+        [{"dir":"app/top","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/voice-practice","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js","infra/bot-stack/functions/voiceChat*.js","infra/bot-stack/functions/aiApiLimit.js","infra/bot-stack/functions/aiClient*.js"]},
+        {"dir":"app/interview-questions","coverage_threshold":25,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/mock-interviews","coverage_threshold":20,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/allowed-emails","coverage_threshold":35,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/family-create","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]}]
+      enable_e2e_path_selection: true
       enable_e2e_test: true
       frontend_dir: app/top
       node_version: "24"
@@ -172,6 +175,6 @@ jobs:
       group: merge-queue-${{ github.repository }}
       cancel-in-progress: false
     steps:
-      - uses: bamiyanapp/dev-standards/.github/actions/merge-pr@v2.194.0
+      - uses: bamiyanapp/dev-standards/.github/actions/merge-pr@v2.195.0
         with:
           github-token: ${{ secrets.BOT_TOKEN != '' && secrets.BOT_TOKEN || secrets.GITHUB_TOKEN }}

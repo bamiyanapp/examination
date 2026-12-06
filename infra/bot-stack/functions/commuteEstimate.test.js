@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   BATCH_SIZE,
   selectTargets,
@@ -6,6 +6,8 @@ import {
   parseEstimateReply,
   mergeEstimates,
   estimateCommutes,
+  MAPS_COMPUTED,
+  ESTIMATED,
 } from "./commuteEstimate.js";
 
 const school = (id, over = {}) => ({
@@ -155,5 +157,53 @@ describe("estimateCommutes", () => {
 
   it("AIの呼び出しが失敗したら、そのまま投げる", async () => {
     await expect(estimateCommutes({ nearestStation: "x", schools: [school("a")], callModel: async () => Promise.reject(new Error("down")) })).rejects.toThrow("down");
+  });
+});
+
+// examination#884: 地図（Routes API）で計算し、できなかった学校だけAIで概算する
+describe("estimateCommutes: 地図 → AI", () => {
+  const schools = [{ id: "a", name: "a小学校", access: {} }, { id: "b", name: "b小学校", access: {} }];
+  const ai = (results) => vi.fn(async () => JSON.stringify({ results }));
+
+  it("地図で全校計算できれば、AIを呼ばない", async () => {
+    const callModel = ai([]);
+    const mapsResolver = async () => schools.map((s) => ({ id: s.id, minutes: 30, route: "JR", source: "maps" }));
+    const out = await estimateCommutes({ nearestStation: "立川", schools, callModel, mapsResolver });
+    expect(out).toHaveLength(2);
+    expect(callModel).not.toHaveBeenCalled();
+  });
+
+  it("地図で計算できなかった学校だけ、AIに概算させる", async () => {
+    const callModel = ai([{ id: "b", minutes: 50, route: "京王線" }]);
+    const mapsResolver = async () => [{ id: "a", minutes: 30, route: "JR", source: "maps" }, { id: "b", minutes: null, route: "", source: "maps" }];
+    const out = await estimateCommutes({ nearestStation: "立川", schools, callModel, mapsResolver });
+    expect(out.map((r) => [r.id, r.minutes])).toEqual([["a", 30], ["b", 50]]);
+    expect(callModel.mock.calls[0][0]).toContain("id: b");
+    expect(callModel.mock.calls[0][0]).not.toContain("id: a");
+  });
+
+  it("地図の結果があるときは、AIの失敗で、地図の結果を捨てない。地図もなければ、例外", async () => {
+    const failing = vi.fn(async () => {
+      throw new Error("ai down");
+    });
+    const partial = async () => [{ id: "a", minutes: 30, route: "JR", source: "maps" }, { id: "b", minutes: null, route: "", source: "maps" }];
+    expect(await estimateCommutes({ nearestStation: "立川", schools, callModel: failing, mapsResolver: partial })).toHaveLength(1);
+    const none = async () => schools.map((s) => ({ id: s.id, minutes: null, route: "", source: "maps" }));
+    await expect(estimateCommutes({ nearestStation: "立川", schools, callModel: failing, mapsResolver: none })).rejects.toThrow("ai down");
+  });
+
+  it("mapsResolver が無ければ、従来どおり、AIだけ", async () => {
+    const callModel = ai([{ id: "a", minutes: 40, route: "" }, { id: "b", minutes: 45, route: "" }]);
+    expect(await estimateCommutes({ nearestStation: "立川", schools, callModel })).toHaveLength(2);
+  });
+
+  it("保存するとき、地図の値は「地図で算出」、AIの値は「概算」。確認済みは変えない", () => {
+    const merged = mergeEstimates(
+      { c: { minutes: 10, route: "", status: "確認済" } },
+      [{ id: "a", minutes: 30, route: "JR", source: "maps" }, { id: "b", minutes: 50, route: "" }, { id: "c", minutes: 99, route: "", source: "maps" }],
+    );
+    expect(merged.commute.a.status).toBe(MAPS_COMPUTED);
+    expect(merged.commute.b.status).toBe(ESTIMATED);
+    expect(merged.commute.c).toEqual({ minutes: 10, route: "", status: "確認済" });
   });
 });

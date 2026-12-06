@@ -31,7 +31,11 @@ function formatEstimateReply(result, schools) {
   });
   for (const id of result.unknown) lines.push(`・${nameOf(id)}: 分かりませんでした`);
   if (result.remaining > 0) lines.push(`\n残り${result.remaining}校あります。もう一度「概算」と送ってください。`);
-  lines.push("\n概算は、AIの目安です。「結果」で、条件に合う学校を確認できます。");
+  const fromMaps = result.estimated.some((id) => result.commute[id].status === "地図で算出");
+  const fromAi = result.estimated.some((id) => result.commute[id].status === "概算");
+  if (fromMaps) lines.push("\n地図の経路検索（平日の朝に着く場合）による値です。");
+  if (fromAi) lines.push("\nAIの概算を含みます（目安です）。");
+  lines.push("\n「結果」で、条件に合う学校を確認できます。");
   return `通学時間を概算しました。\n${lines.join("\n")}`;
 }
 
@@ -39,7 +43,7 @@ function formatEstimateReply(result, schools) {
  * 学校選びの会話を、1通ぶん進める。
  * @returns {Promise<{reply: string, state: object|null}>} state が null なら、学校選びを終える
  */
-async function runSchoolConversation({ text, state, email, familySlug, callModel, schools = loadSchools() }) {
+async function runSchoolConversation({ text, state, email, familySlug, callModel, mapsResolver, schools = loadSchools() }) {
   const selection = await getSchoolSelection(familySlug);
   const turn = handleSchoolMessage({ text, state, selection, schools });
 
@@ -55,7 +59,7 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
   }
 
   if (turn.action === "estimate") {
-    const result = await runCommuteEstimate({ selection: current, familySlug, email, schools, callModel });
+    const result = await runCommuteEstimate({ selection: current, familySlug, email, schools, callModel, mapsResolver });
     return { reply: formatEstimateReply(result, schools), state: turn.state };
   }
   return { reply: turn.reply, state: turn.state };

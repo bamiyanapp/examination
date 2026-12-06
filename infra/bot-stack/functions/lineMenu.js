@@ -4,9 +4,14 @@
 // ユーザーの発言として送られ、各機能が始まる。LINEのAPIも会話状態も使わない純粋な部品
 const MENU_ITEMS = [
   { label: "面接練習", text: "面接練習" },
-  { label: "質問を登録", text: "質問を登録" },
   { label: "学校選び", text: "学校選び" },
 ];
+
+// LINEミニアプリ（おうち受験ラボ。examination#893）。LIFF IDは、公開されている値（秘密ではない）。
+// リッチメニュー（scripts/line-rich-menu.js）と、クイックリプライの「アプリを開く」ボタンが、同じURLを開く
+const MINI_APP_LIFF_ID = "2013017173-Q3eHRcdF";
+const MINI_APP_URL = `https://miniapp.line.me/${MINI_APP_LIFF_ID}`;
+const MINI_APP_LABEL = "アプリを開く";
 
 const MENU_KEYWORD = "メニュー";
 const MENU_TEXT = "始めたいものを、下のボタンから選んでください。";
@@ -16,7 +21,10 @@ const MENU_REPLY = Object.freeze({ text: MENU_TEXT, menu: true });
 
 function menuQuickReply() {
   return {
-    items: MENU_ITEMS.map(({ label, text }) => ({ type: "action", action: { type: "message", label, text } })),
+    items: [
+      ...MENU_ITEMS.map(({ label, text }) => ({ type: "action", action: { type: "message", label, text } })),
+      { type: "action", action: { type: "uri", label: MINI_APP_LABEL, uri: MINI_APP_URL } },
+    ],
   };
 }
 
@@ -26,4 +34,4 @@ function toMessage(reply) {
   return { type: "text", text: reply.text, ...(reply.menu ? { quickReply: menuQuickReply() } : {}) };
 }
 
-module.exports = { MENU_ITEMS, MENU_KEYWORD, MENU_TEXT, MENU_REPLY, menuQuickReply, toMessage };
+module.exports = { MENU_ITEMS, MINI_APP_URL, MINI_APP_LABEL, MENU_KEYWORD, MENU_TEXT, MENU_REPLY, menuQuickReply, toMessage };

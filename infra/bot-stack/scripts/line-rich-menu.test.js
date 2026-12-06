@@ -2,14 +2,15 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { MENU_NAME, BUTTON_TEXTS, buildRichMenu, staleMenuIds, register } = require("./line-rich-menu");
-const { MENU_ITEMS } = require("../functions/lineMenu");
+const { MENU_NAME, BUTTONS, buildRichMenu, staleMenuIds, register } = require("./line-rich-menu");
+const { MENU_ITEMS, MINI_APP_URL, menuQuickReply } = require("../functions/lineMenu");
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("buildRichMenu", () => {
   it("3つのボタンを、隙間なく横に並べる", () => {
     const menu = buildRichMenu();
+    expect(menu.areas).toHaveLength(3);
     expect(menu.size).toEqual({ width: 2500, height: 843 });
     const widths = menu.areas.map((a) => a.bounds.width);
     expect(widths.reduce((a, b) => a + b, 0)).toBe(2500);
@@ -19,17 +20,27 @@ describe("buildRichMenu", () => {
     });
   });
 
-  it("ボタンを押すと、クイックリプライと同じ開始キーワードが送られる", () => {
-    const texts = buildRichMenu().areas.map((a) => a.action.text);
-    expect(texts).toEqual(MENU_ITEMS.map((m) => m.text));
-    expect(texts).toEqual(BUTTON_TEXTS);
+  it("最初の2つは、クイックリプライと同じ開始キーワードを送る。3つ目は、ミニアプリを開く。質問を登録は、ボタンにしない", () => {
+    const actions = buildRichMenu().areas.map((a) => a.action);
+    expect(actions.slice(0, 2).map((a) => [a.type, a.text])).toEqual(MENU_ITEMS.map((m) => ["message", m.text]));
+    expect(actions.slice(0, 2).map((a) => a.text)).toEqual(["面接練習", "学校選び"]);
+    expect(actions[2]).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
+    expect(actions).toEqual(BUTTONS);
+    expect(actions.some((a) => a.text === "質問を登録")).toBe(false);
   });
 
-  it("LINEの上限（ラベル20文字・チャットバー14文字・領域20個）以内", () => {
+  it("ミニアプリのURLは、LIFF IDのURLで、クイックリプライの「アプリを開く」も、同じURLを開く", () => {
+    expect(MINI_APP_URL).toBe("https://miniapp.line.me/2013017173-Q3eHRcdF");
+    const last = menuQuickReply().items.at(-1);
+    expect(last.action).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
+  });
+
+  it("LINEの上限（ラベル20文字・チャットバー14文字・領域20個）以内。URIは、1000文字以内", () => {
     const menu = buildRichMenu();
     expect(menu.chatBarText.length).toBeLessThanOrEqual(14);
     expect(menu.areas.length).toBeLessThanOrEqual(20);
     for (const a of menu.areas) expect(a.action.label.length).toBeLessThanOrEqual(20);
+    for (const a of menu.areas) if (a.action.type === "uri") expect(a.action.uri.length).toBeLessThanOrEqual(1000);
   });
 });
 

@@ -119,7 +119,7 @@ describe("runSchoolConversation: 通学時間の概算", () => {
     });
     expect(r.reply).toContain("a小学校: 約45分（小田急線）");
     expect(r.reply).toContain("b小学校: 分かりませんでした");
-    expect(r.reply).toContain("AIの目安です");
+    expect(r.reply).toContain("AIの概算を含みます");
     expect(JSON.parse(putItem().commuteJson.S).a).toEqual({ minutes: 45, route: "小田急線", status: "概算" });
     expect(prompts).toHaveLength(1);
     expect(prompts[0]).toContain("出発駅: 喜多見");

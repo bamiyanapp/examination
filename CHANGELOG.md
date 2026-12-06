@@ -1,3 +1,45 @@
+# [1.87.0](https://github.com/bamiyanapp/examination/compare/v1.86.0...v1.87.0) (2026-12-06)
+
+
+### Features
+
+* **voice-practice:** 音声認識に対応しない環境でも、文字入力で面接練習できるようにする ([#906](https://github.com/bamiyanapp/examination/issues/906)) ([e5258c6](https://github.com/bamiyanapp/examination/commit/e5258c67cfe16374d8eda93830fe334d4e186952)), closes [#893](https://github.com/bamiyanapp/examination/issues/893)
+
+# [1.86.0](https://github.com/bamiyanapp/examination/compare/v1.85.0...v1.86.0) (2026-12-06)
+
+
+### Features
+
+* **auth:** LINEアプリ内で開いたとき、LINEログインへ自動で進める ([#902](https://github.com/bamiyanapp/examination/issues/902)) ([a815c21](https://github.com/bamiyanapp/examination/commit/a815c21d5b454e83897058004b78b58d4665cc7e))
+
+# [1.85.0](https://github.com/bamiyanapp/examination/compare/v1.84.2...v1.85.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** リッチメニューに、ミニアプリを開くボタンを足す ([#898](https://github.com/bamiyanapp/examination/issues/898)) ([7ba3e57](https://github.com/bamiyanapp/examination/commit/7ba3e57a2c440c270e00d1a1746828bfbde43451)), closes [#897](https://github.com/bamiyanapp/examination/issues/897) [#897](https://github.com/bamiyanapp/examination/issues/897)
+
+## [1.84.2](https://github.com/bamiyanapp/examination/compare/v1.84.1...v1.84.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **auth:** LINEのIdPを先に作り、あとでクライアントに加える（作成順の失敗を直す） ([8e7bac3](https://github.com/bamiyanapp/examination/commit/8e7bac35652602979235413b93a847bc7799e906)), closes [#895](https://github.com/bamiyanapp/examination/issues/895)
+
+## [1.84.1](https://github.com/bamiyanapp/examination/compare/v1.84.0...v1.84.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **bot-stack:** E2Eテストユーザーだけ、AI応答の1日上限を大きくする ([4c231d3](https://github.com/bamiyanapp/examination/commit/4c231d3dbb3dcafee760c43b1f7443d0f56eb702)), closes [#891](https://github.com/bamiyanapp/examination/issues/891)
+
+# [1.84.0](https://github.com/bamiyanapp/examination/compare/v1.83.2...v1.84.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 通学時間を、Googleマップ（Routes API）の経路検索で計算し、値を永続化する ([#885](https://github.com/bamiyanapp/examination/issues/885)) ([1afa5c4](https://github.com/bamiyanapp/examination/commit/1afa5c40afe7631aac9f023bd56b881a7fa16c75)), closes [#884](https://github.com/bamiyanapp/examination/issues/884)
+
 ## [1.83.2](https://github.com/bamiyanapp/examination/compare/v1.83.1...v1.83.2) (2026-12-06)
 
 
