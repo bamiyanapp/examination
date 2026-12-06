@@ -1,3 +1,10 @@
+## [1.83.2](https://github.com/bamiyanapp/examination/compare/v1.83.1...v1.83.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **bot-stack:** SNSイベントにtopicNameを足し、デプロイの失敗を直す ([#882](https://github.com/bamiyanapp/examination/issues/882)) ([6f6e09d](https://github.com/bamiyanapp/examination/commit/6f6e09dc38be746a51c2c0ff324e239f95822e9d)), closes [#881](https://github.com/bamiyanapp/examination/issues/881)
+
 ## [1.83.1](https://github.com/bamiyanapp/examination/compare/v1.83.0...v1.83.1) (2026-12-06)
 
 
