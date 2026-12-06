@@ -1,0 +1,112 @@
+{
+  "id": "seijo-gakuen-shotogakko",
+  "name": "成城学園初等学校",
+  "aliases": [
+    "成城学園初等部"
+  ],
+  "area": "東京都世田谷区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "個性尊重・自然と親しむ教育・心情の教育・科学的研究を基とする教育を柱に、子どもを中心に据える",
+    "tags": [
+      "個性尊重",
+      "自然・体験",
+      "探究・科学",
+      "表現・芸術"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "成城学園前",
+        "line": "小田急小田原線",
+        "walkMinutes": 10
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": false,
+      "note": "説明会の聞き取りでは「なし」。要確認"
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "発注システムで注文する形と聞き取り"
+    },
+    "uniform": "なし"
+  },
+  "progression": {
+    "internalRate": 92,
+    "internalRateScope": null,
+    "attitude": "内部進学が大半（成城学園中学校へ推薦）",
+    "juniorHighExamSupport": null,
+    "note": "説明会の聞き取りでは約92%。別の資料（2020年版）では95〜100%。年度で変わるため、最新の公式資料で要確認"
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "男女それぞれ約34名",
+    "fee": 30000,
+    "exams": null,
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "2025年11月7日〜10日（男女で日程が分かれる）",
+    "note": "受験児の考査と保護者面接で、計2日。考査の内容・倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131275?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2026shogakko_16.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131275",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.univpress.co.jp/wp-content/uploads/2020_049seijogakuen.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "philosophy",
+        "progression"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
