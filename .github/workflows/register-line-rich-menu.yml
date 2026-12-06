@@ -1,0 +1,23 @@
+name: Register LINE rich menu
+
+# LINE botのリッチメニュー（トーク画面の下に、常に出る3つのボタン。examination#860）を登録する。
+# 手動実行のみ。何度実行しても同じ結果になる（古い同名のメニューを置き換え、全員の既定にする）。
+# ボタンの文言・画像を変えたときに、実行する。結果は、Job Summaryで確認できる（スマホで見られる）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Register the rich menu
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+        run: node infra/bot-stack/scripts/line-rich-menu.js
