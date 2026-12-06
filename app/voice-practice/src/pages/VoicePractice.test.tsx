@@ -144,7 +144,7 @@ describe("VoicePractice", () => {
 
     render(<VoicePractice />);
 
-    await waitFor(() => expect(document.title).toBe("コンビニ受験面接 | 小学校受験対策"));
+    await waitFor(() => expect(document.title).toBe("コンビニ受験面接 | おうち受験ラボ"));
   });
 
   it("sets the tab title to the default situation when the profile has no situation set (examination#157再発)", async () => {
@@ -152,7 +152,7 @@ describe("VoicePractice", () => {
 
     render(<VoicePractice />);
 
-    await waitFor(() => expect(document.title).toBe("小学校受験の面接 | 小学校受験対策"));
+    await waitFor(() => expect(document.title).toBe("小学校受験の面接 | おうち受験ラボ"));
   });
 
   it("shows the situation name as the on-page heading instead of a fixed string, since standalone PWA display has no visible browser tab (examination#157再々発)", async () => {
