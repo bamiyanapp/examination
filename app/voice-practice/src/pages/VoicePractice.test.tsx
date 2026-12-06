@@ -231,7 +231,7 @@ describe("VoicePractice", () => {
     });
   });
 
-  it("shows a message when the browser has no speech recognition support", async () => {
+  it("lets the user answer by text when the browser has no speech recognition support (examination#905)", async () => {
     delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
     delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
     mockProfileLoad();
@@ -239,12 +239,26 @@ describe("VoicePractice", () => {
     await waitFor(() => screen.getByRole("link", { name: "プロフィール編集で変更する →" }));
 
     mockTokenAndOpening("好きな遊びは何ですか？");
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ reply: "誰と遊びますか？", history: [] }),
+    });
     fireEvent.click(screen.getByRole("button", { name: "会話を始める" }));
 
     await waitFor(() => {
-      expect(screen.getByText(/このブラウザは音声認識に対応していません/)).toBeInTheDocument();
+      expect(screen.getByText(/音声認識に対応していないため、文字で答えて練習できます/)).toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: "話す" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "話す" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "送信" })).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText("回答を文字で入力"), { target: { value: "おにごっこです" } });
+    fireEvent.click(screen.getByRole("button", { name: "送信" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("誰と遊びますか？")).toBeInTheDocument();
+    });
+    expect(screen.getByText("おにごっこです")).toBeInTheDocument();
+    expect(screen.getByLabelText("回答を文字で入力")).toHaveValue("");
   });
 
   it("ends the practice and shows a saved message when the summary was recorded (examination#93)", async () => {
