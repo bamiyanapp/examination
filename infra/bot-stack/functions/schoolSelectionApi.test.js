@@ -116,4 +116,51 @@ describe("schoolSelectionApi handler", () => {
     authorizedRequest();
     expect((await handler(event("DELETE"))).statusCode).toBe(405);
   });
+
+  describe("POST /school-selection/recommend（examination#936）", () => {
+    const recommendEvent = () => ({ ...event("POST"), rawPath: "/school-selection/recommend" });
+
+    it("保存済みの条件で、おすすめを計算し、履歴へ保存して返す", async () => {
+      authorizedRequest("tanaka");
+      const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
+      ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }) });
+      ddbMock.on(PutItemCommand).resolves({});
+      const res = await handler(recommendEvent());
+      expect(res.statusCode).toBe(200);
+      const { results } = JSON.parse(res.body);
+      expect(results).toHaveLength(1);
+      expect(results[0].computedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(results[0].top3.length).toBeGreaterThan(0);
+      const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
+      expect(JSON.parse(put.resultsJson.S)).toEqual(results);
+      expect(put.familySlug.S).toBe("tanaka");
+      expect(put.updatedBy.S).toBe("family@example.com");
+    });
+
+    it("すでにある履歴の先頭へ足す（古いものは、残す）", async () => {
+      authorizedRequest();
+      const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
+      const old = { computedAt: "2026-12-01T00:00:00.000Z", top3: [], excluded: [] };
+      ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({
+        Item: savedItem({ conditionsJson: { S: JSON.stringify(conditions) }, resultsJson: { S: JSON.stringify([old]) } }),
+      });
+      ddbMock.on(PutItemCommand).resolves({});
+      const { results } = JSON.parse((await handler(recommendEvent())).body);
+      expect(results).toHaveLength(2);
+      expect(results[1]).toEqual(old);
+    });
+
+    it("条件が未設定なら、400（保存しない）", async () => {
+      authorizedRequest();
+      ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem({ conditionsJson: { S: "[]" } }) });
+      const res = await handler(recommendEvent());
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body).error).toContain("条件が未設定");
+      expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+    });
+
+    it("認証されていなければ403", async () => {
+      expect((await handler({ ...recommendEvent(), headers: {} })).statusCode).toBe(403);
+    });
+  });
 });

@@ -158,6 +158,10 @@ functions:
       - httpApi:
           path: /school-selection
           method: POST
+      # アプリ画面から、保存済みの条件で、おすすめを出して保存する（examination#936）
+      - httpApi:
+          path: /school-selection/recommend
+          method: POST
 
   # ユーザーの入出力の履歴の閲覧API（examination#930）。管理者（ADMIN_NOTIFY_EMAIL）だけ
   ioLogApi:
