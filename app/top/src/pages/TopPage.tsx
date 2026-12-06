@@ -33,7 +33,14 @@ const SECTIONS = [
       { label: "想定問答", href: "/education/interview-questions/" },
       { label: "模擬面接記録", href: "/education/mock-interviews/" },
       { label: "音声で面接練習", href: "/education/voice-practice/" },
-      { label: "おすすめの学校", href: "/education/school-results/" },
+    ],
+  },
+  {
+    // 小学校選びサポート（examination#825）。条件を決め、前回選んだ候補（おすすめの学校）を見る
+    title: "学校選び",
+    links: [
+      { label: "条件設定", href: "/settings/school-conditions/" },
+      { label: "前回選んだ候補（おすすめの学校）", href: "/education/school-results/" },
     ],
   },
   {

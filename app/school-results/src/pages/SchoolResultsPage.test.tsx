@@ -40,7 +40,7 @@ describe("SchoolResultsPage", () => {
     expect(screen.getByText(/必須のうち未確認: 通学時間/)).toBeInTheDocument();
     expect(screen.getByText(/外れた学校（設置形態）/)).toBeInTheDocument();
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer t");
-    expect(screen.getByRole("link", { name: "プロフィール編集" })).toHaveAttribute("href", "/settings/profile-edit/");
+    expect(screen.getByRole("link", { name: "学校選びの条件" })).toHaveAttribute("href", "/settings/school-conditions/");
   });
 
   it("画像・Googleマップ・出典のリンクを出す", async () => {

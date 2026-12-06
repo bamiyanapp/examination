@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import SchoolSelectionSection from "./SchoolSelectionSection.tsx";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import resizeToFitContent from "../components/resizeTextareaToFitContent.js"; // symlink先: dev-standards#164
 
 interface Profile {
@@ -90,12 +89,6 @@ export default function ProfileEdit() {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const getToken = useCallback(async () => {
-    const token = tokenRef.current || (await issueVoiceToken());
-    tokenRef.current = token;
-    return token;
   }, []);
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
@@ -218,7 +211,6 @@ export default function ProfileEdit() {
         </form>
       )}
 
-      {status === "loaded" && <SchoolSelectionSection getToken={getToken} />}
     </main>
   );
 }

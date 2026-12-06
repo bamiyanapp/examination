@@ -56,6 +56,7 @@ jobs:
         {"dir":"app/mock-interviews","build":true,"node_version":"24","coverage_threshold":85},
         {"dir":"app/profile-edit","build":true,"node_version":"24","coverage_threshold":80},
         {"dir":"app/school-results","build":true,"node_version":"24","coverage_threshold":80},
+        {"dir":"app/school-conditions","build":true,"node_version":"24","coverage_threshold":80},
         {"dir":"app/family-create","build":true,"node_version":"24","coverage_threshold":80},
         {"dir":"infra/bot-stack","coverage_threshold":50},
         {"dir":"infra/site-stack","coverage_threshold":75}]
