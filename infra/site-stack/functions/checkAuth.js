@@ -401,9 +401,6 @@ function lineUnlinkedResponse() {
 // 閲覧・追加・削除は自分の所属家族のメンバーに限定する（examination#243）。
 // 家族の新規作成は招待制ではなく公開登録制のため（examination#258）、この
 // APIに招待関連の操作は無い
-// 既存ロジックのテスト未整備のため、lint導入時点（examination#402）では
-// 挙動を変えるリファクタリングは見送る
-// eslint-disable-next-line complexity, sonarjs/cognitive-complexity
 async function handleAdminEmailsApi(request) {
   const payload = await verifyIdTokenFromCookie(request);
   if (!payload) {
@@ -620,6 +617,21 @@ async function handleVoiceTokenApi(request) {
 // 既存ロジックのテスト未整備のため、lint導入時点（examination#402）では
 // 挙動を変えるリファクタリングは見送る
 // eslint-disable-next-line complexity, sonarjs/cognitive-complexity
+const LINE_AUTO_COOKIE = "line_auto";
+const LINE_AUTO_COOKIE_SECONDS = 300;
+
+// LINEアプリ内ブラウザのUser-Agentには「Line/」が含まれる。トップページ（/・/index.html）への
+// GETだけを対象にする（静的ファイルやAPIへの副次リクエストでは、リダイレクトしない）
+function shouldAutoLineLogin(request, cookies) {
+  if (request.method !== "GET" || cookies[LINE_AUTO_COOKIE]) return false;
+  if (request.uri !== "/" && request.uri !== "/index.html") return false;
+  const userAgent = (request.headers["user-agent"] || [{}])[0].value || "";
+  return /\sLine\//.test(userAgent);
+}
+
+// 既存ロジックのテスト未整備のため、lint導入時点（examination#402）では
+// 挙動を変えるリファクタリングは見送る
+// eslint-disable-next-line complexity, sonarjs/cognitive-complexity
 exports.handler = async (event) => {
   const request = event.Records[0].cf.request;
   const domainName = request.headers.host[0].value;
@@ -787,6 +799,18 @@ exports.handler = async (event) => {
   // いずれもリクエスト単位で個別に認証しており、この変更によるデータ漏洩は無い
   // （tasks/plan.md「examination#437」参照）。ログインへの導線は各アプリの
   // UserMenu等から/_loginへのリンクとして提供する
+  // examination#901（LINEミニアプリ）: LINEアプリ内ブラウザで、ページを開いた未認証のユーザーは、
+  // Googleログインが拒否されがちなため、LINEのログインへ直接進める。短命のCookie（line_auto）で、
+  // 1回だけ試す（Cookieが使えない環境でのリダイレクトの繰り返しを防ぐ）
+  if (shouldAutoLineLogin(request, cookies)) {
+    const response = await buildLoginRedirect("/", domainName, cognitoDomainHost, [
+      cookieString(LINE_AUTO_COOKIE, "1", LINE_AUTO_COOKIE_SECONDS),
+    ]);
+    const location = response.headers.location[0];
+    location.value += "&identity_provider=LINE";
+    return response;
+  }
+
   request.uri = normalizeUri(request.uri);
   return request;
 };
