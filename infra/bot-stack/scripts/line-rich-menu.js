@@ -16,8 +16,8 @@ const SIZE = { width: 2500, height: 843 };
 const IMAGE_PATH = path.join(__dirname, "line-rich-menu.png");
 // 左から順に並べる。画像（line-rich-menu.png）の並びと、同じにすること
 const BUTTONS = [
-  ...MENU_ITEMS.map(({ label, text }) => ({ type: "message", label, text })),
   { type: "uri", label: MINI_APP_LABEL, uri: MINI_APP_URL },
+  ...MENU_ITEMS.map(({ label, text }) => ({ type: "message", label, text })),
 ];
 
 const API = "https://api.line.me";

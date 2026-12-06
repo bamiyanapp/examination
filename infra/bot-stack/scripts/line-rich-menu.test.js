@@ -20,19 +20,19 @@ describe("buildRichMenu", () => {
     });
   });
 
-  it("最初の2つは、クイックリプライと同じ開始キーワードを送る。3つ目は、ミニアプリを開く。質問を登録は、ボタンにしない", () => {
+  it("左から、アプリを開く・学校選び・面接練習の順。後ろの2つは、クイックリプライと同じ開始キーワードを送る。質問を登録は、ボタンにしない", () => {
     const actions = buildRichMenu().areas.map((a) => a.action);
-    expect(actions.slice(0, 2).map((a) => [a.type, a.text])).toEqual(MENU_ITEMS.map((m) => ["message", m.text]));
-    expect(actions.slice(0, 2).map((a) => a.text)).toEqual(["面接練習", "学校選び"]);
-    expect(actions[2]).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
+    expect(actions[0]).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
+    expect(actions.slice(1).map((a) => [a.type, a.text])).toEqual(MENU_ITEMS.map((m) => ["message", m.text]));
+    expect(actions.slice(1).map((a) => a.text)).toEqual(["学校選び", "面接練習"]);
     expect(actions).toEqual(BUTTONS);
     expect(actions.some((a) => a.text === "質問を登録")).toBe(false);
   });
 
   it("ミニアプリのURLは、LIFF IDのURLで、クイックリプライの「アプリを開く」も、同じURLを開く", () => {
     expect(MINI_APP_URL).toBe("https://miniapp.line.me/2013017173-Q3eHRcdF");
-    const last = menuQuickReply().items.at(-1);
-    expect(last.action).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
+    const first = menuQuickReply().items[0];
+    expect(first.action).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
   });
 
   it("LINEの上限（ラベル20文字・チャットバー14文字・領域20個）以内。URIは、1000文字以内", () => {

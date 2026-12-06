@@ -2,9 +2,10 @@
 
 // LINE botのメニュー（examination#860）。ボタン（クイックリプライ）を押すと、そのキーワードが
 // ユーザーの発言として送られ、各機能が始まる。LINEのAPIも会話状態も使わない純粋な部品
+// 並びは、左から（クイックリプライ・リッチメニューとも）「アプリを開く」「学校選び」「面接練習」
 const MENU_ITEMS = [
-  { label: "面接練習", text: "面接練習" },
   { label: "学校選び", text: "学校選び" },
+  { label: "面接練習", text: "面接練習" },
 ];
 
 // LINEミニアプリ（おうち受験ラボ。examination#893）。LIFF IDは、公開されている値（秘密ではない）。
@@ -22,8 +23,8 @@ const MENU_REPLY = Object.freeze({ text: MENU_TEXT, menu: true });
 function menuQuickReply() {
   return {
     items: [
-      ...MENU_ITEMS.map(({ label, text }) => ({ type: "action", action: { type: "message", label, text } })),
       { type: "action", action: { type: "uri", label: MINI_APP_LABEL, uri: MINI_APP_URL } },
+      ...MENU_ITEMS.map(({ label, text }) => ({ type: "action", action: { type: "message", label, text } })),
     ],
   };
 }
