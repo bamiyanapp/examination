@@ -1,0 +1,92 @@
+{
+  "id": "bunkyo-univ-fuzoku-shogakko",
+  "name": "文教大学付属小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「人間愛・自立・協働・創造」を掲げ、日常的に本と触れ合い、少人数で教育を行う",
+    "tags": [
+      "少人数",
+      "自主・自立",
+      "情操・心の教育"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "石川台",
+        "line": "東急池上線",
+        "walkMinutes": 2
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": 3,
+      "note": "週3回の注文と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "半数以上が中学受験",
+    "juniorHighExamSupport": true,
+    "note": "中学受験のサポートは「あり」と聞き取り。内部進学率は未確認"
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "第1回 50名・第2回 若干名",
+    "fee": 20000,
+    "exams": [
+      "ペーパー",
+      "行動観察"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "第1回 11月6日・第2回 11月22日",
+    "note": "親子面接・ペーパー・行動観察。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131207?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.univpress.co.jp/wp-content/uploads/2026shogakko_30.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

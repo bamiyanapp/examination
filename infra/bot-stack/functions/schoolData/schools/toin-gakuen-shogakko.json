@@ -1,0 +1,97 @@
+{
+  "id": "toin-gakuen-shogakko",
+  "name": "桐蔭学園小学校",
+  "aliases": [
+    "桐蔭小学校"
+  ],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「まこと」を尽くし、自ら考え判断し行動できる子へ。アクティブラーニング型の授業と探究を行う",
+    "tags": [
+      "探究・科学",
+      "自主・自立"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": {
+      "available": true,
+      "stations": [
+        "江田",
+        "新百合ヶ丘",
+        "柿生"
+      ]
+    }
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 4,
+      "note": "週4回と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": 90,
+    "internalRateScope": null,
+    "attitude": "内部進学が大半",
+    "juniorHighExamSupport": null,
+    "note": "約90%と聞き取り。年度で変わるため、最新の公式資料で要確認"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "一般入試 男女各約30名・アドベンチャー入試 約10名",
+    "fee": null,
+    "exams": [
+      "行動観察",
+      "知能テスト"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "一般入試 男子10月21日・女子10月22日（親子面接は事前に10月9〜11日）・アドベンチャー入試 11月1日",
+    "note": "一般入試は総合観察テスト（自由遊び・一斉活動）と知能テスト（ペーパー）、親子面接。アドベンチャー入試は、総合観察テストと保護者面接で、一般入試とは併願できない。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://toin.ac.jp/ele/wp-content/uploads/sites/9/2026/05/2027%E5%B9%B4%E5%BA%A6%E4%B8%80%E8%88%AC%E5%85%A5%E8%A9%A6%E3%80%80%E5%85%90%E7%AB%A5%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "公式で確認",
+      "fields": [
+        "basic",
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2026shogakko_37.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "philosophy",
+        "access",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

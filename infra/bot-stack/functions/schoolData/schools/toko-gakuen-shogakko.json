@@ -1,0 +1,86 @@
+{
+  "id": "toko-gakuen-shogakko",
+  "name": "桐光学園小学校",
+  "aliases": [
+    "桐光小学校"
+  ],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「意志・表現・感謝」を掲げ、農園活動や農業体験、土曜日の特別活動を行う",
+    "tags": [
+      "自然・体験",
+      "表現・芸術",
+      "情操・心の教育"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "栗平",
+        "line": "小田急多摩線",
+        "walkMinutes": 15
+      }
+    ],
+    "schoolBus": {
+      "available": true,
+      "stations": []
+    }
+  },
+  "life": {
+    "afterSchool": {
+      "available": false,
+      "note": "説明会の聞き取りでは「なし」。要確認"
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "注文できると聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": 85,
+    "internalRateScope": null,
+    "attitude": "内部進学が大半",
+    "juniorHighExamSupport": null,
+    "note": "約85%と聞き取り。年度で変わるため、最新の公式資料で要確認"
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "男女各36名（内部進学者を含む）",
+    "fee": 20000,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "試験日は10月21日（掲載資料の年度は要確認）。出願は9月1日〜10月1日（インターネット）",
+    "note": "送迎バスは1〜3年生が利用できる。考査の内容・面接・倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2026shogakko_38.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access",
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
