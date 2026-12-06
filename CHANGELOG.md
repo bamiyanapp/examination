@@ -1,3 +1,10 @@
+# [1.88.0](https://github.com/bamiyanapp/examination/compare/v1.87.0...v1.88.0) (2026-12-06)
+
+
+### Features
+
+* アプリ名を「おうち受験ラボ」に変更する ([#889](https://github.com/bamiyanapp/examination/issues/889)) ([8ed6c0f](https://github.com/bamiyanapp/examination/commit/8ed6c0ff17592a1ef46ae3adef14d3830de9b4eb)), closes [#888](https://github.com/bamiyanapp/examination/issues/888)
+
 # [1.87.0](https://github.com/bamiyanapp/examination/compare/v1.86.0...v1.87.0) (2026-12-06)
 
 
