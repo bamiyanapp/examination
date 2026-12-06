@@ -1,0 +1,35 @@
+# 目的: placePhotos.js が、本番のPlaces APIで、26校の写真を取れるかを確かめる（examination#949）。作成日: 2026-12-06
+# 出力は、学校id・取得の可否・写真のURLのホスト名・作者の表示の有無だけ。キーは出さない。確認後、このブランチごと削除する
+name: tmp-verify-place-photos
+on:
+  push:
+    branches: [claude/verify-place-photos]
+    paths: [.github/workflows/tmp-verify-place-photos.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 26校の写真を、placePhotos.js で取る
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        working-directory: infra/bot-stack/functions
+        run: |
+          node -e '
+            const { loadSchools } = require("./schoolData");
+            const { resolvePlacePhotos } = require("./placePhotos");
+            (async () => {
+              const schools = loadSchools().map((s) => ({ id: s.id, placeId: s.placeId }));
+              const photos = await resolvePlacePhotos({ schools });
+              for (const s of schools) {
+                const p = photos.get(s.id);
+                console.log("PHOTO", s.id.slice(0, 30).padEnd(30), p ? `OK host=${new URL(p.url).hostname} credit=${p.credit}` : "なし");
+              }
+              console.log("PHOTO_SUMMARY", `${photos.size}/${schools.length}校で取得`);
+            })();
+          ' 2>&1 | sed -E "s/AIza[0-9A-Za-z_-]{20,}/[KEY]/g"
