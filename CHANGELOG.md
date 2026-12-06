@@ -1,3 +1,10 @@
+# [1.104.0](https://github.com/bamiyanapp/examination/compare/v1.103.0...v1.104.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 通学時間を最寄駅と学校の直線距離から求める ([#972](https://github.com/bamiyanapp/examination/issues/972)) ([229b707](https://github.com/bamiyanapp/examination/commit/229b707e277e228500b9398f6aed3eafe3af7add)), closes [#964](https://github.com/bamiyanapp/examination/issues/964)
+
 # [1.103.0](https://github.com/bamiyanapp/examination/compare/v1.102.0...v1.103.0) (2026-12-06)
 
 
