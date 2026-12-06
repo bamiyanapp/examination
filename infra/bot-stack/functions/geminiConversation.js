@@ -93,6 +93,26 @@ function formatExistingQuestionsForPractice(existingQuestions) {
   );
 }
 
+// 面接中の応答（質問の選択・その場のフィードバック）の根拠として、話者別の面接ノウハウを渡す
+// （examination#819）。1ターンごとに送るため、記録用（buildKnowledgeGuide）より指示を絞る。
+// 話者に対応する知識が無い場合（想定外のrole）は、何も足さない。優先順位は
+// 「志望先の特色 > 事前登録の想定問答 > ノウハウ」。ノウハウは断定的に当てはめず、
+// 音声で読み上げる内容（voice）にそのまま混ぜない
+function buildInterviewerKnowledgeGuide(role) {
+  const knowledge = KNOWLEDGE_BY_ROLE[role];
+  if (!knowledge) return "";
+  return (
+    "\n\n質問を選ぶときとフィードバックするときは、次の面接ノウハウを根拠にしてください。" +
+    "質問は、質問の分類をまたいで偏りなく選び、同じ分類が続かないようにしてください。" +
+    "志望先の特色が示されている場合や、事前登録の想定問答がある場合は、そちらをノウハウより優先してください。" +
+    "ノウハウを断定的に当てはめたり、そのまま読み上げたりしないでください。" +
+    "会話の文字起こしからは分からないこと（声量・表情・姿勢・目線など）は、評価せず、断定しないでください。\n\n" +
+    "【面接ノウハウ】\n" +
+    knowledge +
+    "\n\n"
+  );
+}
+
 function buildSystemPrompt({ role, situation, schoolCharacteristics, otherContext, existingQuestions }) {
   const roleDescription = ROLE_DESCRIPTIONS[role];
   const characteristicsText = schoolCharacteristics
@@ -117,6 +137,7 @@ function buildSystemPrompt({ role, situation, schoolCharacteristics, otherContex
     (existingQuestionsText ||
       "質問は面接でよく聞かれる内容（志望動機、家庭の様子、本人の性格や好きなこと等）から" +
         "選んでください。") +
+    buildInterviewerKnowledgeGuide(role) +
     "まだ相手の回答が無い最初のターンでは、フィードバックは不要です。\n\n" +
     "出力は必ず次のJSON形式のみとし、他の文章を含めないでください。\n" +
     '{"voice": "音声で読み上げる自然な話し言葉。記号や箇条書きは使わず簡潔に。", ' +
@@ -233,7 +254,8 @@ function buildKnowledgeGuide(role) {
   return (
     "サマリーの評価と助言は、次の面接ノウハウを踏まえてください。学校ごとに評価は異なるため、" +
     "志望先の特色が示されている場合はそちらを優先し、ノウハウを断定的に当てはめないでください。" +
-    "改善点は優先度の高い3〜5点に絞り、理由と改善の方向をセットで示してください。\n\n" +
+    "改善点は優先度の高い3〜5点に絞り、理由と改善の方向をセットで示してください。" +
+    "会話の文字起こしからは分からないこと（声量・表情・姿勢・目線など）は、評価せず、断定しないでください。\n\n" +
     "【面接ノウハウ】\n" +
     knowledge +
     "\n\n【記録の書き方】\n" +
