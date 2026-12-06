@@ -163,4 +163,35 @@ describe("schoolSelectionApi handler", () => {
       expect((await handler({ ...recommendEvent(), headers: {} })).statusCode).toBe(403);
     });
   });
+
+  describe("価値観診断（examination#940）", () => {
+    it("POST: 保護者の回答を保存し、導出したプロフィールを返す。他の項目の保存済みの値は、保つ", async () => {
+      authorizedRequest("tanaka");
+      ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
+      ddbMock.on(PutItemCommand).resolves({});
+      const res = await handler(event("POST", { body: JSON.stringify({ values: { parent: { answers: { q3: "q3-think" }, levels: { stem: "must" } } } }) }));
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.values.parent.profile.importance.stem).toBeGreaterThan(0);
+      expect(body.nearestStation).toBe("成城学園前");
+      const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
+      expect(JSON.parse(put.valuesJson.S).parent.answers).toEqual({ q3: "q3-think" });
+    });
+
+    it("POST: 不正な回答は400で、保存しない", async () => {
+      authorizedRequest();
+      ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
+      const res = await handler(event("POST", { body: JSON.stringify({ values: { parent: { answers: { q99: "x" } } } }) }));
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body).error).toContain("未知の質問");
+      expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+    });
+
+    it("GET: 保存済みの価値観を返す", async () => {
+      authorizedRequest();
+      const values = { parent: { answers: { q3: "q3-think" } }, child: null };
+      ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem({ valuesJson: { S: JSON.stringify(values) } }) });
+      expect(JSON.parse((await handler(event("GET"))).body).values).toEqual(values);
+    });
+  });
 });

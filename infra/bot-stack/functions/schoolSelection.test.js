@@ -11,6 +11,7 @@ import {
   saveSchoolSelection,
   prependResult,
   MAX_RESULTS,
+  applyChanges,
   toCommuteMinutes,
 } from "./schoolSelection.js";
 
@@ -109,7 +110,7 @@ describe("validateCommute", () => {
 describe("getSchoolSelection", () => {
   it("未保存なら、空の既定値を返す", async () => {
     ddbMock.on(GetItemCommand).resolves({});
-    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], updatedAt: "" });
+    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null }, updatedAt: "" });
   });
 
   it("保存済みの値を返す", async () => {
@@ -134,7 +135,7 @@ describe("getSchoolSelection", () => {
     ddbMock.on(GetItemCommand).resolves({
       Item: { nearestStation: { S: "喜多見" }, conditionsJson: { S: "{broken" }, commuteJson: { S: "" }, gender: { S: "不明" } },
     });
-    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "喜多見", gender: null, conditions: [], commute: {}, results: [], updatedAt: "" });
+    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "喜多見", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null }, updatedAt: "" });
   });
 });
 
@@ -208,5 +209,57 @@ describe("toCommuteMinutes", () => {
       b: null,
     });
     expect(toCommuteMinutes(undefined)).toEqual({});
+  });
+});
+
+describe("価値観診断の保存（examination#940）", () => {
+  const empty = { nearestStation: "", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null } };
+
+  it("保護者の回答を検証し、プロフィールを、サーバー側で導出して保存する形にする", () => {
+    const next = applyChanges(empty, { values: { parent: { answers: { q3: "q3-think" }, levels: { stem: "must" } } } });
+    expect(next.values.parent.answers).toEqual({ q3: "q3-think" });
+    expect(next.values.parent.levels).toEqual({ stem: "must" });
+    expect(next.values.parent.profile.importance.stem).toBeGreaterThan(0);
+    expect(next.values.parent.answeredAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(next.values.child).toBeNull();
+  });
+
+  it("クライアントが送ったプロフィール・子ども側は、使わない（導出・書き込みは、サーバーだけ）", () => {
+    const withChild = { ...empty, values: { parent: null, child: { note: "既存の子ども側" } } };
+    const next = applyChanges(withChild, { values: { parent: { answers: { q3: "q3-think" }, profile: { importance: { stem: 999 } } }, child: { note: "上書きの試み" } } });
+    expect(next.values.parent.profile.importance.stem).toBeLessThanOrEqual(100);
+    expect(next.values.child).toEqual({ note: "既存の子ども側" });
+  });
+
+  it("parentを渡さなければ、保存済みを保つ。nullを渡すと、消す", () => {
+    const saved = applyChanges(empty, { values: { parent: { answers: { q3: "q3-think" } } } });
+    expect(applyChanges(saved, { values: {} }).values.parent).toEqual(saved.values.parent);
+    expect(applyChanges(saved, { values: { parent: null } }).values.parent).toBeNull();
+  });
+
+  it("valuesを渡さない更新（条件・最寄駅など）では、価値観が、そのまま残る", () => {
+    const saved = applyChanges(empty, { values: { parent: { answers: { q3: "q3-think" } } } });
+    expect(applyChanges(saved, { nearestStation: "喜多見" }).values).toEqual(saved.values);
+  });
+
+  it("不正な回答は、ValidationError（APIは400）", () => {
+    expect(() => applyChanges(empty, { values: { parent: { answers: { q99: "x" } } } })).toThrow(ValidationError);
+    expect(() => applyChanges(empty, { values: "x" })).toThrow(ValidationError);
+    expect(() => applyChanges(empty, { values: { parent: { answers: { q1: "q1-solve" } } } })).toThrow("配列で渡してください");
+  });
+
+  it("読み込みで、保存済みの価値観を返す。壊れていれば、空にする。保存で、引き継いで書く", async () => {
+    const values = { parent: { answers: { q3: "q3-think" } }, child: null };
+    ddbMock
+      .on(GetItemCommand)
+      .resolvesOnce({ Item: { valuesJson: { S: JSON.stringify(values) } } })
+      .resolvesOnce({ Item: { valuesJson: { S: "{broken" } } });
+    expect((await getSchoolSelection("tanaka")).values).toEqual(values);
+    expect((await getSchoolSelection("tanaka")).values).toEqual({ parent: null, child: null });
+    ddbMock.on(PutItemCommand).resolves({});
+    await saveSchoolSelection({ familySlug: "tanaka", values });
+    expect(JSON.parse(ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item.valuesJson.S)).toEqual(values);
+    await saveSchoolSelection({ familySlug: "tanaka" });
+    expect(JSON.parse(ddbMock.commandCalls(PutItemCommand)[1].args[0].input.Item.valuesJson.S)).toEqual({ parent: null, child: null });
   });
 });
