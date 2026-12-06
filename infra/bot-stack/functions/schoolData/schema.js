@@ -17,6 +17,8 @@ const SOURCE_TYPES = ["web", "briefing"];
 // 聞き取り＝説明会での聞き取り（照合前）／未確認
 const SOURCE_STATUSES = ["公式で確認", "二次情報で確認", "聞き取り", "未確認"];
 const GROUPS = ["basic", "philosophy", "access", "life", "progression", "admission"];
+// 出典が裏付ける項目。グループのほか、年間の学費（cost。examination#986）
+const SOURCE_FIELDS = [...GROUPS, "cost"];
 const PHILOSOPHY_TAGS = [
   "個性尊重",
   "自然・体験",
@@ -112,8 +114,8 @@ function validateSources(sources, errors) {
     const at = `sources[${i}]`;
     if (!SOURCE_TYPES.includes(s.type)) errors.push(`${at}.type: ${SOURCE_TYPES.join("/")} のいずれか`);
     if (!SOURCE_STATUSES.includes(s.status)) errors.push(`${at}.status: ${SOURCE_STATUSES.join("/")} のいずれか`);
-    if (!Array.isArray(s.fields) || s.fields.length === 0 || !s.fields.every((f) => GROUPS.includes(f))) {
-      errors.push(`${at}.fields: 裏付ける項目グループ（${GROUPS.join("/")}）を1つ以上`);
+    if (!Array.isArray(s.fields) || s.fields.length === 0 || !s.fields.every((f) => SOURCE_FIELDS.includes(f))) {
+      errors.push(`${at}.fields: 裏付ける項目（${SOURCE_FIELDS.join("/")}）を1つ以上`);
     }
     if (s.type === "web") {
       if (typeof s.url !== "string" || !/^https?:\/\//.test(s.url)) errors.push(`${at}.url: http(s)のURLが必要です`);
@@ -204,6 +206,7 @@ function validateCoverage(school, covered, errors) {
     const missing = school[group] && groupHasValue(school[group]) && !covered.has(group);
     if (missing) errors.push(`${group}: 値があるのに、裏付ける出典（sources[].fields）がありません`);
   }
+  if (school.cost?.annualTotal != null && !covered.has("cost")) errors.push("cost: 金額があるのに、裏付ける出典（sources[].fields に cost）がありません");
 }
 
 // 学校1件を検証し、エラーメッセージの配列を返す（空なら正常）
