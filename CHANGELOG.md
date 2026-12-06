@@ -1,3 +1,10 @@
+# [1.99.0](https://github.com/bamiyanapp/examination/compare/v1.98.0...v1.99.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 学校情報にGoogleマップのURLを持たせ、結果カードにリンクを付ける ([#955](https://github.com/bamiyanapp/examination/issues/955)) ([03bea35](https://github.com/bamiyanapp/examination/commit/03bea3569dcc91121129c6daebc17973dbc72c0d))
+
 # [1.98.0](https://github.com/bamiyanapp/examination/compare/v1.97.0...v1.98.0) (2026-12-06)
 
 
