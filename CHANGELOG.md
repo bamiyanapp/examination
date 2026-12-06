@@ -1,3 +1,10 @@
+# [1.77.0](https://github.com/bamiyanapp/examination/compare/v1.76.0...v1.77.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** LINE botで、小学校選びの条件を聞き、上位3校を返す ([#848](https://github.com/bamiyanapp/examination/issues/848)) ([b7bc84a](https://github.com/bamiyanapp/examination/commit/b7bc84a367fcc6f89974b8a9c42cba0de95d318f)), closes [#833](https://github.com/bamiyanapp/examination/issues/833)
+
 # [1.76.0](https://github.com/bamiyanapp/examination/compare/v1.75.0...v1.76.0) (2026-12-06)
 
 
