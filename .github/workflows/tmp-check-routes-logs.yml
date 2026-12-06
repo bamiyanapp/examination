@@ -1,0 +1,34 @@
+# 目的: 通学時間の地図計算（Routes API）が失敗する原因を、本番のログから調べる（examination#884）。作成日: 2026-12-06
+# 失敗のログ（学校idと、エラーの内容）だけを出す。APIキーは伏せる。調査が済んだら、このファイルを削除する
+name: tmp-check-routes-logs
+on:
+  push:
+    branches: [claude/check-routes-logs]
+    paths: [.github/workflows/tmp-check-routes-logs.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Routes APIの失敗ログを出す（キーは伏せる）
+        run: |
+          START=$(( ($(date +%s) - 21600) * 1000 ))
+          for fn in lineWebhook schoolCommuteEstimateApi; do
+            echo "=== $fn（直近6時間）" | tee -a "$GITHUB_STEP_SUMMARY"
+            aws logs filter-log-events --log-group-name "/aws/lambda/examination-bot-prod-$fn" --region us-east-1 \
+              --start-time "$START" --filter-pattern '?"Routes API failed" ?"AI estimate failed"' \
+              --query 'events[].message' --output text 2>&1 \
+              | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[KEY]/g' | cut -c1-600 | head -12 | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: 環境変数にキーが入っているか（値は出さない）
+        run: |
+          for fn in lineWebhook schoolCommuteEstimateApi; do
+            v=$(aws lambda get-function-configuration --function-name "examination-bot-prod-$fn" --region us-east-1 --query 'Environment.Variables.GOOGLE_MAPS_API_KEY' --output text)
+            if [ -n "$v" ] && [ "$v" != "None" ]; then echo "$fn: GOOGLE_MAPS_API_KEY=設定あり（${#v}文字）"; else echo "$fn: GOOGLE_MAPS_API_KEY=未設定"; fi
+          done | tee -a "$GITHUB_STEP_SUMMARY"
