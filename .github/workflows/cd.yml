@@ -63,6 +63,7 @@ jobs:
             app/profile-edit/package-lock.json
             app/school-results/package-lock.json
             app/school-conditions/package-lock.json
+            app/school-list/package-lock.json
             app/family-create/package-lock.json
 
       # 管理用アカウントのメール（ADMIN_NOTIFY_EMAIL）は、新規家族登録の通知（examination#259）と
@@ -197,6 +198,16 @@ jobs:
           rm -rf ../../site/settings/school-conditions
           mkdir -p ../../site/settings/school-conditions
           cp -r dist/. ../../site/settings/school-conditions/
+
+      # 学校情報一覧ページ（examination#973）。登録済みの学校の基本情報を一覧する
+      - name: Build and embed the React app (学校情報一覧)
+        working-directory: app/school-list
+        run: |
+          npm ci
+          npm run build
+          rm -rf ../../site/education/school-list
+          mkdir -p ../../site/education/school-list
+          cp -r dist/. ../../site/education/school-list/
 
       # 家族の新規作成ページ（招待制、examination#44・#242）。招待されたメール
       # アドレスでログイン直後にアクセスする一度きりの入口であり、他の設定ページとは

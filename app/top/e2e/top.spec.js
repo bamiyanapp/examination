@@ -10,8 +10,10 @@ test("認証済みでトップページの主要セクションが表示され�
   // 確認できるよう、アサーションより先に撮影する
   console.log(`到達したURL: ${page.url()}`);
   await captureScreenshot(page, testInfo, "top-page", "トップページ（認証済み）");
-  await expect(page.getByText("教育")).toBeVisible();
-  await expect(page.getByText("設定")).toBeVisible();
+  // 「条件設定」等のリンクの文言とも一致するため、見出しのロールで指定する
+  await expect(page.getByRole("heading", { name: "教育" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "学校選び" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "設定", exact: true })).toBeVisible();
 });
 
 test("ユーザーメニューからページ共有モーダルを開ける", async ({ page, context }, testInfo) => {
