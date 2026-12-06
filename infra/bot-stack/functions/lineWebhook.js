@@ -23,6 +23,8 @@ const { AI_API_DAILY_LIMIT, incrementAndCheckAiApiUsage } = require("./aiApiLimi
 const { saveQuestion, queryQuestionsByTargetPerson, applyReconciliationResults } = require("./interviewQuestionsStore");
 // 小学校選びサポート（examination#825・#833）。会話の中身は schoolBot.js、保存・概算は schoolBotRunner.js
 const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner");
+// 「メニュー」のボタン（examination#860）
+const { MENU_KEYWORD, MENU_REPLY, toMessage } = require("./lineMenu");
 
 // LINEはbotとのトーク画面のみで完結する体験を期待されやすく、案内メッセージに
 // 経路の名称（「設定 → LINE連携」）だけでなく実際にタップできるURLを含める
@@ -51,12 +53,13 @@ function verifySignature(rawBody, signatureHeader) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-function replyMessage(replyToken, text) {
+// reply: 文字列、またはlineMenu.jsのMENU_REPLY（ボタンつき）
+function replyMessage(replyToken, reply) {
   return postJson(
     "api.line.me",
     "/v2/bot/message/reply",
     { Authorization: `Bearer ${config.lineChannelAccessToken}` },
-    { replyToken, messages: [{ type: "text", text }] }
+    { replyToken, messages: [toMessage(reply)] }
   );
 }
 
@@ -364,6 +367,11 @@ async function handleTextMessage(lineUserId, text) {
 
   const session = await getSession(lineUserId);
 
+  // 「メニュー」だけを送ったときに、ボタンを出す。会話中（面接練習・質問登録・小学校選び）は、
+  // 「メニュー」を回答や、小学校選びのコマンドとして扱うため、何も始まっていないときだけ
+  if (text === MENU_KEYWORD && session.mode === "idle") {
+    return MENU_REPLY;
+  }
   if (text.includes("面接練習")) {
     return handlePracticeAskRole(lineUserId);
   }
@@ -388,11 +396,14 @@ async function handleTextMessage(lineUserId, text) {
   if (session.mode === "register_confirm") {
     return handleRegisterConfirm(lineUserId, session, text);
   }
-  return (
-    "「面接練習」と送ると想定問答を出題します。\n" +
+  return {
+    text:
+      "「面接練習」と送ると想定問答を出題します。\n" +
       "「質問を登録」と送ると新しい想定問答を登録できます。\n" +
-      "「学校選び」と送ると、条件に合う小学校を絞り込みます。"
-  );
+      "「学校選び」と送ると、条件に合う小学校を絞り込みます。\n" +
+      "下のボタンからも始められます。",
+    menu: true,
+  };
 }
 
 // 既存ロジックのテスト未整備のため、lint導入時点（examination#401）では

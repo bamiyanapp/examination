@@ -1,0 +1,29 @@
+"use strict";
+
+// LINE botのメニュー（examination#860）。ボタン（クイックリプライ）を押すと、そのキーワードが
+// ユーザーの発言として送られ、各機能が始まる。LINEのAPIも会話状態も使わない純粋な部品
+const MENU_ITEMS = [
+  { label: "面接練習", text: "面接練習" },
+  { label: "質問を登録", text: "質問を登録" },
+  { label: "学校選び", text: "学校選び" },
+];
+
+const MENU_KEYWORD = "メニュー";
+const MENU_TEXT = "始めたいものを、下のボタンから選んでください。";
+
+// handleTextMessageが返す「ボタンつきの返信」の印。文字列だけの返信と、見分ける
+const MENU_REPLY = Object.freeze({ text: MENU_TEXT, menu: true });
+
+function menuQuickReply() {
+  return {
+    items: MENU_ITEMS.map(({ label, text }) => ({ type: "action", action: { type: "message", label, text } })),
+  };
+}
+
+// 返信の値（文字列、またはMENU_REPLY）から、LINEのメッセージオブジェクトを作る
+function toMessage(reply) {
+  if (typeof reply === "string") return { type: "text", text: reply };
+  return { type: "text", text: reply.text, ...(reply.menu ? { quickReply: menuQuickReply() } : {}) };
+}
+
+module.exports = { MENU_ITEMS, MENU_KEYWORD, MENU_TEXT, MENU_REPLY, menuQuickReply, toMessage };
