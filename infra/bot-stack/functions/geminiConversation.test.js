@@ -142,6 +142,12 @@ describe("buildSummaryPrompt（面接ノウハウの組み込み、examination#8
     expect(prompt).toContain("3〜5点に絞り");
   });
 
+  it("文字起こしから分からないこと（声量・表情など）を、断定させない", () => {
+    const prompt = buildSummaryPrompt({ ...base, role: "本人" });
+    expect(prompt).toContain("声量・表情・姿勢・目線など");
+    expect(prompt).toContain("評価せず、断定しないでください");
+  });
+
   it("志望先の特色を優先させ、ノウハウを断定的に当てはめない指示を含める", () => {
     const prompt = buildSummaryPrompt({ ...base, role: "母", schoolCharacteristics: "自然体験を重視" });
     expect(prompt).toContain("志望先の特色: 自然体験を重視");
@@ -170,5 +176,65 @@ describe("buildSummaryPrompt（面接ノウハウの組み込み、examination#8
     expect(prompt).toContain("面接官: 志望理由は？");
     expect(prompt).toContain("回答者: 見学で感じたからです");
     expect(prompt).toContain("id: q1 / 質問: 志望理由は？");
+  });
+});
+
+describe("buildSystemPrompt（面接ノウハウの組み込み、examination#819）", () => {
+  it("本人には子ども向けのノウハウを渡し、保護者向けのノウハウを渡さない", () => {
+    const prompt = buildSystemPrompt({ role: "本人", situation: "s" });
+    expect(prompt).toContain("【面接ノウハウ】");
+    expect(prompt).toContain("【子どもへの質問】");
+    expect(prompt).not.toContain("【保護者への質問】");
+  });
+
+  it("父・母には保護者向けのノウハウを渡し、子ども向けのノウハウを渡さない", () => {
+    for (const role of ["父", "母"]) {
+      const prompt = buildSystemPrompt({ role, situation: "s" });
+      expect(prompt).toContain("【保護者への質問】");
+      expect(prompt).not.toContain("【子どもへの質問】");
+    }
+  });
+
+  it("質問の偏りを避ける指示と、優先順位（特色・想定問答 > ノウハウ）の指示を含める", () => {
+    const prompt = buildSystemPrompt({ role: "父", situation: "s" });
+    expect(prompt).toContain("同じ分類が続かないように");
+    expect(prompt).toContain("そちらをノウハウより優先してください");
+    expect(prompt).toContain("そのまま読み上げたりしないでください");
+  });
+
+  it("文字起こしから分からないこと（声量・表情など）を、断定させない", () => {
+    const prompt = buildSystemPrompt({ role: "本人", situation: "s" });
+    expect(prompt).toContain("声量・表情・姿勢・目線など");
+    expect(prompt).toContain("評価せず、断定しないでください");
+  });
+
+  it("ノウハウを足しても、想定問答と特色と深掘りの既存指示が残る", () => {
+    const prompt = buildSystemPrompt({
+      role: "母",
+      situation: "s",
+      schoolCharacteristics: "自然が多い",
+      existingQuestions: [{ question: "志望理由は？" }],
+    });
+    expect(prompt).toContain("自然が多い");
+    expect(prompt).toContain("- 志望理由は？\n");
+    expect(prompt).toContain("同じ話題への深掘りは続けて2回まで");
+  });
+
+  it("想定外の話者（ノウハウが無い）でも、ノウハウの節を足さずにプロンプトを作る", () => {
+    const prompt = buildSystemPrompt({ role: "家族", situation: "s" });
+    expect(prompt).not.toContain("【面接ノウハウ】");
+    expect(prompt).toContain("一度に1つだけ質問してください");
+  });
+
+  it("ノウハウを足しても、JSON出力の形式指示が末尾に残る", () => {
+    const prompt = buildSystemPrompt({ role: "父", situation: "s" });
+    expect(prompt).toContain("出力は必ず次のJSON形式のみとし");
+    expect(prompt.trimEnd().endsWith("両方を含めてください。")).toBe(true);
+  });
+
+  it("1ターンごとに送るため、プロンプトが長くなりすぎない（5000文字以内）", () => {
+    for (const role of ["本人", "父", "母"]) {
+      expect(buildSystemPrompt({ role, situation: "小学校受験の面接" }).length).toBeLessThan(5000);
+    }
   });
 });
