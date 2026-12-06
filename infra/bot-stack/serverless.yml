@@ -211,8 +211,11 @@ functions:
     memorySize: 128
     timeout: 15
     events:
+      # arnにテンプレート内の参照（!Ref）を渡すときは、topicNameも必要（examination#881）。
+      # トピックは、下のresources（OpsAlertTopic）で作る。ここでは、作らない
       - sns:
           arn: !Ref OpsAlertTopic
+          topicName: ${self:service}-${sls:stage}-ops-alert
 
 resources:
   Resources:
