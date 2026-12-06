@@ -69,4 +69,20 @@ describe("buildResultFlex", () => {
     expect(json).not.toContain("条件8");
     expect(json).toContain("ほか2件");
   });
+
+  it("Googleマップの写真があれば、公式サイトの画像より優先し、作者の表示とリンクを付ける（examination#949）", () => {
+    const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
+    const photos = new Map([["a", { url: "https://lh3.googleusercontent.com/p/x", credit: "山田太郎（Google マップ）", pageUrl: "https://maps.google.com/contrib/1" }]]);
+    const bubble = buildResultFlex({ top3: [school({ image })] }, photos).contents.contents[0];
+    expect(bubble.hero.url).toBe("https://lh3.googleusercontent.com/p/x");
+    expect(JSON.stringify(bubble.body)).toContain("画像: 山田太郎（Google マップ）");
+    expect(JSON.stringify(bubble.body)).not.toContain("A小学校公式サイト");
+    expect(bubble.footer.contents[0].action.uri).toBe("https://maps.google.com/contrib/1");
+  });
+
+  it("写真を取れなかった学校は、公式サイトの画像のまま", () => {
+    const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
+    const bubble = buildResultFlex({ top3: [school({ image })] }, new Map()).contents.contents[0];
+    expect(bubble.hero.url).toBe("https://img.example.jp/a.jpg");
+  });
 });
