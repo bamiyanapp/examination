@@ -1,3 +1,10 @@
+# [1.101.0](https://github.com/bamiyanapp/examination/compare/v1.100.1...v1.101.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 「おすすめの学校」を別画面（新しいアプリ）にして、トップに項目を足す ([#963](https://github.com/bamiyanapp/examination/issues/963)) ([7fbd156](https://github.com/bamiyanapp/examination/commit/7fbd156acd8c53fd5fed82ec07f051a8e625a2f3))
+
 ## [1.100.1](https://github.com/bamiyanapp/examination/compare/v1.100.0...v1.100.1) (2026-12-06)
 
 
