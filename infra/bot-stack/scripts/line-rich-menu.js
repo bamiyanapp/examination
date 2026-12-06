@@ -1,37 +1,43 @@
 "use strict";
 
-// LINE botのリッチメニュー（トーク画面の下に、常に出る3つのボタン。examination#860）を登録する。
+// LINE botのリッチメニュー（トーク画面の下に、常に出る4つのボタン。examination#860・#893）を登録する。
+// 3つは、開始キーワードを送るボタン。4つ目は、LINEミニアプリ（おうち受験ラボ）を開くボタン。
 // GitHub Actionsの手動実行（.github/workflows/register-line-rich-menu.yml）から呼ぶ。
 // 何度実行しても同じ結果になる: 同じ名前の古いメニューを削除し、作り直して、全員の既定にする。
-// 画像（line-rich-menu.png。2500×843）と、ボタンの文言は、functions/lineMenu.jsと同じ3つ
+// 画像（line-rich-menu.png。2500×843。4つのボタン）と、ボタンの文言・URLは、functions/lineMenu.jsと同じ
 const fs = require("node:fs");
 const path = require("node:path");
+const { MENU_ITEMS, MINI_APP_URL, MINI_APP_LABEL } = require("../functions/lineMenu");
 
 const MENU_NAME = "examination-main-menu";
 const CHAT_BAR_TEXT = "メニュー";
 const SIZE = { width: 2500, height: 843 };
 const IMAGE_PATH = path.join(__dirname, "line-rich-menu.png");
-const BUTTON_TEXTS = ["面接練習", "質問を登録", "学校選び"];
+// 左から順に並べる。画像（line-rich-menu.png）の並びと、同じにすること
+const BUTTONS = [
+  ...MENU_ITEMS.map(({ label, text }) => ({ type: "message", label, text })),
+  { type: "uri", label: MINI_APP_LABEL, uri: MINI_APP_URL },
+];
 
 const API = "https://api.line.me";
 const API_DATA = "https://api-data.line.me";
 
-// 3つのボタンを、横に均等に並べる（端数は、最後のボタンに足す）
-function buildRichMenu(buttonTexts = BUTTON_TEXTS, size = SIZE) {
-  const width = Math.floor(size.width / buttonTexts.length);
+// ボタンを、横に均等に並べる（端数は、最後のボタンに足す）
+function buildRichMenu(buttons = BUTTONS, size = SIZE) {
+  const width = Math.floor(size.width / buttons.length);
   return {
     size,
     selected: true,
     name: MENU_NAME,
     chatBarText: CHAT_BAR_TEXT,
-    areas: buttonTexts.map((text, i) => ({
+    areas: buttons.map((action, i) => ({
       bounds: {
         x: i * width,
         y: 0,
-        width: i === buttonTexts.length - 1 ? size.width - i * width : width,
+        width: i === buttons.length - 1 ? size.width - i * width : width,
         height: size.height,
       },
-      action: { type: "message", label: text, text },
+      action,
     })),
   };
 }
@@ -80,4 +86,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { MENU_NAME, BUTTON_TEXTS, buildRichMenu, staleMenuIds, register };
+module.exports = { MENU_NAME, BUTTONS, buildRichMenu, staleMenuIds, register };
