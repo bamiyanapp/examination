@@ -1,0 +1,64 @@
+"use strict";
+
+const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection } = require("./schoolSelection");
+const { loadSchools } = require("./schoolData");
+const { handleSchoolMessage } = require("./schoolBot");
+const { runCommuteEstimate } = require("./commuteEstimateRunner");
+
+// 小学校選びのLINE botの会話を、保存・概算とつなぐ（examination#833）。
+// 会話の中身（状態遷移・文面）は schoolBot.js（DB・AIなし）、保存は schoolSelection.js、概算は commuteEstimateRunner.js。
+// ここは、保存済みの設定を読み、会話を1通ぶん進め、変更を保存し、必要なら概算を行う
+const SCHOOL_BOT_KEYWORD = "学校選び";
+
+function formatEstimateReply(result, schools) {
+  switch (result.status) {
+    case "no_station":
+      return "先に最寄駅を登録してください。「最寄駅」と送ってください。";
+    case "limit":
+      return `本日のAI応答生成の上限（${result.limit}回）に達しました。日付が変わってからお試しください。`;
+    case "error":
+      return "通学時間の概算に失敗しました。もう一度「概算」と送ってください。";
+    default:
+  }
+  if (result.estimated.length === 0 && result.unknown.length === 0 && result.remaining === 0) {
+    return "概算する学校がありません（すべて確認済みです）。「結果」で、条件に合う学校を確認できます。";
+  }
+  const nameOf = (id) => schools.find((s) => s.id === id)?.name ?? id;
+  const lines = result.estimated.map((id) => {
+    const entry = result.commute[id];
+    const route = entry.route ? "（" + entry.route + "）" : "";
+    return `・${nameOf(id)}: 約${entry.minutes}分${route}`;
+  });
+  for (const id of result.unknown) lines.push(`・${nameOf(id)}: 分かりませんでした`);
+  if (result.remaining > 0) lines.push(`\n残り${result.remaining}校あります。もう一度「概算」と送ってください。`);
+  lines.push("\n概算は、AIの目安です。「結果」で、条件に合う学校を確認できます。");
+  return `通学時間を概算しました。\n${lines.join("\n")}`;
+}
+
+/**
+ * 学校選びの会話を、1通ぶん進める。
+ * @returns {Promise<{reply: string, state: object|null}>} state が null なら、学校選びを終える
+ */
+async function runSchoolConversation({ text, state, email, familySlug, callModel, schools = loadSchools() }) {
+  const selection = await getSchoolSelection(familySlug);
+  const turn = handleSchoolMessage({ text, state, selection, schools });
+
+  let current = selection;
+  if (turn.patch) {
+    try {
+      current = applyChanges(selection, turn.patch);
+    } catch (error) {
+      if (error instanceof ValidationError) return { reply: error.message, state: turn.state };
+      throw error;
+    }
+    await saveSchoolSelection({ familySlug, ...current, updatedBy: email });
+  }
+
+  if (turn.action === "estimate") {
+    const result = await runCommuteEstimate({ selection: current, familySlug, email, schools, callModel });
+    return { reply: formatEstimateReply(result, schools), state: turn.state };
+  }
+  return { reply: turn.reply, state: turn.state };
+}
+
+module.exports = { SCHOOL_BOT_KEYWORD, runSchoolConversation, formatEstimateReply };

@@ -80,6 +80,23 @@ function validateCommute(value) {
   );
 }
 
+// 渡された項目だけを検証して置き換え、渡されなかった項目は、保存済みの値を保つ。
+// botと画面が、別々の項目を更新しても、上書きし合わないようにするため
+const VALIDATORS = {
+  nearestStation: (v) => validateStation(v),
+  gender: (v) => validateGender(v),
+  conditions: (v) => validateConditions(v),
+  commute: (v) => validateCommute(v),
+};
+
+function applyChanges(current, payload) {
+  const next = { ...current };
+  for (const [field, validate] of Object.entries(VALIDATORS)) {
+    if (field in payload) next[field] = validate(payload[field]);
+  }
+  return next;
+}
+
 const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, updatedAt: "" });
 
 function parseJson(text, fallback) {
@@ -135,6 +152,7 @@ module.exports = {
   validateGender,
   validateConditions,
   validateCommute,
+  applyChanges,
   getSchoolSelection,
   saveSchoolSelection,
   toCommuteMinutes,

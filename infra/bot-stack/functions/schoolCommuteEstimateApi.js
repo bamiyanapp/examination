@@ -1,11 +1,10 @@
 "use strict";
 
 const { verifyBearerEmail } = require("./apiAuth");
-const { AI_API_DAILY_LIMIT, incrementAndCheckAiApiUsage } = require("./aiApiLimit");
 const { callGemini } = require("./geminiConversation");
 const { loadSchools } = require("./schoolData");
-const { getSchoolSelection, saveSchoolSelection } = require("./schoolSelection");
-const { selectTargets, mergeEstimates, estimateCommutes } = require("./commuteEstimate");
+const { getSchoolSelection } = require("./schoolSelection");
+const { runCommuteEstimate } = require("./commuteEstimateRunner");
 
 const MAX_SCHOOL_IDS = 100;
 
@@ -43,26 +42,17 @@ function createHandler({ callModel = (prompt) => callGemini([{ role: "user", con
     if (error) return jsonResponse(400, { error });
 
     const selection = await getSchoolSelection(familySlug);
-    if (!selection.nearestStation) return jsonResponse(400, { error: "最寄駅を先に登録してください" });
-
-    const { targets, remaining } = selectTargets({ schools: loadSchools(), commute: selection.commute, schoolIds });
-    if (targets.length === 0) return jsonResponse(200, { commute: selection.commute, estimated: [], unknown: [], remaining: 0 });
-
-    if (!(await incrementAndCheckAiApiUsage(email))) {
-      return jsonResponse(429, { error: `本日のAI応答生成の上限（${AI_API_DAILY_LIMIT}回）に達しました。日付が変わってからお試しください。` });
+    const result = await runCommuteEstimate({ selection, familySlug, email, schools: loadSchools(), schoolIds, callModel });
+    switch (result.status) {
+      case "no_station":
+        return jsonResponse(400, { error: "最寄駅を先に登録してください" });
+      case "limit":
+        return jsonResponse(429, { error: `本日のAI応答生成の上限（${result.limit}回）に達しました。日付が変わってからお試しください。` });
+      case "error":
+        return jsonResponse(502, { error: "通学時間の概算に失敗しました" });
+      default:
+        return jsonResponse(200, { commute: result.commute, estimated: result.estimated, unknown: result.unknown, remaining: result.remaining });
     }
-
-    let estimates;
-    try {
-      estimates = await estimateCommutes({ nearestStation: selection.nearestStation, schools: targets, callModel });
-    } catch (e) {
-      console.error("Commute estimate failed", e.message);
-      return jsonResponse(502, { error: "通学時間の概算に失敗しました" });
-    }
-
-    const { commute, estimatedIds, unknownIds } = mergeEstimates(selection.commute, estimates);
-    await saveSchoolSelection({ familySlug, ...selection, commute, updatedBy: email });
-    return jsonResponse(200, { commute, estimated: estimatedIds, unknown: unknownIds, remaining });
   };
 }
 

@@ -1,0 +1,174 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { mockClient } from "aws-sdk-client-mock";
+import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
+import { runSchoolConversation, formatEstimateReply, SCHOOL_BOT_KEYWORD } from "./schoolBotRunner.js";
+
+const ddbMock = mockClient(DynamoDBClient);
+
+const GROUPS = {
+  basic: { establishment: null, coeducation: null, religion: null },
+  philosophy: { summary: null, tags: null },
+  access: { stations: null, schoolBus: null },
+  life: { afterSchool: null, lunch: null, uniform: null },
+  progression: { internalRate: null, internalRateScope: null, attitude: null, juniorHighExamSupport: null, note: null },
+  admission: { year: null, capacity: null, fee: null, exams: null, parentInterview: null, competition: null, schedule: null, note: null },
+};
+const school = (id, over = {}) => ({
+  id,
+  name: `${id}小学校`,
+  area: null,
+  ...Object.fromEntries(Object.entries(GROUPS).map(([g, v]) => [g, { ...v, ...(over[g] ?? {}) }])),
+});
+const SCHOOLS = [school("a", { basic: { establishment: "私立" } }), school("b", { basic: { establishment: "公立" } })];
+const idle = { step: "menu", condIndex: 0, pending: null, skipped: [] };
+
+const savedItem = (over = {}) => ({
+  nearestStation: { S: "喜多見" },
+  gender: { S: "" },
+  conditionsJson: { S: "[]" },
+  commuteJson: { S: "{}" },
+  ...over,
+});
+const withSelection = (item) => ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves(item ? { Item: item } : {});
+const putItem = () => ddbMock.commandCalls(PutItemCommand)[0]?.args[0].input.Item;
+const run = (text, state, extra = {}) =>
+  runSchoolConversation({ text, state, email: "family@example.com", familySlug: "tanaka", schools: SCHOOLS, callModel: async () => "{}", ...extra });
+
+beforeEach(() => {
+  ddbMock.reset();
+  ddbMock.on(PutItemCommand).resolves({});
+  ddbMock.on(UpdateItemCommand).resolves({});
+});
+
+describe("runSchoolConversation: 会話と保存", () => {
+  it("キーワードは「学校選び」", () => {
+    expect(SCHOOL_BOT_KEYWORD).toBe("学校選び");
+  });
+
+  it("最寄駅の答えを、検証して保存する（家族単位・更新者つき）", async () => {
+    withSelection(null);
+    const r = await run("成城学園前", { ...idle, step: "station" });
+    expect(r.state.step).toBe("gender");
+    expect(r.reply).toContain("登録しました");
+    const item = putItem();
+    expect(item.familySlug.S).toBe("tanaka");
+    expect(item.nearestStation.S).toBe("成城学園前");
+    expect(item.updatedBy.S).toBe("family@example.com");
+  });
+
+  it("保存するとき、保存済みの他の項目（条件・通学時間）を保つ", async () => {
+    const conditions = [{ key: "schoolBus", kind: "want", params: { wanted: true }, weight: 3 }];
+    const commute = { a: { minutes: 30, route: "", status: "確認済" } };
+    withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) }, commuteJson: { S: JSON.stringify(commute) } }));
+    await run("女子", { ...idle, step: "gender" });
+    const item = putItem();
+    expect(item.gender.S).toBe("女子");
+    expect(JSON.parse(item.conditionsJson.S)).toEqual(conditions);
+    expect(JSON.parse(item.commuteJson.S)).toEqual(commute);
+  });
+
+  it("条件を答えると、保存する。変更の無い質問では、保存しない", async () => {
+    withSelection(savedItem());
+    const asked = await run("60", { ...idle, step: "cond_params", condIndex: 0 });
+    expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+    const saved = await run("必須", asked.state);
+    expect(JSON.parse(putItem().conditionsJson.S)).toEqual([{ key: "commuteTime", kind: "must", params: { maxMinutes: 60 }, weight: 3 }]);
+    expect(saved.reply).toContain("保存しました");
+  });
+
+  it("「結果」: 保存済みの条件で、学校を絞り込む（保存はしない）", async () => {
+    const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
+    withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }));
+    const r = await run("結果", idle);
+    expect(r.reply).toContain("a小学校");
+    expect(r.reply).toContain("必須を満たさず");
+    expect(r.reply).toContain("b小学校（設置形態）");
+    expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+  });
+
+  it("「終了」: 状態を null にする（呼び出し側が、セッションを消す）", async () => {
+    withSelection(savedItem());
+    expect((await run("終了", idle)).state).toBeNull();
+  });
+
+  it("開始時（状態なし）: 最寄駅が未登録なら、最寄駅を聞く", async () => {
+    withSelection(null);
+    const r = await run("学校選び", null);
+    expect(r.state.step).toBe("station");
+  });
+
+  it("実データでも動く（学校データを渡さない場合）", async () => {
+    const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
+    withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }));
+    const r = await runSchoolConversation({ text: "結果", state: idle, email: "e", familySlug: "tanaka", callModel: async () => "{}" });
+    expect(r.reply).toContain("【条件に合う上位3校】");
+  });
+});
+
+describe("runSchoolConversation: 通学時間の概算", () => {
+  const model = (results) => async () => JSON.stringify({ results });
+
+  it("概算して保存し、結果を返す。AIには、駅名と学校の情報だけを送る", async () => {
+    withSelection(savedItem());
+    const prompts = [];
+    const r = await run("概算", idle, {
+      callModel: async (prompt) => {
+        prompts.push(prompt);
+        return JSON.stringify({ results: [{ id: "a", minutes: 45, route: "小田急線" }, { id: "b", minutes: null, route: "" }] });
+      },
+    });
+    expect(r.reply).toContain("a小学校: 約45分（小田急線）");
+    expect(r.reply).toContain("b小学校: 分かりませんでした");
+    expect(r.reply).toContain("AIの目安です");
+    expect(JSON.parse(putItem().commuteJson.S).a).toEqual({ minutes: 45, route: "小田急線", status: "概算" });
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain("出発駅: 喜多見");
+    expect(prompts[0]).not.toContain("tanaka");
+  });
+
+  it("確認済みは変えない。すべて確認済みなら、AIを呼ばない", async () => {
+    const commute = Object.fromEntries(SCHOOLS.map((s) => [s.id, { minutes: 20, route: "", status: "確認済" }]));
+    withSelection(savedItem({ commuteJson: { S: JSON.stringify(commute) } }));
+    let called = false;
+    const r = await run("概算", idle, { callModel: async () => (called = true) });
+    expect(r.reply).toContain("すべて確認済み");
+    expect(called).toBe(false);
+  });
+
+  it("上限を超えていたら、上限を知らせる（AIを呼ばない）", async () => {
+    withSelection(savedItem());
+    const error = new Error("limit");
+    error.name = "ConditionalCheckFailedException";
+    ddbMock.on(UpdateItemCommand).rejects(error);
+    let called = false;
+    const r = await run("概算", idle, { callModel: async () => (called = true) });
+    expect(r.reply).toContain("上限");
+    expect(called).toBe(false);
+  });
+
+  it("AIの呼び出しに失敗したら、やり直しを案内する（保存しない）", async () => {
+    withSelection(savedItem());
+    const r = await run("概算", idle, { callModel: async () => Promise.reject(new Error("down")) });
+    expect(r.reply).toContain("失敗しました");
+    expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+  });
+
+  it("対象が多いと、残りの数を知らせて、続きの「概算」を案内する", async () => {
+    withSelection(savedItem());
+    const many = Array.from({ length: 12 }, (_, i) => school(`s${i}`));
+    const r = await run("概算", idle, { schools: many, callModel: model([{ id: "s0", minutes: 30, route: "" }]) });
+    expect(r.reply).toContain("残り2校");
+    expect(r.reply).toContain("s0小学校: 約30分\n");
+  });
+});
+
+describe("formatEstimateReply", () => {
+  it("最寄駅が未登録なら、最寄駅の登録を案内する", () => {
+    expect(formatEstimateReply({ status: "no_station" }, SCHOOLS)).toContain("最寄駅を登録");
+  });
+
+  it("学校データに無いidは、idをそのまま表示する", () => {
+    const result = { status: "ok", commute: { zz: { minutes: 10, route: "", status: "概算" } }, estimated: ["zz"], unknown: [], remaining: 0 };
+    expect(formatEstimateReply(result, SCHOOLS)).toContain("zz: 約10分");
+  });
+});
