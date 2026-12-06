@@ -1,3 +1,10 @@
+# [1.102.0](https://github.com/bamiyanapp/examination/compare/v1.101.0...v1.102.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 学校選びの条件を別画面にし、トップに大項目「学校選び」を作る ([#967](https://github.com/bamiyanapp/examination/issues/967)) ([c3f3f83](https://github.com/bamiyanapp/examination/commit/c3f3f8375e627f3c9bd73c66942ce3ebe0de0c38))
+
 # [1.101.0](https://github.com/bamiyanapp/examination/compare/v1.100.1...v1.101.0) (2026-12-06)
 
 
