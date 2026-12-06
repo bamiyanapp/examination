@@ -1,0 +1,50 @@
+# 目的: 学校の最寄駅・路線・徒歩分を、公開ページから調べる（examination#965）。作成日: 2026-12-06
+# 各ページの本文から「駅」「徒歩」を含む行だけを出す。確認後、このブランチごと削除する
+name: tmp-fetch-access
+on:
+  push:
+    branches: [claude/fetch-access]
+    paths: [.github/workflows/tmp-fetch-access.yml]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 各校のアクセス情報の行を出す
+        run: |
+          cat > f.mjs <<'JS'
+          const PAGES = {
+            "caritas-shogakko": ["https://school.js88.com/scl_e/32140460/"],
+            "kokagakuen-shogakko": ["https://school.js88.com/scl_e/32132011/"],
+            "morimura-gakuen-shotobu": ["https://school.js88.com/scl_e/32140239/"],
+            "nihon-univ-fujisawa-shogakko": ["https://school.js88.com/scl_e/34041705/"],
+            "seido-dominico-gakuen-shogakko": ["https://school.js88.com/scl_e/32131279/"],
+            "tamagawa-gakuen-shogakubu": ["https://school.js88.com/scl_e/32132056/"],
+            "teikyo-univ-shogakko": ["https://school.js88.com/scl_e/32500084/"],
+            "toin-gakuen-shogakko": ["https://school.js88.com/scl_e/32140287/"],
+            "tokyo-toshi-univ-fuzoku-shogakko": ["https://school.js88.com/scl_e/32131276/"],
+            "wako-shogakko": ["https://school.js88.com/scl_e/32131278/"],
+            "wako-tsuruka-shogakko": ["https://school.js88.com/scl_e/32132057/"],
+            "seimei-gakuen-shotogakko": ["https://school.js88.com/scl_e/32131206/"],
+            "shinagawa-shoei-shogakko": ["https://school.js88.com/scl_e/32131118/"],
+            "meisei-gakuen-shogakko": ["https://www.myojogakuen.ed.jp/access", "https://www.myojogakuen.ed.jp/"],
+            "sagami-joshi-univ-shogakubu": ["https://www.sagami-wu.ac.jp/sho/access/", "https://www.sagami-wu.ac.jp/sho/"],
+            "salesian-kokusai-gakuen-meguro-hoshimi-shogakko": ["https://www.meguroseibisho.ed.jp/access/", "https://www.meguroseibisho.ed.jp/"],
+          };
+          const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<br\s*\/?>|<\/(p|div|li|tr|td|th|dd|dt|h\d)>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ");
+          for (const [id, urls] of Object.entries(PAGES)) {
+            for (const url of urls) {
+              try {
+                const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; examination-access-check/1.0)" }, redirect: "follow" });
+                const text = strip(await res.text());
+                const lines = text.split("\n").map((l) => l.trim()).filter((l) => /駅/.test(l) && /(徒歩|分|線)/.test(l) && l.length < 160);
+                console.log("ACCESS " + JSON.stringify({ id, url, status: res.status, lines: [...new Set(lines)].slice(0, 6) }));
+              } catch (e) { console.log("ACCESS " + JSON.stringify({ id, url, error: String(e.message).slice(0, 60) })); }
+            }
+          }
+          JS
+          node f.mjs
