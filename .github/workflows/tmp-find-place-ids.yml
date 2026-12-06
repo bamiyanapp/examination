@@ -1,0 +1,55 @@
+# 目的: Routes API・Places APIが通るかを確かめ、各校のGoogleマップのplace_idの候補を取る（examination#949）。作成日: 2026-12-06
+# 出力は、学校名・住所・place_idの候補だけ。APIキーは出さない。調査が済んだら、このファイルを削除する
+name: tmp-find-place-ids
+on:
+  push:
+    branches: [claude/find-place-ids]
+    paths: [.github/workflows/tmp-find-place-ids.yml]
+permissions:
+  contents: read
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Routes APIとPlaces APIの疎通と、place_idの候補
+        env:
+          KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          cat > find.mjs <<'JS'
+          import fs from "node:fs";
+          const key = process.env.KEY;
+          const redact = (t) => String(t).replace(/AIza[0-9A-Za-z_-]{20,}/g, "[KEY]");
+          const call = async (url, init) => {
+            const res = await fetch(url, init);
+            const text = await res.text();
+            let json; try { json = JSON.parse(text); } catch { json = null; }
+            return { status: res.status, json, text };
+          };
+          const reason = (r) => redact(r.json?.error?.details?.[0]?.reason ?? r.json?.error?.status ?? r.text.slice(0, 120));
+          // 1) Routes API: 成城学園前駅 → 成城学園初等学校（公共交通機関）
+          const routes = await call("https://routes.googleapis.com/directions/v2:computeRoutes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "routes.duration" },
+            body: JSON.stringify({ origin: { address: "成城学園前駅" }, destination: { address: "成城学園初等学校" }, travelMode: "TRANSIT", languageCode: "ja", regionCode: "JP" }),
+          });
+          console.log(`ROUTES status=${routes.status} duration=${routes.json?.routes?.[0]?.duration ?? "-"} reason=${routes.status === 200 ? "-" : reason(routes)}`);
+          // 2) Places API (New): Text Search。学校ごとに、候補を最大3件
+          const schools = JSON.parse(fs.readFileSync("schools.json", "utf8"));
+          for (const s of schools) {
+            const r = await call("https://places.googleapis.com/v1/places:searchText", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.photos.name" },
+              body: JSON.stringify({ textQuery: s.name, languageCode: "ja", regionCode: "JP", maxResultCount: 3 }),
+            });
+            const places = (r.json?.places ?? []).map((p) => ({ id: p.id, name: p.displayName?.text, address: p.formattedAddress, photos: p.photos?.length ?? 0 }));
+            console.log("PLACES " + JSON.stringify({ school: s.id, query: s.name, status: r.status, reason: r.status === 200 ? undefined : reason(r), places }));
+          }
+          JS
+          node -e '
+            const {loadSchools}=require("./infra/bot-stack/functions/schoolData");
+            require("fs").writeFileSync("schools.json", JSON.stringify(loadSchools().map(s=>({id:s.id,name:s.name}))));'
+          node find.mjs
