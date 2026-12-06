@@ -1,3 +1,10 @@
+# [1.73.0](https://github.com/bamiyanapp/examination/compare/v1.72.0...v1.73.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 小学校の絞り込みと点数計算の純粋関数を追加する ([#839](https://github.com/bamiyanapp/examination/issues/839)) ([e393001](https://github.com/bamiyanapp/examination/commit/e393001b2b4c91caec24391bc3cb823ec0b8b72c)), closes [#831](https://github.com/bamiyanapp/examination/issues/831)
+
 # [1.72.0](https://github.com/bamiyanapp/examination/compare/v1.71.1...v1.72.0) (2026-12-06)
 
 
