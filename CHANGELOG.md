@@ -1,3 +1,10 @@
+# [1.78.0](https://github.com/bamiyanapp/examination/compare/v1.77.0...v1.78.0) (2026-12-06)
+
+
+### Features
+
+* **profile-edit:** プロフィール編集画面に、小学校選びの条件の編集欄を追加する ([#850](https://github.com/bamiyanapp/examination/issues/850)) ([eeae62a](https://github.com/bamiyanapp/examination/commit/eeae62ab5bb8b117dcb7da640b62e7bbbbf306f6)), closes [#836](https://github.com/bamiyanapp/examination/issues/836)
+
 # [1.77.0](https://github.com/bamiyanapp/examination/compare/v1.76.0...v1.77.0) (2026-12-06)
 
 
