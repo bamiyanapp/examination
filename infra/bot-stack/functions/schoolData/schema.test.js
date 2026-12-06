@@ -201,3 +201,13 @@ describe("validateSchool: 画像（examination#922）", () => {
     expect(validateSchool({ ...baseSchool(), image: { ...image, checkedAt: "昨日" } })).toContain("image.checkedAt: 取得日（YYYY-MM-DD）が必要です");
   });
 });
+
+describe("validateSchool: Googleマップのplace_id（examination#949）", () => {
+  it("placeIdは任意。形式が正しければ正常、不正ならエラー", () => {
+    expect(validateSchool({ ...baseSchool(), placeId: "ChIJabcdefghijklmnop" })).toEqual([]);
+    expect(validateSchool({ ...baseSchool(), placeId: null })).toEqual([]);
+    expect(validateSchool({ ...baseSchool(), placeId: "短い" }).join()).toContain("placeId");
+    expect(validateSchool({ ...baseSchool(), placeId: "../../etc/passwd/xxxxxx" }).join()).toContain("placeId");
+    expect(validateSchool({ ...baseSchool(), placeId: 123 }).join()).toContain("placeId");
+  });
+});

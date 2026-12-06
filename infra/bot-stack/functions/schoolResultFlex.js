@@ -41,7 +41,7 @@ function footerOf(url) {
   return { type: "box", layout: "vertical", contents: [{ type: "button", style: "link", height: "sm", action: { type: "uri", label: "出典を見る", uri: url } }] };
 }
 
-function schoolBubble(school, rank) {
+function schoolBubble(school, rank, photo) {
   const body = [
     text(`${rank}位`, { size: "xs", color: "#6c757d" }),
     text(school.name, { weight: "bold", size: "lg" }),
@@ -52,12 +52,13 @@ function schoolBubble(school, rank) {
   if (lines.length > 0) body.push({ type: "box", layout: "vertical", margin: "md", spacing: "xs", contents: lines });
   if ((school.breakdown ?? []).length > MAX_BREAKDOWN_LINES) body.push(text(`ほか${school.breakdown.length - MAX_BREAKDOWN_LINES}件`, { size: "xs", color: "#6c757d" }));
   if (school.unknownMust?.length > 0) body.push(text(`※必須のうち未確認: ${school.unknownMust.join("・")}`, { size: "xs", color: "#b58105", margin: "sm" }));
-  if (school.image?.credit) body.push(text(`画像: ${school.image.credit}`, { size: "xxs", color: "#999999", margin: "md" }));
+  const picture = photo ?? school.image;
+  if (picture?.credit) body.push(text(`画像: ${picture.credit}`, { size: "xxs", color: "#999999", margin: "md" }));
 
   const bubble = { type: "bubble", size: "mega", body: { type: "box", layout: "vertical", spacing: "xs", contents: body } };
-  const hero = heroOf(school.image);
+  const hero = heroOf(picture);
   if (hero) bubble.hero = hero;
-  const footer = footerOf(school.image?.pageUrl || school.sourceUrl);
+  const footer = footerOf(picture?.pageUrl || school.sourceUrl);
   if (footer) bubble.footer = footer;
   return bubble;
 }
@@ -65,13 +66,14 @@ function schoolBubble(school, rank) {
 /**
  * 保存する結果から、カルーセルのFlexメッセージを作る。上位校が無ければ null（文字だけの返信にする）
  * @param {{top3: object[]}} snapshot
+ * @param {Map<string, {url: string, credit: string, pageUrl: string|null}>} [photos] Googleマップの写真（学校id → 写真）。あれば、公式サイトの画像より優先する
  */
-function buildResultFlex(snapshot) {
+function buildResultFlex(snapshot, photos = new Map()) {
   const top3 = snapshot?.top3 ?? [];
   if (top3.length === 0) return null;
   const names = top3.map((s, i) => `${i + 1}位 ${s.name}`).join("、");
   const altText = `おすすめの学校 上位${top3.length}校: ${names}`.slice(0, MAX_ALT_TEXT);
-  return { type: "flex", altText, contents: { type: "carousel", contents: top3.map((school, i) => schoolBubble(school, i + 1)) } };
+  return { type: "flex", altText, contents: { type: "carousel", contents: top3.map((school, i) => schoolBubble(school, i + 1, photos.get(school.schoolId))) } };
 }
 
 module.exports = { buildResultFlex };
