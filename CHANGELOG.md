@@ -1,3 +1,10 @@
+# [1.103.0](https://github.com/bamiyanapp/examination/compare/v1.102.0...v1.103.0) (2026-12-06)
+
+
+### Features
+
+* **school:** 学校情報に最寄駅・路線を永続化し、カードに表示する ([#970](https://github.com/bamiyanapp/examination/issues/970)) ([c4d2a8f](https://github.com/bamiyanapp/examination/commit/c4d2a8ff64ccaadbed94d0f0de8bac68001e4019)), closes [#968](https://github.com/bamiyanapp/examination/issues/968)
+
 # [1.102.0](https://github.com/bamiyanapp/examination/compare/v1.101.0...v1.102.0) (2026-12-06)
 
 
