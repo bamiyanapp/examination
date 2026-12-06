@@ -1,3 +1,10 @@
+# [1.81.0](https://github.com/bamiyanapp/examination/compare/v1.80.0...v1.81.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** LINE botに、メニュー（クイックリプライのボタン）を追加する ([#861](https://github.com/bamiyanapp/examination/issues/861)) ([f02f46e](https://github.com/bamiyanapp/examination/commit/f02f46e35a581b47a7d30b1a15778638bba997a7)), closes [#860](https://github.com/bamiyanapp/examination/issues/860)
+
 # [1.80.0](https://github.com/bamiyanapp/examination/compare/v1.79.0...v1.80.0) (2026-12-06)
 
 
