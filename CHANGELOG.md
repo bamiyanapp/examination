@@ -1,3 +1,17 @@
+# [1.80.0](https://github.com/bamiyanapp/examination/compare/v1.79.0...v1.80.0) (2026-12-06)
+
+
+### Features
+
+* **top:** トップページに、LINE botへ移るボタンを追加する ([#857](https://github.com/bamiyanapp/examination/issues/857)) ([23a34b1](https://github.com/bamiyanapp/examination/commit/23a34b114b633414f2909b4e04c74643ea8f8144)), closes [#856](https://github.com/bamiyanapp/examination/issues/856)
+
+# [1.79.0](https://github.com/bamiyanapp/examination/compare/v1.78.0...v1.79.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 学校データを5校分拡充する（4回目） ([#853](https://github.com/bamiyanapp/examination/issues/853)) ([37ccd91](https://github.com/bamiyanapp/examination/commit/37ccd917f8fc56f6f438aac4ca367d41ec26593a)), closes [#835](https://github.com/bamiyanapp/examination/issues/835)
+
 # [1.78.0](https://github.com/bamiyanapp/examination/compare/v1.77.0...v1.78.0) (2026-12-06)
 
 

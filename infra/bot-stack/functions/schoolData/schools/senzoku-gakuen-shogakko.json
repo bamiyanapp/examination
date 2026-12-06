@@ -1,0 +1,94 @@
+{
+  "id": "senzoku-gakuen-shogakko",
+  "name": "洗足学園小学校",
+  "aliases": [],
+  "area": "神奈川県川崎市高津区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「自立・挑戦・奉仕」を柱に、体験・専科制・対話で「好きから得意へ」育てる",
+    "tags": [
+      "自主・自立",
+      "探究・科学"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "武蔵溝ノ口",
+        "line": "JR南武線",
+        "walkMinutes": 8
+      },
+      {
+        "station": "溝の口",
+        "line": "東急田園都市線・大井町線",
+        "walkMinutes": 8
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": false,
+      "note": "説明会の聞き取りでは「なし」"
+    },
+    "lunch": {
+      "type": "なし",
+      "daysPerWeek": null,
+      "note": "ページ・聞き取りとも給食なし"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "児童全員が国私立中学への進学を希望",
+    "juniorHighExamSupport": true,
+    "note": "中学入試に合わせた独自カリキュラム。系列の洗足学園中へは女子希望者のみ内部受験（2026年度入学4名）。内部進学率は未確認"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "男女約80名（内部進学者を含む）",
+    "fee": 28000,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "出願 9月2〜25日（インターネット出願）・1次 10月20〜22日（生まれ月で指定）・2次 10月24日・合格発表 10月24日・入学手続 10月26・27日",
+    "note": "選抜方法は募集要項で確認とされ、考査内容・保護者面接の有無は未確認。倍率も未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140429",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy",
+        "access",
+        "life",
+        "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140429?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "life"
+      ]
+    }
+  ]
+}

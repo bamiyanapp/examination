@@ -1,0 +1,94 @@
+{
+  "id": "seika-shogakko",
+  "name": "精華小学校",
+  "aliases": [],
+  "area": "神奈川県横浜市神奈川区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「人のお世話にならぬよう 人のお世話のできるよう」を校訓に、自主自立と体験を重んじる",
+    "tags": [
+      "個性尊重",
+      "自主・自立",
+      "自然・体験"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "横浜",
+        "line": "JR他各線",
+        "walkMinutes": 13
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": false,
+      "note": "説明会の聞き取りでは「ー」"
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "LINEアプリで弁当を注文できる"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "男子は中学受験も",
+    "juniorHighExamSupport": true,
+    "note": "6年生は冬前に6年間のカリキュラムを終え、中学受験対策に入る。内部進学率は未確認"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "男女計80名",
+    "fee": 25000,
+    "exams": [
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "出願 8月24〜28日・校長面接 9月17日以降の指定日時・入学考査 10月20日・合格発表 10月20日・手続締切 10月21日",
+    "note": "校長面接（受験児童と保護者同伴）と入学考査（保護者同伴）。考査の内容・倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140044",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy",
+        "access",
+        "life",
+        "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140044?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

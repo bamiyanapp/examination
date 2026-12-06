@@ -39,6 +39,14 @@ describe("TopPage", () => {
     }
   });
 
+  it("links to the LINE bot chat and to the school-selection chat with the keyword prefilled (examination#856)", () => {
+    render(<TopPage />);
+    const open = screen.getByRole("link", { name: /LINE botを開く/ });
+    expect(open).toHaveAttribute("href", "https://line.me/R/ti/p/@206epxcr");
+    const start = screen.getByRole("link", { name: /小学校選びをLINEで始める/ });
+    expect(start).toHaveAttribute("href", `https://line.me/R/oaMessage/@206epxcr/?${encodeURIComponent("学校選び")}`);
+  });
+
   it("does not link to the removed sections (保育園・旅行・住まい・車・AI活用)", () => {
     render(<TopPage />);
     for (const href of ["/childcare/", "/travel/", "/home/", "/cars/", "/ai/"]) {
@@ -56,7 +64,7 @@ describe("TopPage", () => {
   it("shows section headings", () => {
     render(<TopPage />);
     const headingTexts = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    for (const title of ["教育", "設定"]) {
+    for (const title of ["教育", "LINE", "設定"]) {
       expect(headingTexts).toContain(title);
     }
     for (const removedTitle of ["保育園", "旅行", "住まい", "車", "AI活用", "家族"]) {

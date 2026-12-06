@@ -19,6 +19,12 @@ async function issueVoiceToken(): Promise<string | null> {
 // 不要と判断され、knowledge/配下のページごと削除した。家族プロフィールページ（唯一の
 // 「家族」カテゴリ配下ページだった）もexamination#102で不要と判断され削除したため、
 // カテゴリ自体を廃止した
+// LINE公式アカウントのID（examination#229）。app/line-link/のLINE_BOT_URLと同じ値。
+// アプリは独立ビルドのため共有できない。変更時は両方を更新する
+const LINE_BOT_ID = "@206epxcr";
+// 「学校選び」を入力済みにしたトークを開く（小学校選びサポート。examination#825）
+const SCHOOL_SELECTION_KEYWORD = "学校選び";
+
 const SECTIONS = [
   {
     title: "教育",
@@ -27,6 +33,16 @@ const SECTIONS = [
       { label: "想定問答", href: "/education/interview-questions/" },
       { label: "模擬面接記録", href: "/education/mock-interviews/" },
       { label: "音声で面接練習", href: "/education/voice-practice/" },
+    ],
+  },
+  {
+    title: "LINE",
+    links: [
+      { label: "LINE botを開く", href: `https://line.me/R/ti/p/${LINE_BOT_ID}` },
+      {
+        label: "小学校選びをLINEで始める",
+        href: `https://line.me/R/oaMessage/${LINE_BOT_ID}/?${encodeURIComponent(SCHOOL_SELECTION_KEYWORD)}`,
+      },
     ],
   },
   {
