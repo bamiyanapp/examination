@@ -754,3 +754,99 @@ describe("checkAuth handler: /_callback", () => {
     expect(result.status).toBe("403");
   });
 });
+
+// examination#872: LINEアカウントでのログイン。LINEのIDトークンにはメールが無く、
+// `identities`のLINEユーザーIDから、連携済みのGoogleメール（examination-line-links）を引く
+describe("checkAuth handler: LINE login (examination#872)", () => {
+  const linePayload = (lineUserId = "U-line-1") => ({
+    sub: "cognito-sub",
+    "cognito:username": `LINE_${lineUserId}`,
+    identities: [{ providerName: "LINE", providerType: "OIDC", userId: lineUserId }],
+  });
+
+  function mockLinkedLine({ email }) {
+    ddbMock.on(GetItemCommand, { TableName: "examination-line-links" }).resolves(email ? { Item: { email: { S: email } } } : {});
+    ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: {} });
+  }
+
+  it("uses the linked Google email for a linked LINE user (/_me)", async () => {
+    mockValidToken(linePayload());
+    mockLinkedLine({ email: "Family@Example.com" });
+
+    const result = await handler(cfEvent({ uri: "/_me", cookie: authenticatedCookie() }));
+
+    expect(result.status).toBe("200");
+    expect(JSON.parse(result.body).email).toBe("family@example.com");
+  });
+
+  it("looks the link up by the LINE user id from the signed token", async () => {
+    mockValidToken(linePayload("U-abc"));
+    mockLinkedLine({ email: "family@example.com" });
+
+    await handler(cfEvent({ uri: "/_me", cookie: authenticatedCookie() }));
+
+    const lookup = ddbMock.commandCalls(GetItemCommand).find((c) => c.args[0].input.TableName === "examination-line-links");
+    expect(lookup.args[0].input.Key).toEqual({ lineUserId: { S: "U-abc" } });
+  });
+
+  it("treats a LINE user whose link no longer exists as unauthenticated", async () => {
+    mockValidToken(linePayload());
+    mockLinkedLine({ email: "" });
+
+    const result = await handler(cfEvent({ uri: "/_me", cookie: authenticatedCookie() }));
+
+    expect(result.status).toBe("403");
+  });
+
+  it("does not look up LINE links for a Google login that has an email", async () => {
+    mockValidToken({ email: "family@example.com", identities: [{ providerName: "Google", userId: "g-1" }] });
+    ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: {} });
+
+    const result = await handler(cfEvent({ uri: "/_me", cookie: authenticatedCookie() }));
+
+    expect(result.status).toBe("200");
+    expect(ddbMock.commandCalls(GetItemCommand).some((c) => c.args[0].input.TableName === "examination-line-links")).toBe(false);
+  });
+
+  async function callbackFor(payload) {
+    ddbMock.on(DeleteItemCommand, { TableName: "examination-csrf-nonces" }).resolves({});
+    mockValidToken(payload);
+    mockHttpsResponse({ body: JSON.stringify({ id_token: "new.jwt.token", refresh_token: "new-refresh", expires_in: 3600 }) });
+    const state = Buffer.from(JSON.stringify({ uri: "/settings/", nonce: "abc123" })).toString("base64");
+    const event = cfEvent({ uri: "/_callback" });
+    event.Records[0].cf.request.querystring = `code=auth-code&state=${encodeURIComponent(state)}`;
+    return handler(event);
+  }
+
+  it("logs a linked LINE user in and redirects to the original URI", async () => {
+    mockLinkedLine({ email: "family@example.com" });
+
+    const result = await callbackFor(linePayload());
+
+    expect(result.status).toBe("302");
+    expect(result.headers.location[0].value).toBe("https://example.com/settings/");
+    expect(result.headers["set-cookie"]).toEqual([
+      expect.objectContaining({ value: expect.stringContaining("id_token=new.jwt.token") }),
+      expect.objectContaining({ value: expect.stringContaining("refresh_token=new-refresh") }),
+    ]);
+  });
+
+  it("shows the how-to-link guidance and issues no cookies for an unlinked LINE user", async () => {
+    mockLinkedLine({ email: "" });
+
+    const result = await callbackFor(linePayload());
+
+    expect(result.status).toBe("403");
+    expect(result.headers["set-cookie"]).toBeUndefined();
+    expect(result.body).toContain("まだ連携されていません");
+    expect(result.body).toContain("/_login");
+  });
+
+  it("never sends an unlinked LINE user to /family-create/ (no email, so no family can be created)", async () => {
+    mockLinkedLine({ email: "" });
+
+    const result = await callbackFor(linePayload());
+
+    expect(result.headers.location).toBeUndefined();
+  });
+});

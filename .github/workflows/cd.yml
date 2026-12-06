@@ -247,6 +247,29 @@ jobs:
         env:
           GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          # LINE Login（examination#872）。未設定なら、LINEのIdentity Providerは作らない（Googleログインのみ）
+          LINE_LOGIN_CLIENT_ID: ${{ secrets.LINE_LOGIN_CLIENT_ID }}
+          LINE_LOGIN_CLIENT_SECRET: ${{ secrets.LINE_LOGIN_CLIENT_SECRET }}
+
+      # LINE Loginの設定状況と、LINE側へ登録する「コールバックURL」を、Job Summaryへ出す（examination#872）。
+      # スマホのGitHubアプリで確認できる。Secretの値は出さず、設定の有無だけを出す
+      - name: Show LINE Login status
+        env:
+          LINE_LOGIN_CLIENT_ID: ${{ secrets.LINE_LOGIN_CLIENT_ID }}
+          LINE_LOGIN_CLIENT_SECRET: ${{ secrets.LINE_LOGIN_CLIENT_SECRET }}
+        run: |
+          CALLBACK=$(aws cloudformation describe-stacks --region ap-northeast-1 --stack-name examination-auth-prod \
+            --query "Stacks[0].Outputs[?OutputKey=='LineLoginCallbackUrl'].OutputValue" --output text 2>/dev/null || true)
+          {
+            echo "### LINE Login"
+            echo ""
+            if [ -n "$LINE_LOGIN_CLIENT_ID" ] && [ -n "$LINE_LOGIN_CLIENT_SECRET" ]; then
+              echo "- Secrets: 設定済み（LINE_LOGIN_CLIENT_ID・LINE_LOGIN_CLIENT_SECRET）"
+            else
+              echo "- Secrets: **未設定**（LINEのログインは無効。Googleログインのみ）"
+            fi
+            echo "- LINE Loginチャネルの「コールバックURL」へ登録する値: \`${CALLBACK:-（取得できませんでした）}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Read auth-stack outputs
         id: auth-outputs
@@ -359,6 +382,9 @@ jobs:
         env:
           GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          # LINE Login（examination#872）。未設定なら、LINEのIdentity Providerは作らない（Googleログインのみ）
+          LINE_LOGIN_CLIENT_ID: ${{ secrets.LINE_LOGIN_CLIENT_ID }}
+          LINE_LOGIN_CLIENT_SECRET: ${{ secrets.LINE_LOGIN_CLIENT_SECRET }}
 
       - name: Generate bot-stack configuration
         working-directory: infra/bot-stack
