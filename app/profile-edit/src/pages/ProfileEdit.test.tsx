@@ -12,7 +12,9 @@ beforeEach(() => {
 function mockTokenAndProfile(profile: unknown) {
   fetchMock
     .mockResolvedValueOnce({ ok: true, json: async () => ({ token: "voice-token" }) })
-    .mockResolvedValueOnce({ ok: true, json: async () => profile });
+    .mockResolvedValueOnce({ ok: true, json: async () => profile })
+    // 小学校選びの条件の取得（SchoolSelectionSection）
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ conditions: [] }) });
 }
 
 describe("ProfileEdit", () => {
@@ -46,7 +48,7 @@ describe("ProfileEdit", () => {
   it("saves edited values via POST and shows a confirmation message", async () => {
     mockTokenAndProfile({ situation: "", schoolCharacteristics: "", otherContext: "" });
     render(<ProfileEdit />);
-    await waitFor(() => screen.getByRole("button", { name: "保存する" }));
+    await waitFor(() => screen.getByRole("button", { name: "条件を保存する" }));
 
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -69,7 +71,7 @@ describe("ProfileEdit", () => {
 
     await waitFor(() => expect(screen.getByText("保存しました。")).toBeInTheDocument());
 
-    const saveCall = fetchMock.mock.calls[2] as unknown as [string, { method: string; body: string }];
+    const saveCall = fetchMock.mock.calls[3] as unknown as [string, { method: string; body: string }];
     expect(saveCall[0]).toBe("https://0yqos9utye.execute-api.us-east-1.amazonaws.com/family-profile");
     expect(saveCall[1].method).toBe("POST");
     expect(JSON.parse(saveCall[1].body)).toEqual({
