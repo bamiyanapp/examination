@@ -24,22 +24,33 @@ jobs:
             const { loadSchools } = require("./schoolData");
             const m = require("./commuteMaps");
             const redact = (t) => String(t).replace(/AIza[0-9A-Za-z_-]{20,}/g, "[KEY]");
+            const FM = "routes.duration,routes.distanceMeters,routes.legs.steps.travelMode,routes.legs.steps.transitDetails.transitLine.name";
+            const call = async (label, body) => {
+              const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Goog-Api-Key": process.env.KEY, "X-Goog-FieldMask": FM },
+                body: JSON.stringify(body),
+              });
+              const text = await res.text();
+              let j; try { j = JSON.parse(text); } catch { j = null; }
+              console.log("V", label.padEnd(34), res.status, "routes=" + (j?.routes?.length ?? 0), "duration=" + (j?.routes?.[0]?.duration ?? "-"), res.ok ? "" : redact(text).slice(0, 160));
+            };
             (async () => {
-              const arrivalTime = m.nextWeekdayArrival(new Date());
-              console.log("ARRIVAL", arrivalTime);
-              for (const station of ["つつじヶ丘", "成城学園前"]) {
-                for (const school of loadSchools().slice(0, 6)) {
-                  const body = m.buildRoutesRequest({ station, school, arrivalTime });
-                  const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": process.env.KEY, "X-Goog-FieldMask": "routes.duration,routes.legs.steps.travelMode,routes.legs.steps.transitDetails.transitLine.name,routes.legs.steps.transitDetails.transitLine.nameShort" },
-                    body: JSON.stringify(body),
-                  });
-                  const text = await res.text();
-                  let json; try { json = JSON.parse(text); } catch { json = null; }
-                  const parsed = res.ok ? m.parseRoutesResponse(json) : null;
-                  console.log("ROUTE", JSON.stringify({ station, school: school.id.slice(0, 22), dest: body.destination.address, status: res.status, routes: json?.routes?.length ?? 0, parsed, body: res.ok ? undefined : redact(text).slice(0, 200), keys: res.ok && !json?.routes?.length ? Object.keys(json ?? {}) : undefined }));
-                }
+              const schools = loadSchools();
+              const s = schools.find((x) => x.id === "seijo-gakuen-shotogakko");
+              const k = schools.find((x) => x.id === "kunimoto-shogakko");
+              const arrival = m.nextWeekdayArrival(new Date());
+              const dep = new Date(new Date(arrival).getTime() - 3600000).toISOString();
+              for (const [name, sc, st] of [["成城", s, "成城学園前駅"], ["国本", k, "つつじヶ丘駅"]]) {
+                const dest = { placeId: sc.placeId };
+                await call(name + " TRANSIT 住所→住所 到着", { origin: { address: st }, destination: { address: sc.name }, travelMode: "TRANSIT", arrivalTime: arrival, languageCode: "ja-JP", regionCode: "JP" });
+                await call(name + " TRANSIT 住所→placeId 到着", { origin: { address: st }, destination: dest, travelMode: "TRANSIT", arrivalTime: arrival, languageCode: "ja-JP", regionCode: "JP" });
+                await call(name + " TRANSIT 住所→placeId 出発", { origin: { address: st }, destination: dest, travelMode: "TRANSIT", departureTime: dep, languageCode: "ja-JP", regionCode: "JP" });
+                await call(name + " TRANSIT 住所→placeId 時刻なし", { origin: { address: st }, destination: dest, travelMode: "TRANSIT", languageCode: "ja-JP" });
+                await call(name + " WALK 住所→placeId", { origin: { address: st }, destination: dest, travelMode: "WALK", languageCode: "ja-JP" });
+                await call(name + " DRIVE 住所→placeId", { origin: { address: st }, destination: dest, travelMode: "DRIVE", languageCode: "ja-JP" });
               }
+              await call("東京駅→新宿駅 TRANSIT 住所", { origin: { address: "東京駅" }, destination: { address: "新宿駅" }, travelMode: "TRANSIT", departureTime: dep, languageCode: "ja-JP", regionCode: "JP" });
+              await call("Tokyo Station→Shinjuku TRANSIT en", { origin: { address: "Tokyo Station, Japan" }, destination: { address: "Shinjuku Station, Japan" }, travelMode: "TRANSIT", departureTime: dep });
             })();
           '
