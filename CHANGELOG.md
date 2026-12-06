@@ -1,3 +1,10 @@
+## [1.82.1](https://github.com/bamiyanapp/examination/compare/v1.82.0...v1.82.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **site-stack:** E2Eテストユーザーだけ、トークン発行の1日上限を大きくする ([b9ec0a7](https://github.com/bamiyanapp/examination/commit/b9ec0a7589a0ef90221aa95ab7cac35f2d8d07ca)), closes [#873](https://github.com/bamiyanapp/examination/issues/873)
+
 # [1.82.0](https://github.com/bamiyanapp/examination/compare/v1.81.0...v1.82.0) (2026-12-06)
 
 
