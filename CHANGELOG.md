@@ -1,3 +1,10 @@
+# [1.93.0](https://github.com/bamiyanapp/examination/compare/v1.92.0...v1.93.0) (2026-12-06)
+
+
+### Features
+
+* **line-bot:** ボタンの並びを、左から「アプリを開く」「学校選び」「面接練習」にする ([#928](https://github.com/bamiyanapp/examination/issues/928)) ([44fbfc8](https://github.com/bamiyanapp/examination/commit/44fbfc8e3d1a5abf124fe92043a6f8f0f6fd28a1))
+
 # [1.92.0](https://github.com/bamiyanapp/examination/compare/v1.91.0...v1.92.0) (2026-12-06)
 
 
