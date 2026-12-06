@@ -12,6 +12,8 @@ const CONFIRMED = "確認済";
 const ESTIMATED = "概算";
 // Googleマップの経路検索で計算した値（examination#884）。AIの概算より、信頼できる
 const MAPS_COMPUTED = "地図で算出";
+// 最寄駅と学校の座標の、直線距離から求めた目安（examination#964）
+const DISTANCE_BASED = "直線距離";
 // AIが分からなかった学校（minutes は null）。試したことを残し、概算を繰り返したとき、まだ試していない学校を先に処理する
 const UNKNOWN = "未取得";
 
@@ -82,6 +84,11 @@ function parseEstimateReply(raw, requestedIds) {
 // 概算を、保存済みの通学時間へ反映する。確認済みは変えない。minutes が null（分からない）は、既存の値を消さず、
 // まだ値が無い学校だけ、「未取得」として残す（試したことが分かり、繰り返したとき、先へ進める）。
 // 地図で計算した値（source: "maps"）は、状態を「地図で算出」にする
+function statusOf(source) {
+  if (source === "maps") return MAPS_COMPUTED;
+  return source === "distance" ? DISTANCE_BASED : ESTIMATED;
+}
+
 function mergeEstimates(commute, estimates) {
   const merged = { ...(commute ?? {}) };
   const estimatedIds = [];
@@ -93,7 +100,7 @@ function mergeEstimates(commute, estimates) {
       if (merged[id]?.minutes === null || merged[id]?.minutes === undefined) merged[id] = { minutes: null, route: "", status: UNKNOWN };
       continue;
     }
-    merged[id] = { minutes, route, status: source === "maps" ? MAPS_COMPUTED : ESTIMATED };
+    merged[id] = { minutes, route, status: statusOf(source) };
     estimatedIds.push(id);
   }
   return { commute: merged, estimatedIds, unknownIds };
@@ -135,6 +142,7 @@ module.exports = {
   CONFIRMED,
   ESTIMATED,
   MAPS_COMPUTED,
+  DISTANCE_BASED,
   UNKNOWN,
   selectTargets,
   buildEstimatePrompt,

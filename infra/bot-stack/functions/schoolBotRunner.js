@@ -35,6 +35,8 @@ function formatEstimateReply(result, schools) {
   if (result.remaining > 0) lines.push(`\n残り${result.remaining}校あります。もう一度「概算」と送ってください。`);
   const fromMaps = result.estimated.some((id) => result.commute[id].status === "地図で算出");
   const fromAi = result.estimated.some((id) => result.commute[id].status === "概算");
+  const fromDistance = result.estimated.some((id) => result.commute[id].status === "直線距離");
+  if (fromDistance) lines.push("\n最寄駅と学校の直線距離からの目安です（乗換・本数は見ていません）。");
   if (fromMaps) lines.push("\n地図の経路検索（平日の朝に着く場合）による値です。");
   if (fromAi) lines.push("\nAIの概算を含みます（目安です）。");
   lines.push("\n「結果」で、条件に合う学校を確認できます。");
