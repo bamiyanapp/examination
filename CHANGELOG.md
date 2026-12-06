@@ -1,3 +1,10 @@
+# [1.74.0](https://github.com/bamiyanapp/examination/compare/v1.73.0...v1.74.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 小学校選びの条件・最寄駅・通学時間を、家族単位で保存するAPIを追加する ([#840](https://github.com/bamiyanapp/examination/issues/840)) ([642163e](https://github.com/bamiyanapp/examination/commit/642163e817ef93987efbf0ad1f4889643a2d4f84)), closes [#831](https://github.com/bamiyanapp/examination/issues/831) [#832](https://github.com/bamiyanapp/examination/issues/832)
+
 # [1.73.0](https://github.com/bamiyanapp/examination/compare/v1.72.0...v1.73.0) (2026-12-06)
 
 
