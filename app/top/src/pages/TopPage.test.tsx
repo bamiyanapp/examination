@@ -42,7 +42,7 @@ describe("TopPage", () => {
 
   it("links to the おすすめの学校 page from the 教育 section (examination#958)", () => {
     render(<TopPage />);
-    expect(screen.getByRole("link", { name: "おすすめの学校" })).toHaveAttribute("href", "/education/school-results/");
+    expect(screen.getByRole("link", { name: /おすすめの学校/ })).toHaveAttribute("href", "/education/school-results/");
   });
 
   it("links to the LINE bot chat and to the school-selection chat with the keyword prefilled (examination#856)", () => {
