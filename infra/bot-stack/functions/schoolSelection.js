@@ -10,6 +10,8 @@ const MAX_CONDITION_PARAMS_LENGTH = 1000;
 const MAX_COMMUTE_ENTRIES = 100;
 const MAX_ROUTE_LENGTH = 200;
 const MAX_COMMUTE_MINUTES = 300;
+// 「結果」の履歴（examination#919）。新しい順に、直近の数回分だけ残す
+const MAX_RESULTS = 5;
 const GENDERS = ["女子", "男子"];
 const COMMUTE_STATUSES = ["概算", "地図で算出", "確認済"];
 
@@ -97,7 +99,7 @@ function applyChanges(current, payload) {
   return next;
 }
 
-const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, updatedAt: "" });
+const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], updatedAt: "" });
 
 function parseJson(text, fallback) {
   try {
@@ -117,11 +119,12 @@ async function getSchoolSelection(familySlug) {
     gender: GENDERS.includes(item.gender?.S) ? item.gender.S : null,
     conditions: parseJson(item.conditionsJson?.S, []),
     commute: parseJson(item.commuteJson?.S, {}),
+    results: parseJson(item.resultsJson?.S, []),
     updatedAt: item.updatedAt?.S || "",
   };
 }
 
-async function saveSchoolSelection({ familySlug, nearestStation, gender, conditions, commute, updatedBy }) {
+async function saveSchoolSelection({ familySlug, nearestStation, gender, conditions, commute, results, updatedBy }) {
   const updatedAt = new Date().toISOString();
   await ddb.send(
     new PutItemCommand({
@@ -132,12 +135,19 @@ async function saveSchoolSelection({ familySlug, nearestStation, gender, conditi
         gender: { S: gender || "" },
         conditionsJson: { S: JSON.stringify(conditions ?? []) },
         commuteJson: { S: JSON.stringify(commute ?? {}) },
+        // 履歴を、他の項目の更新（全置き換え）で消さないよう、いつも引き継いで書く
+        resultsJson: { S: JSON.stringify(results ?? []) },
         updatedBy: { S: updatedBy || "" },
         updatedAt: { S: updatedAt },
       },
     }),
   );
   return updatedAt;
+}
+
+// 結果の履歴の先頭へ、新しい結果を足す。直近のMAX_RESULTS件だけ残す（古いものは押し出す）
+function prependResult(results, snapshot) {
+  return [snapshot, ...(Array.isArray(results) ? results : [])].slice(0, MAX_RESULTS);
 }
 
 // 点数計算（schoolData/scoring.js）へ渡す、学校id → 通学時間（分）
@@ -156,4 +166,6 @@ module.exports = {
   getSchoolSelection,
   saveSchoolSelection,
   toCommuteMinutes,
+  prependResult,
+  MAX_RESULTS,
 };

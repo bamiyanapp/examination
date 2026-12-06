@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import SchoolResults, { type SchoolResult } from "./SchoolResults.tsx";
 
 // 小学校選びサポート（examination#825・#836）の、最寄駅・子どもの性別・条件の編集欄。
 // LINE botと同じ /school-selection API を読み書きする（保存先は1つ。二重管理にしない）
@@ -16,6 +17,7 @@ interface Selection {
   nearestStation?: string;
   gender?: string | null;
   conditions?: Condition[];
+  results?: SchoolResult[];
   updatedAt?: string;
 }
 interface Draft {
@@ -162,6 +164,7 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
   const [station, setStation] = useState("");
   const [gender, setGender] = useState("");
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => toDrafts());
+  const [results, setResults] = useState<SchoolResult[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -170,6 +173,7 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
     setStation(selection.nearestStation || "");
     setGender(selection.gender || "");
     setDrafts(toDrafts(selection.conditions));
+    setResults(Array.isArray(selection.results) ? selection.results : []);
   }
 
   useEffect(() => {
@@ -309,6 +313,7 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
           </div>
         </form>
       )}
+      {status === "loaded" && <SchoolResults results={results} />}
     </section>
   );
 }

@@ -76,13 +76,25 @@ describe("runSchoolConversation: 会話と保存", () => {
     expect(saved.reply).toContain("保存しました");
   });
 
-  it("「結果」: 保存済みの条件で、学校を絞り込む（保存はしない）", async () => {
+  it("「結果」: 保存済みの条件で、学校を絞り込み、結果を履歴へ保存する（examination#919）", async () => {
     const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
     withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }));
     const r = await run("結果", idle);
     expect(r.reply).toContain("a小学校");
     expect(r.reply).toContain("必須を満たさず");
     expect(r.reply).toContain("b小学校（設置形態）");
+    const puts = ddbMock.commandCalls(PutItemCommand);
+    expect(puts).toHaveLength(1);
+    const results = JSON.parse(puts[0].args[0].input.Item.resultsJson.S);
+    expect(results).toHaveLength(1);
+    expect(results[0].top3[0].name).toBe("a小学校");
+    expect(results[0].excluded[0].name).toBe("b小学校");
+    expect(results[0].computedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it("「結果」: 条件が未設定のときは、保存しない", async () => {
+    withSelection(savedItem());
+    await run("結果", idle);
     expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
   });
 
