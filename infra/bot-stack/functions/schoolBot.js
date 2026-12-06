@@ -240,6 +240,7 @@ function buildResultSnapshot({ result, selection, schools = [] }) {
       unknownMust: e.unknownMust.map(labelOf),
       commute: commuteOf(e.schoolId),
       image: byId.get(e.schoolId)?.image ?? null,
+      placeId: byId.get(e.schoolId)?.placeId ?? null,
       sourceUrl: sourceUrlOf(e.schoolId),
       breakdown: e.breakdown.map((b) => ({ label: b.label, kind: b.kind, status: b.status, points: b.points ?? null })),
     })),

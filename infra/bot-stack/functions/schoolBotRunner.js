@@ -4,6 +4,7 @@ const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection, 
 const { loadSchools } = require("./schoolData");
 const { handleSchoolMessage, quickReplyChoices } = require("./schoolBot");
 const { buildResultFlex } = require("./schoolResultFlex");
+const { resolvePlacePhotos } = require("./placePhotos");
 const { runCommuteEstimate } = require("./commuteEstimateRunner");
 
 // 小学校選びのLINE botの会話を、保存・概算とつなぐ（examination#833）。
@@ -75,7 +76,10 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
     return { reply: formatEstimateReply(result, schools), state: turn.state, choices: quickReplyChoices(turn.state) };
   }
   // 「結果」と、履歴がある開始には、画像つきのカードを添える（上位校が無ければ null）
-  const flex = buildResultFlex(turn.snapshot ?? turn.previous);
+  const shown = turn.snapshot ?? turn.previous;
+  // Googleマップの写真は、保存せず、その場で取る（規約。取れなくても、結果は返す）
+  const photos = shown ? await resolvePlacePhotos({ schools: (shown.top3 ?? []).map((s) => ({ id: s.schoolId, placeId: s.placeId })) }) : undefined;
+  const flex = buildResultFlex(shown, photos);
   return { reply: turn.reply, state: turn.state, choices: quickReplyChoices(turn.state), flex };
 }
 

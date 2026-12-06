@@ -478,6 +478,27 @@ jobs:
           # （通学時間の概算は、AIだけになる）。リポジトリのSecretsへ登録する
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || secrets.GEMINI_API_KEY }}
 
+      # Googleマップ用のキー（Routes API・Places API）の設定状況を、Job Summaryへ出す（スマホのGitHubアプリで確認できる）。
+      # 値は出さず、有無と、どちらのキーが使われるかだけを出す。このリポジトリは個人アカウント所有のため、
+      # Organizationのシークレットは、見えない。「Repository secrets」へ登録する
+      - name: Show Google Maps API key status
+        env:
+          MAPS_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          {
+            echo "### Googleマップ用のキー"
+            echo ""
+            if [ -n "$MAPS_KEY" ]; then
+              echo "- GOOGLE_MAPS_API_KEY: 設定済み（通学時間・学校の写真に使う。キーの「APIの制限」に、Routes API と Places API (New) が必要）"
+            elif [ -n "$GEMINI_KEY" ]; then
+              echo "- GOOGLE_MAPS_API_KEY: **このリポジトリからは見えません**（GEMINI_API_KEYで代用中。Routes API・Places APIは、403で失敗しうる）"
+              echo "- 登録場所: このリポジトリの Settings > Secrets and variables > Actions > **Repository secrets**（Variables・Organization・Environmentではありません）"
+            else
+              echo "- GOOGLE_MAPS_API_KEY: **未設定**（通学時間は、AIの概算だけ。学校の写真は、出ません）"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # knowledge/education/mock-interviews.mdの既存記録をDynamoDBへ一度きり移行する
       # （examination#93）。familySlug・createdAt・roleから決定的なsessionIdを生成する
       # ため、毎回実行しても同じ行を上書きするだけで重複は増えない。今後の新規記録は

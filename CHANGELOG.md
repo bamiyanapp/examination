@@ -1,3 +1,10 @@
+# [1.98.0](https://github.com/bamiyanapp/examination/compare/v1.97.0...v1.98.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 学校の写真を、Googleマップ（Places API）から、その場で取れるようにする ([#950](https://github.com/bamiyanapp/examination/issues/950)) ([9a40ab8](https://github.com/bamiyanapp/examination/commit/9a40ab8320207f6619a086f13ced796c76336940))
+
 # [1.97.0](https://github.com/bamiyanapp/examination/compare/v1.96.0...v1.97.0) (2026-12-06)
 
 

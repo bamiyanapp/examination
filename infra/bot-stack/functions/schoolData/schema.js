@@ -167,6 +167,12 @@ function validateImage(image, errors) {
   if (typeof image.checkedAt !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(image.checkedAt)) errors.push("image.checkedAt: 取得日（YYYY-MM-DD）が必要です");
 }
 
+// Googleマップの place_id（examination#949）。写真は、place_idから、その場で取る（画像・URLは保存しない）
+function validatePlaceId(placeId, errors) {
+  if (placeId === undefined || placeId === null) return;
+  if (typeof placeId !== "string" || !/^[A-Za-z0-9_-]{10,200}$/.test(placeId)) errors.push("placeId: Googleマップのplace_id（英数字・_・-、10〜200文字）またはnull");
+}
+
 function validateCoverage(school, covered, errors) {
   for (const group of GROUPS) {
     const missing = school[group] && groupHasValue(school[group]) && !covered.has(group);
@@ -181,6 +187,7 @@ function validateSchool(school) {
   validateHeader(school, errors);
   validateGroups(school, errors);
   validateImage(school.image, errors);
+  validatePlaceId(school.placeId, errors);
   validateCoverage(school, new Set(validateSources(school.sources, errors)), errors);
   return errors;
 }
