@@ -1,3 +1,11 @@
+# [1.75.0](https://github.com/bamiyanapp/examination/compare/v1.74.0...v1.75.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 学校データを6校分拡充する（1回目） ([#842](https://github.com/bamiyanapp/examination/issues/842)) ([d8b3508](https://github.com/bamiyanapp/examination/commit/d8b35080c8ff425d39333a007d161ce92b5c1bef)), closes [#831](https://github.com/bamiyanapp/examination/issues/831) [#835](https://github.com/bamiyanapp/examination/issues/835)
+* **bot-stack:** 通学時間をAIで概算するAPIを追加する ([#844](https://github.com/bamiyanapp/examination/issues/844)) ([2349892](https://github.com/bamiyanapp/examination/commit/23498924fd28a2340d3efafe3a2383613f6d1588)), closes [#832](https://github.com/bamiyanapp/examination/issues/832)
+
 # [1.74.0](https://github.com/bamiyanapp/examination/compare/v1.73.0...v1.74.0) (2026-12-06)
 
 
