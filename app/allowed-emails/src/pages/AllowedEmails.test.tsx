@@ -14,6 +14,9 @@ beforeEach(() => {
   meResponse = { ok: false };
   fetchMock = vi.fn((url: string) => {
     if (url === "/_me") return Promise.resolve(meResponse);
+    // 入出力履歴の欄（IoLogSection、examination#930）は、管理者でない（403）として、欄を出さない
+    if (url === "/_voice-token") return Promise.resolve({ ok: true, json: async () => ({ token: "t" }) });
+    if (url.includes("/io-log")) return Promise.resolve({ ok: false, status: 403, json: async () => ({ error: "forbidden" }) });
     return Promise.resolve(adminEmailsResponses.shift());
   });
   globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -182,7 +185,9 @@ describe("AllowedEmails", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "退会して家族データを削除する" }));
 
-      expect(fetchMock).toHaveBeenCalledTimes(2); // 初期読み込み(/_admin/emails・/_me)のみ
+      // 初期読み込み(/_admin/emails・/_me)のみ。入出力履歴の欄（トークン発行・履歴取得）の呼び出しは、数えない
+      const urls = fetchMock.mock.calls.map((call) => call[0] as string).filter((url) => url === "/_me" || url.startsWith("/_admin/emails"));
+      expect(urls).toHaveLength(2);
     });
   });
 });

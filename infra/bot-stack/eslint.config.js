@@ -12,6 +12,7 @@ module.exports = buildBaseConfig({
   generatedConfigConsumers: [
     "functions/deleteFamilyData.js",
     "functions/geminiConversation.js",
+    "functions/ioLogApi.js",
     "functions/lineNotify.js",
     "functions/lineWebhook.js",
     "functions/notifyFamilyCreated.js",

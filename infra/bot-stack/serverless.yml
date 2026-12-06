@@ -32,6 +32,7 @@ provider:
             - !GetAtt FamilyProfileTable.Arn
             - !GetAtt SchoolSelectionTable.Arn
             - !GetAtt CommuteRouteCacheTable.Arn
+            - !GetAtt IoLogTable.Arn
         # 新規家族登録の通知（examination#259）で、管理用Googleアカウントのemailから
         # lineUserIdを逆引きするために必要（LineLinksTableのPKはlineUserIdのため
         # Scan＋FilterExpressionを使う）。他のActionとは分けて宣言する
@@ -157,6 +158,16 @@ functions:
       - httpApi:
           path: /school-selection
           method: POST
+
+  # ユーザーの入出力の履歴の閲覧API（examination#930）。管理者（ADMIN_NOTIFY_EMAIL）だけ
+  ioLogApi:
+    handler: functions/ioLogApi.handler
+    memorySize: 256
+    timeout: 10
+    events:
+      - httpApi:
+          path: /io-log
+          method: GET
 
   # 小学校選びサポートの、通学時間の概算API（examination#832）。家庭の最寄駅から、確認済みでない学校の
   # 通学時間を、AI（Gemini）に概算させて保存する。Geminiの応答を待つため、タイムアウトを長めにする
@@ -341,6 +352,29 @@ resources:
         KeySchema:
           - AttributeName: familySlug
             KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
+
+    # ユーザーの入出力の履歴（examination#930）。利用者の発言が入る、唯一の記録のため、最初から、
+    # PITR・削除保護・DeletionPolicy: Retainを設定する。期限（TTL）は付けない。PK: 日付（日本時間）、SK: 日時#乱数
+    IoLogTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: examination-io-log
+        AttributeDefinitions:
+          - AttributeName: logDate
+            AttributeType: S
+          - AttributeName: at
+            AttributeType: S
+        KeySchema:
+          - AttributeName: logDate
+            KeyType: HASH
+          - AttributeName: at
+            KeyType: RANGE
         BillingMode: PAY_PER_REQUEST
         PointInTimeRecoverySpecification:
           PointInTimeRecoveryEnabled: true
