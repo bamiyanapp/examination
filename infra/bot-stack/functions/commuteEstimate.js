@@ -10,6 +10,8 @@ const MAX_MINUTES = 300;
 const MAX_ROUTE_LENGTH = 200;
 const CONFIRMED = "確認済";
 const ESTIMATED = "概算";
+// Googleマップの経路検索で計算した値（examination#884）。AIの概算より、信頼できる
+const MAPS_COMPUTED = "地図で算出";
 
 // 概算する学校を選ぶ。確認済みの通学時間は、概算で上書きしない。1回の呼び出しは、BATCH_SIZE校まで
 function selectTargets({ schools, commute, schoolIds }) {
@@ -66,37 +68,60 @@ function parseEstimateReply(raw, requestedIds) {
   return results;
 }
 
-// 概算を、保存済みの通学時間へ反映する。確認済みは変えない。minutes が null（分からない）は、保存しない
+// 概算を、保存済みの通学時間へ反映する。確認済みは変えない。minutes が null（分からない）は、保存しない。
+// 地図で計算した値（source: "maps"）は、状態を「地図で算出」にする
 function mergeEstimates(commute, estimates) {
   const merged = { ...(commute ?? {}) };
   const estimatedIds = [];
   const unknownIds = [];
-  for (const { id, minutes, route } of estimates) {
+  for (const { id, minutes, route, source } of estimates) {
     if (merged[id]?.status === CONFIRMED) continue;
     if (minutes === null) {
       unknownIds.push(id);
       continue;
     }
-    merged[id] = { minutes, route, status: ESTIMATED };
+    merged[id] = { minutes, route, status: source === "maps" ? MAPS_COMPUTED : ESTIMATED };
     estimatedIds.push(id);
   }
   return { commute: merged, estimatedIds, unknownIds };
 }
 
-// callModel は、プロンプト（文字列）を受け取り、AIの返答（文字列）を返す関数（既定は geminiConversation.callGemini）
-async function estimateCommutes({ nearestStation, schools, callModel }) {
-  const prompt = buildEstimatePrompt({ nearestStation, schools });
-  const raw = await callModel(prompt);
-  return parseEstimateReply(
-    raw,
-    schools.map((s) => s.id),
-  );
+// 通学時間を求める。mapsResolver があれば、まず地図で計算し（保存済みの値は、APIを呼ばずに使う）、
+// 計算できなかった学校だけ、AIに概算させる。地図が無ければ、すべてAI。
+// callModel は、プロンプト（文字列）を受け取り、AIの返答（文字列）を返す関数（既定は geminiConversation.callGemini）。
+// mapsResolver は、{nearestStation, schools} を受け取り、[{id, minutes, route, source}] を返す関数（無ければ null）
+async function estimateCommutes({ nearestStation, schools, callModel, mapsResolver = null }) {
+  let fromMaps = [];
+  let pending = schools;
+  if (mapsResolver) {
+    const all = await mapsResolver({ nearestStation, schools });
+    fromMaps = all.filter((r) => r.minutes !== null);
+    const done = new Set(fromMaps.map((r) => r.id));
+    pending = schools.filter((school) => !done.has(school.id));
+  }
+  if (pending.length === 0) return fromMaps;
+  try {
+    const raw = await callModel(buildEstimatePrompt({ nearestStation, schools: pending }));
+    return [
+      ...fromMaps,
+      ...parseEstimateReply(
+        raw,
+        pending.map((s) => s.id),
+      ),
+    ];
+  } catch (error) {
+    // 地図で求めた分があれば、AIの失敗で、捨てない
+    if (fromMaps.length === 0) throw error;
+    console.error("AI estimate failed after maps", error.message);
+    return fromMaps;
+  }
 }
 
 module.exports = {
   BATCH_SIZE,
   CONFIRMED,
   ESTIMATED,
+  MAPS_COMPUTED,
   selectTargets,
   buildEstimatePrompt,
   parseEstimateReply,
