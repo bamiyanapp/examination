@@ -1,3 +1,10 @@
+## [1.84.2](https://github.com/bamiyanapp/examination/compare/v1.84.1...v1.84.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **auth:** LINEのIdPを先に作り、あとでクライアントに加える（作成順の失敗を直す） ([8e7bac3](https://github.com/bamiyanapp/examination/commit/8e7bac35652602979235413b93a847bc7799e906)), closes [#895](https://github.com/bamiyanapp/examination/issues/895)
+
 ## [1.84.1](https://github.com/bamiyanapp/examination/compare/v1.84.0...v1.84.1) (2026-12-06)
 
 
