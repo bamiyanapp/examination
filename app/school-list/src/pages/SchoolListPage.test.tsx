@@ -25,6 +25,9 @@ const school = (name: string, over = {}) => ({
   stations: [{ station: "つくし野", line: "東急田園都市線", walkMinutes: 5, note: null }],
   schoolBus: true,
   lunch: "給食",
+  annualCost: 1180000,
+  costYear: "2026年度",
+  costNote: "授業料・施設費",
   internalRate: 80,
   capacity: "男女計約90名",
   exams: ["ペーパー", "行動観察"],
@@ -36,12 +39,12 @@ const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body }
 
 describe("SchoolListPage", () => {
   it("学校の一覧（基本情報・最寄駅・リンク）を表示する", async () => {
-    apiResponse = ok({ schools: [school("A学校"), school("B学校", { stations: [], schoolBus: false, internalRate: null, exams: [], mapUrl: null, sourceUrl: null })] });
+    apiResponse = ok({ schools: [school("A学校"), school("B学校", { stations: [], schoolBus: false, annualCost: null, internalRate: null, exams: [], mapUrl: null, sourceUrl: null })] });
     render(<SchoolListPage />);
     await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
     expect(screen.getByText("2校")).toBeInTheDocument();
     expect(screen.getByText("最寄駅: つくし野駅（東急田園都市線） 徒歩約5分")).toBeInTheDocument();
-    expect(screen.getByText(/スクールバスあり \/ 昼食: 給食 \/ 内部進学 約80% \/ 募集: 男女計約90名/)).toBeInTheDocument();
+    expect(screen.getByText(/スクールバスあり \/ 昼食: 給食 \/ 年間の学費 約118万円（2026年度） \/ 内部進学 約80% \/ 募集: 男女計約90名/)).toBeInTheDocument();
     expect(screen.getByText("考査: ペーパー・行動観察")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Googleマップ" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "出典を見る" })).toHaveAttribute("href", "https://a.example.jp/");

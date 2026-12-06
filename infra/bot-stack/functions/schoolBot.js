@@ -66,6 +66,14 @@ const QUESTIONS = [
     parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「どちらでもよい」を送ってください。" }),
   },
   {
+    key: "annualCost",
+    ask: () => "年間の学費の上限は、何万円ですか？（授業料・施設費など1年分。入学金など最初の費用は除きます。例: 100）",
+    parse: (text) => {
+      const man = parseNumber(text, 1, 1000);
+      return man ? { params: { maxYen: man * 10000 } } : { error: "1〜1000の数字（万円）で送ってください。（例: 100）" };
+    },
+  },
+  {
     key: "lunch",
     ask: () => "給食のある学校がよいですか？（はい）",
     parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「どちらでもよい」を送ってください。" }),
@@ -130,6 +138,7 @@ const QUESTIONS = [
 const LABELS = {
   commuteTime: "通学時間",
   schoolBus: "スクールバス",
+  annualCost: "年間の学費",
   lunch: "給食",
   establishment: "設置形態",
   coeducation: "共学・別学",
@@ -153,6 +162,8 @@ function describeParams(key, params) {
       return params.anyOf.join("・");
     case "internalRate":
       return `${params.minPercent}%以上`;
+    case "annualCost":
+      return `${params.maxYen / 10000}万円以内`;
     case "examsExclude":
       return params.exams.join("・");
     case "parentInterview":
@@ -434,6 +445,7 @@ const numberChoices = (list) => list.map((_, i) => String(i + 1));
 const CHOICES_BY_KEY = {
   commuteTime: ["30", "45", "60", "90"],
   schoolBus: ["はい"],
+  annualCost: ["80", "100", "120", "150"],
   lunch: ["はい"],
   establishment: ["国立", "私立", "公立"],
   coeducation: ["共学", "別学"],

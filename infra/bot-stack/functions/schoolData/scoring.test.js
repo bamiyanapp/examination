@@ -46,6 +46,27 @@ describe("必須の足切り", () => {
   });
 });
 
+describe("年間の学費の条件（examination#986）", () => {
+  const cost = (id, annualTotal) => school(id, {}) && { ...school(id), cost: annualTotal === undefined ? undefined : { annualTotal, year: "2026年度" } };
+  it("上限以下=満たす。超えたら満たさず、超過が大きいほど適合度が下がる。調べていない学校は未確認", () => {
+    const r = scoreSchools({
+      schools: [cost("安", 800000), cost("ちょうど", 1000000), cost("やや高い", 1250000), cost("高い", 2000000), cost("不明", undefined)],
+      conditions: [want("annualCost", { maxYen: 1000000 })],
+    });
+    const byId = Object.fromEntries(r.ranked.map((x) => [x.schoolId, x]));
+    expect(byId["安"].score).toBe(100);
+    expect(byId["ちょうど"].score).toBe(100);
+    expect(byId["やや高い"].score).toBe(50);
+    expect(byId["高い"].score).toBe(0);
+    expect(byId["不明"].coverage).toBe(0);
+  });
+  it("必須にすると、上限を超える学校は外れる（未確認は残る）", () => {
+    const r = scoreSchools({ schools: [cost("安", 800000), cost("高い", 2000000), cost("不明", undefined)], conditions: [must("annualCost", { maxYen: 1000000 })] });
+    expect(r.ranked.map((x) => x.schoolId).sort()).toEqual(["不明", "安"]);
+    expect(r.excluded.map((x) => x.id ?? x.schoolId)).toEqual(["高い"]);
+  });
+});
+
 describe("給食の条件（examination#982）", () => {
   it("給食あり=満たす。注文制・なし=満たさない。調べていない学校は未確認。wanted:false は、逆", () => {
     const lunch = (type) => school(type ?? "none", { life: { lunch: type ? { type } : null } });
@@ -205,6 +226,7 @@ describe("条件ごとの適合度", () => {
     const keys = {
       commuteTime: { maxMinutes: 60 },
       schoolBus: {},
+      annualCost: { maxYen: 1000000 },
       lunch: {},
       establishment: { anyOf: ["私立"] },
       coeducation: { anyOf: ["共学"] },

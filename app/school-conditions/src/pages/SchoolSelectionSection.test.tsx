@@ -48,6 +48,22 @@ describe("SchoolSelectionSection", () => {
     ]);
   });
 
+  it("年間の学費は、万円で表示・入力し、円で保存する（examination#986）", async () => {
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ conditions: [{ key: "annualCost", kind: "want", weight: 3, params: { maxYen: 1200000 } }] }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ conditions: [] }) });
+    render(<SchoolSelectionSection getToken={getToken} />);
+    await waitFor(() => expect(screen.getByLabelText("年間の学費の上限（万円）")).toHaveValue(120));
+    fireEvent.change(screen.getByLabelText("年間の学費の上限（万円）"), { target: { value: "90" } });
+    fireEvent.click(screen.getByRole("button", { name: "条件を保存する" }));
+    await waitFor(() => expect(screen.getByText("保存しました。")).toBeInTheDocument());
+    const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(body.conditions).toEqual([{ key: "annualCost", kind: "want", weight: 3, params: { maxYen: 900000 } }]);
+  });
+
   it("shows the API error on save failure", async () => {
     fetchMock
       .mockResolvedValueOnce({ ok: true, json: async () => ({ conditions: [] }) })

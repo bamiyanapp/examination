@@ -24,16 +24,26 @@ interface Draft {
   params: Params;
 }
 
-type Editor = { type: "minutes" } | { type: "bool" } | { type: "options"; options: string[] } | { type: "percent" };
+type Editor = { type: "minutes" } | { type: "bool" } | { type: "options"; options: string[] } | { type: "percent" } | { type: "manYen" };
 
 const DEFAULT_WEIGHT = 3;
 const DEFAULT_MINUTES = 45;
 const DEFAULT_PERCENT = 50;
+const DEFAULT_MAN_YEN = 100;
+const YEN_PER_MAN = 10000;
+
+// 数値で入力する条件の、保存する項目・範囲・表示。manYen は、画面では万円、保存は円
+const NUMERIC_EDITORS = {
+  minutes: { field: "maxMinutes", max: 300, label: "上限（分）", scale: 1 },
+  percent: { field: "minPercent", max: 100, label: "下限（%）", scale: 1 },
+  manYen: { field: "maxYen", max: 1000, label: "上限（万円）", scale: YEN_PER_MAN },
+} as const;
 
 const CONDITION_DEFS: { key: string; label: string; editor: Editor }[] = [
   { key: "commuteTime", label: "通学時間", editor: { type: "minutes" } },
   { key: "schoolBus", label: "スクールバス", editor: { type: "bool" } },
   { key: "lunch", label: "給食", editor: { type: "bool" } },
+  { key: "annualCost", label: "年間の学費", editor: { type: "manYen" } },
   { key: "establishment", label: "設置形態", editor: { type: "options", options: ["国立", "私立", "公立"] } },
   { key: "coeducation", label: "共学・別学", editor: { type: "options", options: ["共学", "男子校", "女子校"] } },
   { key: "religion", label: "宗教", editor: { type: "options", options: ["なし", "カトリック", "プロテスタント", "仏教"] } },
@@ -69,6 +79,7 @@ const CONDITION_DEFS: { key: string; label: string; editor: Editor }[] = [
 function defaultParams(editor: Editor): Params {
   if (editor.type === "minutes") return { maxMinutes: DEFAULT_MINUTES };
   if (editor.type === "percent") return { minPercent: DEFAULT_PERCENT };
+  if (editor.type === "manYen") return { maxYen: DEFAULT_MAN_YEN * YEN_PER_MAN };
   if (editor.type === "bool") return { wanted: true };
   return {};
 }
@@ -113,17 +124,18 @@ async function request(token: string, init?: RequestInit): Promise<Selection> {
 function ParamsEditor(props: { def: (typeof CONDITION_DEFS)[number]; draft: Draft; onChange: (params: Params) => void }) {
   const { def, draft, onChange } = props;
   const { editor } = def;
-  if (editor.type === "minutes" || editor.type === "percent") {
-    const field = editor.type === "minutes" ? "maxMinutes" : "minPercent";
+  if (editor.type === "minutes" || editor.type === "percent" || editor.type === "manYen") {
+    const { field, max, label, scale } = NUMERIC_EDITORS[editor.type];
+    const stored = draft.params[field];
     return (
       <input
         type="number"
         min={1}
-        max={editor.type === "minutes" ? 300 : 100}
-        aria-label={`${def.label}の${editor.type === "minutes" ? "上限（分）" : "下限（%）"}`}
+        max={max}
+        aria-label={`${def.label}の${label}`}
         className="form-control form-control-sm"
-        value={String(draft.params[field] ?? "")}
-        onChange={(e) => onChange({ [field]: Number(e.target.value) })}
+        value={typeof stored === "number" ? String(stored / scale) : ""}
+        onChange={(e) => onChange({ [field]: Number(e.target.value) * scale })}
       />
     );
   }

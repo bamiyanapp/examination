@@ -8,29 +8,31 @@ function jsonResponse(statusCode, body) {
 }
 
 // 一覧の画面へ返す項目（examination#973）。学校データの全項目ではなく、一覧で見る分だけ。欠けた項目は null・空配列にする
-const orNull = (value) => value ?? null;
-const orEmpty = (value) => value ?? [];
+const at = (school, ...keys) => keys.reduce((value, key) => value?.[key], school) ?? null;
+const listAt = (school, ...keys) => at(school, ...keys) ?? [];
 
 function toListItem(school) {
-  const { basic, philosophy, access, life, progression, admission } = school;
-  const webSource = orEmpty(school.sources).find((s) => s.type === "web" && /^https:\/\//.test(s.url ?? ""));
+  const webSource = (school.sources ?? []).find((s) => s.type === "web" && /^https:\/\//.test(s.url ?? ""));
   return {
     id: school.id,
     name: school.name,
-    area: orNull(school.area),
-    establishment: orNull(basic?.establishment),
-    coeducation: orNull(basic?.coeducation),
-    religion: orNull(basic?.religion),
-    summary: orNull(philosophy?.summary),
-    tags: orEmpty(philosophy?.tags),
-    stations: orEmpty(access?.stations),
-    schoolBus: access?.schoolBus?.available === true,
-    lunch: orNull(life?.lunch?.type),
-    internalRate: orNull(progression?.internalRate),
-    capacity: orNull(admission?.capacity),
-    exams: orEmpty(admission?.exams),
-    mapUrl: orNull(school.mapUrl),
-    sourceUrl: orNull(webSource?.url),
+    area: at(school, "area"),
+    establishment: at(school, "basic", "establishment"),
+    coeducation: at(school, "basic", "coeducation"),
+    religion: at(school, "basic", "religion"),
+    summary: at(school, "philosophy", "summary"),
+    tags: listAt(school, "philosophy", "tags"),
+    stations: listAt(school, "access", "stations"),
+    schoolBus: at(school, "access", "schoolBus", "available") === true,
+    lunch: at(school, "life", "lunch", "type"),
+    annualCost: at(school, "cost", "annualTotal"),
+    costYear: at(school, "cost", "year"),
+    costNote: at(school, "cost", "items"),
+    internalRate: at(school, "progression", "internalRate"),
+    capacity: at(school, "admission", "capacity"),
+    exams: listAt(school, "admission", "exams"),
+    mapUrl: at(school, "mapUrl"),
+    sourceUrl: webSource?.url ?? null,
   };
 }
 
