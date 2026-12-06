@@ -1,3 +1,11 @@
+# [1.82.0](https://github.com/bamiyanapp/examination/compare/v1.81.0...v1.82.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** LINE botに、リッチメニュー（常に出る3つのボタン）を登録する仕組みを追加する ([#863](https://github.com/bamiyanapp/examination/issues/863)) ([ee6fa3b](https://github.com/bamiyanapp/examination/commit/ee6fa3b95f29424019841b8b77115d9ffa4601ed)), closes [#860](https://github.com/bamiyanapp/examination/issues/860)
+* **bot-stack:** 学校データを6校分拡充する（3回目） ([#852](https://github.com/bamiyanapp/examination/issues/852)) ([d68d220](https://github.com/bamiyanapp/examination/commit/d68d2201d262a21b26000e65e72c299785be1f14)), closes [#835](https://github.com/bamiyanapp/examination/issues/835)
+
 # [1.81.0](https://github.com/bamiyanapp/examination/compare/v1.80.0...v1.81.0) (2026-12-06)
 
 
