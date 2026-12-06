@@ -25,4 +25,21 @@ describe("lineMenu", () => {
   it("ボタンのラベルは、LINEの上限（20文字）以内", () => {
     for (const item of menuQuickReply().items) expect(item.action.label.length).toBeLessThanOrEqual(20);
   });
+
+  it("選択肢つきの返信は、その選択肢をクイックリプライ（メッセージ送信）にする", () => {
+    const message = toMessage({ text: "設置形態は？", choices: ["国立", "私立"] });
+    expect(message.text).toBe("設置形態は？");
+    expect(message.quickReply.items.map((i) => i.action)).toEqual([
+      { type: "message", label: "国立", text: "国立" },
+      { type: "message", label: "私立", text: "私立" },
+    ]);
+  });
+
+  it("選択肢は、LINEの上限（13個）に切り詰め、ラベルは20文字までにする", () => {
+    const choices = Array.from({ length: 20 }, (_, i) => `選択肢${i}`.padEnd(30, "あ"));
+    const { items } = toMessage({ text: "x", choices }).quickReply;
+    expect(items).toHaveLength(13);
+    expect(items[0].action.label).toHaveLength(20);
+    expect(items[0].action.text).toHaveLength(30);
+  });
 });

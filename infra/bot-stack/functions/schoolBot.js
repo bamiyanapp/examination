@@ -359,4 +359,44 @@ function handleSchoolMessage({ text, state, selection, schools }) {
   }
 }
 
-module.exports = { handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU };
+// クイックリプライ（選択肢ボタン）。質問ごとに、よく選ばれる答えを出す。LINEの制約（最大13個）を守る。
+// 番号で選ぶ質問は、番号ボタン（1つずつ）。複数を選ぶときは、これまでどおり「1,3」と打つ
+const numberChoices = (list) => list.map((_, i) => String(i + 1));
+const CHOICES_BY_KEY = {
+  commuteTime: ["30", "45", "60", "90"],
+  schoolBus: ["はい"],
+  establishment: ["国立", "私立", "公立"],
+  coeducation: ["共学", "別学"],
+  philosophyTags: numberChoices(PHILOSOPHY_TAGS),
+  internalRate: ["50", "70", "80", "90"],
+  juniorHighExamSupport: ["はい"],
+  examsExclude: numberChoices(EXAMS),
+  parentInterview: ["ある", "ない"],
+};
+const MENU_CHOICES = ["条件", "結果", "概算", "最寄駅", "設定", "終了"];
+const LEVEL_CHOICES = ["必須", ...Array.from({ length: MAX_WEIGHT - MIN_WEIGHT + 1 }, (_, i) => `希望${MIN_WEIGHT + i}`)];
+
+/**
+ * 会話の状態から、次の返信に付ける選択肢（ボタンの文言＝送られる言葉）を返す。自由入力の質問は、空。
+ * @param {object|null} state 返信の後の状態
+ * @returns {string[]}
+ */
+function quickReplyChoices(state) {
+  if (!state) return [];
+  switch (state.step) {
+    case "station":
+      return [];
+    case "gender":
+      return ["女子", "男子", "スキップ"];
+    case "cond_level":
+      return [...LEVEL_CHOICES, "メニュー"];
+    case "cond_params": {
+      const question = QUESTIONS[state.condIndex];
+      return question ? [...(CHOICES_BY_KEY[question.key] ?? []), "スキップ", "メニュー"] : [];
+    }
+    default:
+      return MENU_CHOICES;
+  }
+}
+
+module.exports = { quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU };

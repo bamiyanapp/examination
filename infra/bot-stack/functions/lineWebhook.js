@@ -267,7 +267,7 @@ async function handlePracticeTurn(lineUserId, session, text, email) {
 
 // 小学校選びの会話（examination#833）。state が null なら、新しく始める。会話が終われば、セッションを消す
 async function handleSchool(lineUserId, schoolState, text, email, familySlug) {
-  const { reply, state } = await runSchoolConversation({
+  const { reply, state, choices } = await runSchoolConversation({
     text,
     state: schoolState ?? null,
     email,
@@ -279,7 +279,8 @@ async function handleSchool(lineUserId, schoolState, text, email, familySlug) {
   } else {
     await saveSession(lineUserId, { mode: "school", schoolState: state });
   }
-  return reply;
+  // 質問ごとの選択肢（クイックリプライ）を付ける。選択肢がなければ、文字列のまま返す
+  return choices && choices.length > 0 ? { text: reply, choices } : reply;
 }
 
 async function handleRegisterStart(lineUserId) {
