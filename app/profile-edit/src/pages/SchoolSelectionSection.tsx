@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import SchoolResults, { type SchoolResult } from "./SchoolResults.tsx";
 
 // 小学校選びサポート（examination#825・#836）の、最寄駅・子どもの性別・条件の編集欄。
 // LINE botと同じ /school-selection API を読み書きする（保存先は1つ。二重管理にしない）
@@ -17,7 +16,6 @@ interface Selection {
   nearestStation?: string;
   gender?: string | null;
   conditions?: Condition[];
-  results?: SchoolResult[];
   updatedAt?: string;
 }
 interface Draft {
@@ -164,9 +162,6 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
   const [station, setStation] = useState("");
   const [gender, setGender] = useState("");
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => toDrafts());
-  const [results, setResults] = useState<SchoolResult[]>([]);
-  const [isRecommending, setIsRecommending] = useState(false);
-  const [recommendError, setRecommendError] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -175,7 +170,6 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
     setStation(selection.nearestStation || "");
     setGender(selection.gender || "");
     setDrafts(toDrafts(selection.conditions));
-    setResults(Array.isArray(selection.results) ? selection.results : []);
   }
 
   useEffect(() => {
@@ -196,23 +190,6 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
       cancelled = true;
     };
   }, [getToken]);
-
-  // 保存済みの条件で、おすすめを出して保存する（examination#936）。結果は、応答をそのまま画面へ出す
-  async function handleRecommend() {
-    setIsRecommending(true);
-    setRecommendError("");
-    try {
-      const token = await getToken();
-      const res = await fetch(`${SCHOOL_SELECTION_API_URL}/recommend`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || `おすすめの計算に失敗しました（${res.status}）`);
-      setResults(Array.isArray(data.results) ? data.results : []);
-    } catch (e) {
-      setRecommendError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setIsRecommending(false);
-    }
-  }
 
   function updateDraft(key: string, patch: Partial<Draft>) {
     setDrafts((prev) => ({ ...prev, [key]: { ...prev[key], ...patch } }));
@@ -332,7 +309,11 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
           </div>
         </form>
       )}
-      {status === "loaded" && <SchoolResults results={results} onRecommend={handleRecommend} isRecommending={isRecommending} error={recommendError} />}
+      {status === "loaded" && (
+        <p className="small mt-3">
+          条件に合う学校は、<a href="/education/school-results/">おすすめの学校</a>で見られます。
+        </p>
+      )}
     </section>
   );
 }

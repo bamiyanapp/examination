@@ -4,7 +4,7 @@
 self.SW_CONFIG = {
   // キャッシュ戦略・precacheUrls等を変更した際は必ず値を変更し、activate時に
   // 旧キャッシュを確実に破棄させること
-  cacheVersion: "v3",
+  cacheVersion: "v4",
   // 初回インストール時にまとめて先読みキャッシュしておくページ一覧。
   // 音声で面接練習ページ（examination#73、gzip約12MB超のONNXモデルを含んでいた
   // 経緯があり、examination#100・#105・#112でも同様の理由で先読み対象から除外して
@@ -14,6 +14,7 @@ self.SW_CONFIG = {
     "/education/",
     "/education/interview-questions/",
     "/education/mock-interviews/",
+    "/education/school-results/",
     "/settings/allowed-emails/",
     "/settings/line-link/",
     "/settings/profile-edit/",

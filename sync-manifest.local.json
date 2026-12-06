@@ -46,6 +46,10 @@
     },
     {
       "source": "shared/pwa/ServiceWorkerRegistration.jsx",
+      "target": "app/school-results/src/components/ServiceWorkerRegistration.jsx"
+    },
+    {
+      "source": "shared/pwa/ServiceWorkerRegistration.jsx",
       "target": "app/voice-practice/src/components/ServiceWorkerRegistration.jsx"
     },
     {
@@ -78,6 +82,10 @@
     },
     {
       "source": "shared/ui/SpeculationRules.jsx",
+      "target": "app/school-results/src/components/SpeculationRules.jsx"
+    },
+    {
+      "source": "shared/ui/SpeculationRules.jsx",
       "target": "app/voice-practice/src/components/SpeculationRules.jsx"
     },
     {
@@ -107,6 +115,10 @@
     {
       "source": "shared/pwa/BackendCacheWarmer.jsx",
       "target": "app/profile-edit/src/components/BackendCacheWarmer.jsx"
+    },
+    {
+      "source": "shared/pwa/BackendCacheWarmer.jsx",
+      "target": "app/school-results/src/components/BackendCacheWarmer.jsx"
     },
     {
       "source": "shared/pwa/BackendCacheWarmer.jsx",
@@ -154,6 +166,10 @@
     },
     {
       "source": "shared/ui/common-theme.css",
+      "target": "app/school-results/src/common-theme.css"
+    },
+    {
+      "source": "shared/ui/common-theme.css",
       "target": "app/voice-practice/src/common-theme.css"
     },
     {
@@ -198,6 +214,10 @@
     },
     {
       "source": "shared/ui/bootstrap-theme.css",
+      "target": "app/school-results/src/bootstrap-theme.css"
+    },
+    {
+      "source": "shared/ui/bootstrap-theme.css",
       "target": "app/top/src/bootstrap-theme.css"
     },
     {
@@ -219,6 +239,10 @@
     {
       "source": "shared/ui/NavigationOverlay.jsx",
       "target": "app/profile-edit/src/components/NavigationOverlay.jsx"
+    },
+    {
+      "source": "shared/ui/NavigationOverlay.jsx",
+      "target": "app/school-results/src/components/NavigationOverlay.jsx"
     },
     {
       "source": "shared/ui/NavigationOverlay.jsx",
@@ -254,6 +278,10 @@
     },
     {
       "source": "shared/ui/ShareButton.jsx",
+      "target": "app/school-results/src/components/ShareButton.jsx"
+    },
+    {
+      "source": "shared/ui/ShareButton.jsx",
       "target": "app/voice-practice/src/components/ShareButton.jsx"
     },
     {
@@ -286,6 +314,10 @@
     },
     {
       "source": "shared/pwa/UpdateNotifier.jsx",
+      "target": "app/school-results/src/components/UpdateNotifier.jsx"
+    },
+    {
+      "source": "shared/pwa/UpdateNotifier.jsx",
       "target": "app/voice-practice/src/components/UpdateNotifier.jsx"
     },
     {
@@ -311,6 +343,10 @@
     {
       "source": "shared/ui/BackToTop.jsx",
       "target": "app/profile-edit/src/components/BackToTop.jsx"
+    },
+    {
+      "source": "shared/ui/BackToTop.jsx",
+      "target": "app/school-results/src/components/BackToTop.jsx"
     },
     {
       "source": "shared/ui/BackToTop.jsx",
@@ -403,6 +439,10 @@
     {
       "source": "shared/ui/ErrorBoundary.jsx",
       "target": "app/profile-edit/src/components/ErrorBoundary.jsx"
+    },
+    {
+      "source": "shared/ui/ErrorBoundary.jsx",
+      "target": "app/school-results/src/components/ErrorBoundary.jsx"
     },
     {
       "source": "shared/ui/ErrorBoundary.jsx",

@@ -33,6 +33,7 @@ const SECTIONS = [
       { label: "想定問答", href: "/education/interview-questions/" },
       { label: "模擬面接記録", href: "/education/mock-interviews/" },
       { label: "音声で面接練習", href: "/education/voice-practice/" },
+      { label: "おすすめの学校", href: "/education/school-results/" },
     ],
   },
   {

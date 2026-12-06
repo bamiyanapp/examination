@@ -98,10 +98,7 @@ export default function SchoolResults({ results, onRecommend, isRecommending, er
   const current = results[index] ?? results[0];
 
   return (
-    <section className="mt-4" aria-labelledby="school-results-heading">
-      <h2 id="school-results-heading" className="h5 fw-bold">
-        おすすめの学校
-      </h2>
+    <section className="mt-4" aria-label="おすすめの学校の結果">
       {!current ? (
         <p className="small text-muted">
           まだ結果がありません。下のボタンで、今の条件に合う上位3校を出せます。LINE botで「学校選び」→「結果」と送った分も、ここに残ります。
