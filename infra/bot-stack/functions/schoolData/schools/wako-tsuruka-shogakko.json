@@ -13,7 +13,20 @@
     "tags": null
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "鶴川",
+        "line": "小田急線",
+        "walkMinutes": null,
+        "note": "バス「街道入口・和光学園」下車"
+      },
+      {
+        "station": "若葉台",
+        "line": "京王線",
+        "walkMinutes": null,
+        "note": "バス「和光学園」下車"
+      }
+    ],
     "schoolBus": null
   },
   "life": {
@@ -45,6 +58,15 @@
       "status": "聞き取り",
       "fields": [
         "basic"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32132057/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],

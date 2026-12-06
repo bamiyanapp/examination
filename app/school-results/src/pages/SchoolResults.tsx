@@ -15,6 +15,7 @@ export interface ResultSchool {
   coverage: number;
   unknownMust: string[];
   commute: { minutes: number; status?: string } | null;
+  stations?: { station: string; line: string | null; walkMinutes: number | null; note: string | null }[];
   image?: { url: string; pageUrl: string; credit: string } | null;
   sourceUrl?: string | null;
   mapUrl?: string | null;
@@ -55,6 +56,9 @@ function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
             通学時間: 約{school.commute.minutes}分{school.commute.status ? `（${school.commute.status}）` : ""}
           </div>
         )}
+        {school.stations && school.stations.length > 0 && (
+          <div className="small">最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>
+        )}
         <ul className="list-unstyled small mb-0 mt-1">
           {school.breakdown.map((b, i) => (
             <li key={i}>
@@ -83,6 +87,12 @@ function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
       </div>
     </div>
   );
+}
+
+function stationLabel(st: NonNullable<ResultSchool["stations"]>[number]): string {
+  const name = `${st.station}駅${st.line ? `（${st.line}）` : ""}`;
+  if (st.walkMinutes !== null) return `${name} 徒歩約${st.walkMinutes}分`;
+  return st.note ? `${name} ${st.note}` : name;
 }
 
 interface Props {

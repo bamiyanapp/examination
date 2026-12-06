@@ -43,6 +43,16 @@ describe("SchoolResultsPage", () => {
     expect(screen.getByRole("link", { name: "学校選びの条件" })).toHaveAttribute("href", "/settings/school-conditions/");
   });
 
+  it("最寄駅を、路線・徒歩分・メモ付きで出す", async () => {
+    const stations = [
+      { station: "つくし野", line: "東急田園都市線", walkMinutes: 5, note: null },
+      { station: "青葉台", line: null, walkMinutes: null, note: "バス約17分" },
+    ];
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("A学校", { stations })])] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText("最寄駅: つくし野駅（東急田園都市線） 徒歩約5分 / 青葉台駅 バス約17分")).toBeInTheDocument());
+  });
+
   it("画像・Googleマップ・出典のリンクを出す", async () => {
     const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト" };
     apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("A学校", { image, mapUrl: "https://www.google.com/maps/search/?api=1&query=x" })])] }));

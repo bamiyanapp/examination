@@ -17,7 +17,14 @@
     ]
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "吉祥寺",
+        "line": null,
+        "walkMinutes": null,
+        "note": "駅から歩いて数分（公式サイトの記載）"
+      }
+    ],
     "schoolBus": null
   },
   "life": {
@@ -59,6 +66,15 @@
         "philosophy",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.myojogakuen.ed.jp/",
+      "retrievedOn": "2026-12-06",
+      "status": "公式で確認",
+      "fields": [
+        "access"
       ]
     }
   ],
