@@ -1,0 +1,45 @@
+# 目的: 通学時間の地図計算（commuteMaps.js）が、本番のキーで、なぜ値を返さないかを調べる（examination#884）。作成日: 2026-12-06
+# 出力は、学校id・応答の状態・経路の有無・エラーの理由だけ。キーは出さない。確認後、このブランチごと削除する
+name: tmp-verify-routes
+on:
+  push:
+    branches: [claude/verify-routes]
+    paths: [.github/workflows/tmp-verify-routes.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 実際のリクエストで、Routes APIの応答を見る
+        env:
+          KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        working-directory: infra/bot-stack/functions
+        run: |
+          node -e '
+            const { loadSchools } = require("./schoolData");
+            const m = require("./commuteMaps");
+            const redact = (t) => String(t).replace(/AIza[0-9A-Za-z_-]{20,}/g, "[KEY]");
+            (async () => {
+              const arrivalTime = m.nextWeekdayArrival(new Date());
+              console.log("ARRIVAL", arrivalTime);
+              for (const station of ["つつじヶ丘", "成城学園前"]) {
+                for (const school of loadSchools().slice(0, 6)) {
+                  const body = m.buildRoutesRequest({ station, school, arrivalTime });
+                  const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": process.env.KEY, "X-Goog-FieldMask": "routes.duration,routes.legs.steps.travelMode,routes.legs.steps.transitDetails.transitLine.name,routes.legs.steps.transitDetails.transitLine.nameShort" },
+                    body: JSON.stringify(body),
+                  });
+                  const text = await res.text();
+                  let json; try { json = JSON.parse(text); } catch { json = null; }
+                  const parsed = res.ok ? m.parseRoutesResponse(json) : null;
+                  console.log("ROUTE", JSON.stringify({ station, school: school.id.slice(0, 22), dest: body.destination.address, status: res.status, routes: json?.routes?.length ?? 0, parsed, body: res.ok ? undefined : redact(text).slice(0, 200), keys: res.ok && !json?.routes?.length ? Object.keys(json ?? {}) : undefined }));
+                }
+              }
+            })();
+          '
