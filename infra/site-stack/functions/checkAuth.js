@@ -50,6 +50,10 @@ const VOICE_TOKEN_ISSUANCE_TABLE = "examination-voice-token-issuance";
 // 別途bot-stack側（examination-ai-api-issuance、examination#124）で管理する。
 // 運用しながら調整できるよう定数として分離する
 const VOICE_TOKEN_DAILY_LIMIT = 1000;
+// 共有E2Eテストユーザー（E2E_TEST_USER_EMAIL）だけの上限（examination#873）。CIは、ページを開くたびに
+// トークンを発行するため（6アプリ×複数テスト×再試行）、PRを何本も回す日は、1000回を使い切り、
+// PRの内容と無関係に、E2Eが失敗した。家族の実アカウントの上限は、変えない
+const E2E_VOICE_TOKEN_DAILY_LIMIT = 20000;
 // checkAuth.jsはLambda@Edgeとしてus-east-1にのみデプロイされ、テーブルも同じ
 // スタック（us-east-1）内に存在するためリージョンを固定する
 const ddb = new DynamoDBClient({ region: "us-east-1" });
@@ -469,6 +473,10 @@ async function handleFamiliesApi(request) {
   return jsonResponse(200, "OK", { slug: result.slug, situation: result.situation });
 }
 
+function voiceTokenDailyLimit(email) {
+  return email === E2E_TEST_USER_EMAIL ? E2E_VOICE_TOKEN_DAILY_LIMIT : VOICE_TOKEN_DAILY_LIMIT;
+}
+
 async function incrementAndCheckVoiceTokenIssuance(email) {
   return incrementAndCheckDailyLimit({
     ddb,
@@ -476,7 +484,7 @@ async function incrementAndCheckVoiceTokenIssuance(email) {
     tableName: VOICE_TOKEN_ISSUANCE_TABLE,
     keyAttribute: "emailDate",
     identifier: email,
-    limit: VOICE_TOKEN_DAILY_LIMIT,
+    limit: voiceTokenDailyLimit(email),
   });
 }
 
@@ -529,7 +537,7 @@ async function handleVoiceTokenApi(request) {
   // 別途bot-stack側でチェックする（examination#124）
   if (!(await incrementAndCheckVoiceTokenIssuance(requesterEmail))) {
     return jsonResponse(429, "Too Many Requests", {
-      error: `本日の発行上限（${VOICE_TOKEN_DAILY_LIMIT}回）に達しました。日付が変わってからお試しください。`,
+      error: `本日の発行上限（${voiceTokenDailyLimit(requesterEmail)}回）に達しました。日付が変わってからお試しください。`,
     });
   }
 
