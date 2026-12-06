@@ -46,6 +46,20 @@ describe("必須の足切り", () => {
   });
 });
 
+describe("給食の条件（examination#982）", () => {
+  it("給食あり=満たす。注文制・なし=満たさない。調べていない学校は未確認。wanted:false は、逆", () => {
+    const lunch = (type) => school(type ?? "none", { life: { lunch: type ? { type } : null } });
+    const r = scoreSchools({
+      schools: [lunch("給食"), lunch("注文制"), lunch("なし"), lunch(null)],
+      conditions: [must("lunch", {})],
+    });
+    expect(r.ranked.map((x) => x.schoolId).sort()).toEqual(["none", "給食"]);
+    expect(r.excluded.map((x) => x.id ?? x.schoolId)).toEqual(expect.arrayContaining(["注文制", "なし"]));
+    const not = scoreSchools({ schools: [lunch("給食"), lunch("なし")], conditions: [must("lunch", { wanted: false })] });
+    expect(not.ranked.map((x) => x.schoolId)).toEqual(["なし"]);
+  });
+});
+
 describe("希望の点数", () => {
   it("点数は、重みつきの適合度の平均（100点満点）。重みで順位が変わる", () => {
     const schools = [
@@ -191,6 +205,7 @@ describe("条件ごとの適合度", () => {
     const keys = {
       commuteTime: { maxMinutes: 60 },
       schoolBus: {},
+      lunch: {},
       establishment: { anyOf: ["私立"] },
       coeducation: { anyOf: ["共学"] },
       religion: { anyOf: ["なし"] },

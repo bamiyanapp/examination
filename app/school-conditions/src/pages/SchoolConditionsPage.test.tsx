@@ -15,7 +15,7 @@ beforeEach(() => {
 describe("SchoolConditionsPage", () => {
   it("見出しと、プロフィール編集へのリンクを出し、保存済みの最寄駅を読み込む（examination#965）", async () => {
     render(<SchoolConditionsPage />);
-    expect(screen.getByRole("heading", { level: 1, name: "学校選びの条件" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "小学校選びの条件" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "プロフィール編集" })).toHaveAttribute("href", "/settings/profile-edit/");
     await waitFor(() => expect(screen.getByDisplayValue("立川")).toBeInTheDocument());
     const apiCall = fetchMock.mock.calls.find((c) => String(c[0]).includes("school-selection"))!;

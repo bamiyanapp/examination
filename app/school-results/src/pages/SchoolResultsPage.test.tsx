@@ -40,7 +40,7 @@ describe("SchoolResultsPage", () => {
     expect(screen.getByText(/必須のうち未確認: 通学時間/)).toBeInTheDocument();
     expect(screen.getByText(/外れた学校（設置形態）/)).toBeInTheDocument();
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer t");
-    expect(screen.getByRole("link", { name: "学校選びの条件" })).toHaveAttribute("href", "/settings/school-conditions/");
+    expect(screen.getByRole("link", { name: "小学校選びの条件" })).toHaveAttribute("href", "/settings/school-conditions/");
   });
 
   it("最寄駅を、路線・徒歩分・メモ付きで出す", async () => {
