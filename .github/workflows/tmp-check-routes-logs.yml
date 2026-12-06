@@ -24,7 +24,7 @@ jobs:
             aws logs filter-log-events --log-group-name "/aws/lambda/examination-bot-prod-$fn" --region us-east-1 \
               --start-time "$START" --filter-pattern '?"Routes API failed" ?"AI estimate failed"' \
               --query 'events[].message' --output text 2>&1 \
-              | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[KEY]/g' | cut -c1-600 | head -12 | tee -a "$GITHUB_STEP_SUMMARY"
+              | tr '\n\t' '  ' | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[KEY]/g; s/ +/ /g' | cut -c1-1500 | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: 環境変数にキーが入っているか（値は出さない）
         run: |
