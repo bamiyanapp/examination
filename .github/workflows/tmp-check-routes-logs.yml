@@ -18,9 +18,9 @@ jobs:
           aws-region: us-east-1
       - name: Routes APIの失敗ログを出す（キーは伏せる）
         run: |
-          START=$(( ($(date +%s) - 21600) * 1000 ))
+          START=$(( ($(date +%s) - 7200) * 1000 ))
           for fn in lineWebhook schoolCommuteEstimateApi; do
-            echo "=== $fn（直近6時間）" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "=== $fn（直近2時間）" | tee -a "$GITHUB_STEP_SUMMARY"
             aws logs filter-log-events --log-group-name "/aws/lambda/examination-bot-prod-$fn" --region us-east-1 \
               --start-time "$START" --filter-pattern '?"Routes API failed" ?"AI estimate failed"' \
               --query 'events[].message' --output text 2>&1 \
@@ -32,3 +32,17 @@ jobs:
             v=$(aws lambda get-function-configuration --function-name "examination-bot-prod-$fn" --region us-east-1 --query 'Environment.Variables.GOOGLE_MAPS_API_KEY' --output text)
             if [ -n "$v" ] && [ "$v" != "None" ]; then echo "$fn: GOOGLE_MAPS_API_KEY=設定あり（${#v}文字）"; else echo "$fn: GOOGLE_MAPS_API_KEY=未設定"; fi
           done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Lambdaの最終更新日時と、キーの指紋（先頭8桁のハッシュ。キー自体は出さない）
+        run: |
+          for fn in lineWebhook schoolCommuteEstimateApi; do
+            cfg=$(aws lambda get-function-configuration --function-name "examination-bot-prod-$fn" --region us-east-1 --output json)
+            echo "$fn: 最終更新=$(echo "$cfg" | jq -r .LastModified) 指紋=$(echo "$cfg" | jq -r '.Environment.Variables.GOOGLE_MAPS_API_KEY' | tr -d '\n' | sha256sum | cut -c1-8)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          echo "（参考）現在時刻=$(date -u +%FT%TZ)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 登録されたシークレットの指紋（Lambdaの指紋と一致すれば、反映済み）
+        env:
+          MAPS: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          GEMINI: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "GOOGLE_MAPS_API_KEY secret: $([ -n "$MAPS" ] && printf %s "$MAPS" | sha256sum | cut -c1-8 || echo 未設定)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "GEMINI_API_KEY secret: $([ -n "$GEMINI" ] && printf %s "$GEMINI" | sha256sum | cut -c1-8 || echo 未設定)" | tee -a "$GITHUB_STEP_SUMMARY"
