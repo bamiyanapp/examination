@@ -132,8 +132,23 @@
       "fields": [
         "access"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://toin.ac.jp/ele/wp-content/uploads/sites/9/2026/05/2027%E5%B9%B4%E5%BA%A6%E4%B8%80%E8%88%AC%E5%85%A5%E8%A9%A6%E3%80%80%E5%85%90%E7%AB%A5%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85.pdf",
+      "retrievedOn": "2026-12-07",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%A1%90%E8%94%AD%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJkR0wEN75GGARujS4jF7Xwwg",
-  "placeId": "ChIJkR0wEN75GGARujS4jF7Xwwg"
+  "placeId": "ChIJkR0wEN75GGARujS4jF7Xwwg",
+  "cost": {
+    "annualTotal": 970000,
+    "year": "2027年度入学（予定額）",
+    "items": "授業料 月51,000円×12・教育活動費 月10,100円×12・給食費 月8,800円×12・施設設備費 年86,000円（2年次以降）・空調費 年27,200円・保護者会費 年18,000円",
+    "note": "スクールバス代（月5,900円）は、利用しない場合は返金されるため含めない。入学金・受験料・初年度のみの保護者会入会費・任意の寄付金・iPad・制服・文具代は含めない。1年次の施設設備費は298,000円（入学時の分を含む）。予定額で、物価により改定されることがある"
+  }
 }

@@ -228,16 +228,33 @@ describe("validateSchool: GoogleマップのURL（mapUrl）", () => {
 });
 
 describe("validateSchool: 年間の学費（cost。examination#986）", () => {
+  // 金額があるときは、cost を裏付ける出典が要る。その出典を足した学校
+  const withCost = (cost) => {
+    const school = baseSchool();
+    const source = { type: "web", url: "https://example.jp/", retrievedOn: "2026-12-07", status: "公式で確認", fields: ["cost"] };
+    return { ...school, cost, sources: [...school.sources, source] };
+  };
+
   it("costは任意。円の整数と年度があれば正常", () => {
     expect(validateSchool({ ...baseSchool(), cost: null })).toEqual([]);
     expect(validateSchool({ ...baseSchool(), cost: { annualTotal: null } })).toEqual([]);
-    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: 1200000, year: "2026年度", items: "授業料・施設費", note: "給食費は別" } })).toEqual([]);
+    expect(validateSchool(withCost({ annualTotal: 1200000, year: "2026年度", items: "授業料・施設費", note: "給食費は別" }))).toEqual([]);
   });
 
   it("金額が不正・年度なしは、エラー", () => {
-    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: 12.5, year: "2026年度" } })).toEqual(["cost.annualTotal: 0〜1000万の整数（円）またはnull"]);
-    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: -1, year: "2026年度" } })).toHaveLength(1);
-    expect(validateSchool({ ...baseSchool(), cost: { annualTotal: 1200000 } })).toEqual(["cost.year: 金額の対象の年度が必要です"]);
+    expect(validateSchool(withCost({ annualTotal: 12.5, year: "2026年度" }))).toEqual(["cost.annualTotal: 0〜1000万の整数（円）またはnull"]);
+    expect(validateSchool(withCost({ annualTotal: -1, year: "2026年度" }))).toHaveLength(1);
+    expect(validateSchool(withCost({ annualTotal: 1200000 }))).toEqual(["cost.year: 金額の対象の年度が必要です"]);
     expect(validateSchool({ ...baseSchool(), cost: [] })).toEqual(["cost: オブジェクトまたはnull"]);
+  });
+});
+
+describe("validateSchool: 年間の学費の出典（examination#986）", () => {
+  it("金額があるのに、cost を裏付ける出典が無ければ、エラー。出典のfieldsに cost を書ける", () => {
+    const school = baseSchool();
+    const withCost = { ...school, cost: { annualTotal: 970000, year: "2027年度入学（予定額）" } };
+    expect(validateSchool(withCost)).toEqual(["cost: 金額があるのに、裏付ける出典（sources[].fields に cost）がありません"]);
+    const covered = { ...withCost, sources: [...school.sources, { type: "web", url: "https://example.jp/", retrievedOn: "2026-12-07", status: "公式で確認", fields: ["cost"] }] };
+    expect(validateSchool(covered)).toEqual([]);
   });
 });
