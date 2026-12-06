@@ -1,3 +1,10 @@
+# [1.89.0](https://github.com/bamiyanapp/examination/compare/v1.88.0...v1.89.0) (2026-12-06)
+
+
+### Features
+
+* **line-bot:** 学校選びの質問ごとに、クイックリプライ（選択肢ボタン）を出す ([#915](https://github.com/bamiyanapp/examination/issues/915)) ([c568984](https://github.com/bamiyanapp/examination/commit/c5689848c3033208458cfa0699ed1e562c1ecc8b))
+
 # [1.88.0](https://github.com/bamiyanapp/examination/compare/v1.87.0...v1.88.0) (2026-12-06)
 
 
