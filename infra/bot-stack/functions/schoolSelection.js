@@ -2,6 +2,7 @@
 
 const { DynamoDBClient, GetItemCommand, PutItemCommand } = require("@aws-sdk/client-dynamodb");
 const { normalizeConditions } = require("./schoolData/scoring");
+const { ValuesError, buildParentValues } = require("./schoolData/valuesProfile");
 
 const SCHOOL_SELECTION_TABLE = "examination-school-selection";
 const MAX_STATION_LENGTH = 30;
@@ -82,6 +83,23 @@ function validateCommute(value) {
   );
 }
 
+// 価値観診断（examination#940）。保護者の回答・Must/Want/Avoidを検証し、プロフィールはサーバー側で導出する。
+// 子ども側（child）は、将来のために空けておく（クライアントからは、書けない）。parent が渡されなければ、保存済みを保つ
+function nextParentValues(input, saved) {
+  if (input === undefined) return saved;
+  return input === null ? null : buildParentValues(input);
+}
+
+function validateValues(value, previous) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new ValidationError("values はオブジェクトで渡してください");
+  try {
+    return { parent: nextParentValues(value.parent, previous?.parent ?? null), child: previous?.child ?? null };
+  } catch (error) {
+    if (error instanceof ValuesError) throw new ValidationError(error.message);
+    throw error;
+  }
+}
+
 // 渡された項目だけを検証して置き換え、渡されなかった項目は、保存済みの値を保つ。
 // botと画面が、別々の項目を更新しても、上書きし合わないようにするため
 const VALIDATORS = {
@@ -89,17 +107,18 @@ const VALIDATORS = {
   gender: (v) => validateGender(v),
   conditions: (v) => validateConditions(v),
   commute: (v) => validateCommute(v),
+  values: (v, previous) => validateValues(v, previous),
 };
 
 function applyChanges(current, payload) {
   const next = { ...current };
   for (const [field, validate] of Object.entries(VALIDATORS)) {
-    if (field in payload) next[field] = validate(payload[field]);
+    if (field in payload) next[field] = validate(payload[field], current[field]);
   }
   return next;
 }
 
-const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], updatedAt: "" });
+const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null }, updatedAt: "" });
 
 function parseJson(text, fallback) {
   try {
@@ -120,11 +139,12 @@ async function getSchoolSelection(familySlug) {
     conditions: parseJson(item.conditionsJson?.S, []),
     commute: parseJson(item.commuteJson?.S, {}),
     results: parseJson(item.resultsJson?.S, []),
+    values: { parent: null, child: null, ...parseJson(item.valuesJson?.S, {}) },
     updatedAt: item.updatedAt?.S || "",
   };
 }
 
-async function saveSchoolSelection({ familySlug, nearestStation, gender, conditions, commute, results, updatedBy }) {
+async function saveSchoolSelection({ familySlug, nearestStation, gender, conditions, commute, results, values, updatedBy }) {
   const updatedAt = new Date().toISOString();
   await ddb.send(
     new PutItemCommand({
@@ -137,6 +157,8 @@ async function saveSchoolSelection({ familySlug, nearestStation, gender, conditi
         commuteJson: { S: JSON.stringify(commute ?? {}) },
         // 履歴を、他の項目の更新（全置き換え）で消さないよう、いつも引き継いで書く
         resultsJson: { S: JSON.stringify(results ?? []) },
+        // 価値観診断（保護者・子ども）。他の項目の更新（全置き換え）でも、消えないよう、いつも引き継いで書く
+        valuesJson: { S: JSON.stringify(values ?? { parent: null, child: null }) },
         updatedBy: { S: updatedBy || "" },
         updatedAt: { S: updatedAt },
       },
