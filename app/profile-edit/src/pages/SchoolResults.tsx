@@ -17,6 +17,7 @@ export interface ResultSchool {
   commute: { minutes: number; status?: string } | null;
   image?: { url: string; pageUrl: string; credit: string } | null;
   sourceUrl?: string | null;
+  mapUrl?: string | null;
   breakdown: BreakdownItem[];
 }
 export interface SchoolResult {
@@ -64,12 +65,19 @@ function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
           ))}
         </ul>
         {school.unknownMust.length > 0 && <div className="small text-warning-emphasis mt-1">※必須のうち未確認: {school.unknownMust.join("・")}</div>}
-        {(school.image?.pageUrl || school.sourceUrl) && (
-          <div className="small mt-1">
-            <a href={school.image?.pageUrl || school.sourceUrl || undefined} target="_blank" rel="noreferrer">
-              出典を見る
-            </a>
-            {school.image && <span className="ms-2 text-muted">画像: {school.image.credit}</span>}
+        {(school.mapUrl || school.image?.pageUrl || school.sourceUrl) && (
+          <div className="small mt-1 d-flex flex-wrap gap-3">
+            {school.mapUrl && (
+              <a href={school.mapUrl} target="_blank" rel="noreferrer">
+                Googleマップ
+              </a>
+            )}
+            {(school.image?.pageUrl || school.sourceUrl) && (
+              <a href={school.image?.pageUrl || school.sourceUrl || undefined} target="_blank" rel="noreferrer">
+                出典を見る
+              </a>
+            )}
+            {school.image && <span className="text-muted">画像: {school.image.credit}</span>}
           </div>
         )}
       </div>

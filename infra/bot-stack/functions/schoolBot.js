@@ -241,6 +241,7 @@ function buildResultSnapshot({ result, selection, schools = [] }) {
       commute: commuteOf(e.schoolId),
       image: byId.get(e.schoolId)?.image ?? null,
       placeId: byId.get(e.schoolId)?.placeId ?? null,
+      mapUrl: byId.get(e.schoolId)?.mapUrl ?? null,
       sourceUrl: sourceUrlOf(e.schoolId),
       breakdown: e.breakdown.map((b) => ({ label: b.label, kind: b.kind, status: b.status, points: b.points ?? null })),
     })),

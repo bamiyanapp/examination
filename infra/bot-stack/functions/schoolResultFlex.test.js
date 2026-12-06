@@ -85,4 +85,16 @@ describe("buildResultFlex", () => {
     const bubble = buildResultFlex({ top3: [school({ image })] }, new Map()).contents.contents[0];
     expect(bubble.hero.url).toBe("https://img.example.jp/a.jpg");
   });
+
+  it("Googleマップのリンクがあれば、カードの下部へ「Googleマップ」のボタンを、出典のボタンの前に出す", () => {
+    const mapUrl = "https://www.google.com/maps/search/?api=1&query=A%E5%B0%8F%E5%AD%A6%E6%A0%A1";
+    const both = buildResultFlex({ top3: [school({ mapUrl, sourceUrl: "https://src.example.jp/a" })] }).contents.contents[0];
+    expect(both.footer.contents.map((b) => [b.action.label, b.action.uri])).toEqual([
+      ["Googleマップ", mapUrl],
+      ["出典を見る", "https://src.example.jp/a"],
+    ]);
+    const mapOnly = buildResultFlex({ top3: [school({ mapUrl })] }).contents.contents[0];
+    expect(mapOnly.footer.contents).toHaveLength(1);
+    expect(mapOnly.footer.contents[0].action.label).toBe("Googleマップ");
+  });
 });
