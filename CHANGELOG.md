@@ -1,3 +1,10 @@
+## [1.84.1](https://github.com/bamiyanapp/examination/compare/v1.84.0...v1.84.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **bot-stack:** E2Eテストユーザーだけ、AI応答の1日上限を大きくする ([4c231d3](https://github.com/bamiyanapp/examination/commit/4c231d3dbb3dcafee760c43b1f7443d0f56eb702)), closes [#891](https://github.com/bamiyanapp/examination/issues/891)
+
 # [1.84.0](https://github.com/bamiyanapp/examination/compare/v1.83.2...v1.84.0) (2026-12-06)
 
 
