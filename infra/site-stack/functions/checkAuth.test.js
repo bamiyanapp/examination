@@ -538,6 +538,25 @@ describe("checkAuth handler: /_voice-token", () => {
     expect(result.status).toBe("429");
   });
 
+  // examination#873: 共有E2Eテストユーザーだけ上限を大きくする。家族の実アカウントは、1000回のまま
+  async function limitUsedFor(email) {
+    mockValidToken({ email });
+    ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: {} });
+    ddbMock.on(UpdateItemCommand).resolves({});
+    ddbMock.on(PutItemCommand).resolves({});
+    await handler(cfEvent({ uri: "/_voice-token", method: "POST", cookie: authenticatedCookie() }));
+    const call = ddbMock.commandCalls(UpdateItemCommand).at(-1);
+    return call.args[0].input.ExpressionAttributeValues[":limit"].N;
+  }
+
+  it("uses the 1000/day limit for a family account", async () => {
+    expect(await limitUsedFor("family@example.com")).toBe("1000");
+  });
+
+  it("uses a larger daily limit only for the shared E2E test user", async () => {
+    expect(await limitUsedFor("e2e-test@example.com")).toBe("20000");
+  });
+
   it("issues a short-lived token on success", async () => {
     mockValidToken();
     ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: {} });
