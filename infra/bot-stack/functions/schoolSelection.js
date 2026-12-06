@@ -1,0 +1,141 @@
+"use strict";
+
+const { DynamoDBClient, GetItemCommand, PutItemCommand } = require("@aws-sdk/client-dynamodb");
+const { normalizeConditions } = require("./schoolData/scoring");
+
+const SCHOOL_SELECTION_TABLE = "examination-school-selection";
+const MAX_STATION_LENGTH = 30;
+const MAX_CONDITIONS = 30;
+const MAX_CONDITION_PARAMS_LENGTH = 1000;
+const MAX_COMMUTE_ENTRIES = 100;
+const MAX_ROUTE_LENGTH = 200;
+const MAX_COMMUTE_MINUTES = 300;
+const GENDERS = ["女子", "男子"];
+const COMMUTE_STATUSES = ["概算", "確認済"];
+
+const ddb = new DynamoDBClient({ region: "us-east-1" });
+
+// 入力の不正。APIは400で返し、messageを利用者に見せてよい（内部の情報を含めない）
+class ValidationError extends Error {}
+
+const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// 最寄駅は、駅名だけを保存する。住所は保存しない（自宅の特定を避ける。examination#825）。
+// 数字や「丁目」「番地」を含む入力は、住所とみなして、受け付けない
+function validateStation(value) {
+  if (value === null || value === undefined || value === "") return "";
+  if (typeof value !== "string") throw new ValidationError("最寄駅は文字列で入力してください");
+  const station = value.trim();
+  if (station.length > MAX_STATION_LENGTH) throw new ValidationError(`最寄駅は${MAX_STATION_LENGTH}文字以内で入力してください`);
+  if (/[0-9０-９]|丁目|番地/.test(station)) throw new ValidationError("駅名だけを入力してください（住所は保存しません）");
+  return station;
+}
+
+function validateGender(value) {
+  if (value === null || value === undefined || value === "") return null;
+  if (!GENDERS.includes(value)) throw new ValidationError(`子どもの性別は ${GENDERS.join("・")} のいずれかです`);
+  return value;
+}
+
+// 条件は、点数計算（schoolData/scoring.js）と同じ検証を通し、保存する形（label無し）にそろえる
+function validateConditions(value) {
+  if (!Array.isArray(value)) throw new ValidationError("conditions は配列で渡してください");
+  if (value.length > MAX_CONDITIONS) throw new ValidationError(`条件は${MAX_CONDITIONS}件までです`);
+  for (const c of value) {
+    if (JSON.stringify(c?.params ?? {}).length > MAX_CONDITION_PARAMS_LENGTH) throw new ValidationError("条件の内容が長すぎます");
+  }
+  let normalized;
+  try {
+    normalized = normalizeConditions(value);
+  } catch (error) {
+    throw new ValidationError(error.message);
+  }
+  const keys = normalized.map((c) => c.key);
+  if (new Set(keys).size !== keys.length) throw new ValidationError("同じ条件を2回指定できません");
+  return normalized.map(({ key, kind, params, weight }) => ({ key, kind, params, weight }));
+}
+
+function validateCommuteEntry(schoolId, entry) {
+  if (!isPlainObject(entry)) throw new ValidationError(`通学時間（${schoolId}）の形式が不正です`);
+  const { minutes = null, route = "", status } = entry;
+  const minutesOk = minutes === null || (Number.isFinite(minutes) && minutes >= 0 && minutes <= MAX_COMMUTE_MINUTES);
+  if (!minutesOk) throw new ValidationError(`通学時間（${schoolId}）は、0〜${MAX_COMMUTE_MINUTES}分で入力してください`);
+  if (!COMMUTE_STATUSES.includes(status)) throw new ValidationError(`通学時間（${schoolId}）の状態は ${COMMUTE_STATUSES.join("・")} のいずれかです`);
+  if (route !== null && (typeof route !== "string" || route.length > MAX_ROUTE_LENGTH)) {
+    throw new ValidationError(`経路（${schoolId}）は${MAX_ROUTE_LENGTH}文字以内で入力してください`);
+  }
+  return { minutes, route: route ?? "", status };
+}
+
+// 通学時間は、学校idごとの {minutes, route, status}。概算（AIの下書き）か、家庭が確認済みかを残す
+function validateCommute(value) {
+  if (!isPlainObject(value)) throw new ValidationError("commute はオブジェクトで渡してください");
+  const ids = Object.keys(value);
+  if (ids.length > MAX_COMMUTE_ENTRIES) throw new ValidationError(`通学時間は${MAX_COMMUTE_ENTRIES}校までです`);
+  return Object.fromEntries(
+    ids.map((id) => {
+      if (!/^[a-z0-9-]{1,100}$/.test(id)) throw new ValidationError("学校idの形式が不正です");
+      return [id, validateCommuteEntry(id, value[id])];
+    }),
+  );
+}
+
+const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, updatedAt: "" });
+
+function parseJson(text, fallback) {
+  try {
+    return text ? JSON.parse(text) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// 家族単位で1件。未保存なら、空の既定値を返す。保存値が壊れていても、例外にせず、その項目だけ既定値に戻す
+async function getSchoolSelection(familySlug) {
+  const result = await ddb.send(new GetItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: { S: familySlug } } }));
+  if (!result.Item) return EMPTY_SELECTION();
+  const item = result.Item;
+  return {
+    nearestStation: item.nearestStation?.S || "",
+    gender: GENDERS.includes(item.gender?.S) ? item.gender.S : null,
+    conditions: parseJson(item.conditionsJson?.S, []),
+    commute: parseJson(item.commuteJson?.S, {}),
+    updatedAt: item.updatedAt?.S || "",
+  };
+}
+
+async function saveSchoolSelection({ familySlug, nearestStation, gender, conditions, commute, updatedBy }) {
+  const updatedAt = new Date().toISOString();
+  await ddb.send(
+    new PutItemCommand({
+      TableName: SCHOOL_SELECTION_TABLE,
+      Item: {
+        familySlug: { S: familySlug },
+        nearestStation: { S: nearestStation || "" },
+        gender: { S: gender || "" },
+        conditionsJson: { S: JSON.stringify(conditions ?? []) },
+        commuteJson: { S: JSON.stringify(commute ?? {}) },
+        updatedBy: { S: updatedBy || "" },
+        updatedAt: { S: updatedAt },
+      },
+    }),
+  );
+  return updatedAt;
+}
+
+// 点数計算（schoolData/scoring.js）へ渡す、学校id → 通学時間（分）
+function toCommuteMinutes(commute) {
+  return Object.fromEntries(Object.entries(commute ?? {}).map(([id, entry]) => [id, entry.minutes ?? null]));
+}
+
+module.exports = {
+  SCHOOL_SELECTION_TABLE,
+  ValidationError,
+  validateStation,
+  validateGender,
+  validateConditions,
+  validateCommute,
+  getSchoolSelection,
+  saveSchoolSelection,
+  toCommuteMinutes,
+};

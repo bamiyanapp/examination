@@ -8,6 +8,7 @@ const config = require("./configuration.json");
 const INTERVIEW_QUESTIONS_TABLE = "examination-interview-questions";
 const MOCK_INTERVIEWS_TABLE = "examination-mock-interviews";
 const FAMILY_PROFILE_TABLE = "examination-family-profile";
+const SCHOOL_SELECTION_TABLE = "examination-school-selection";
 const LINE_LINKS_TABLE = "examination-line-links";
 
 const ddb = new DynamoDBClient({ region: "us-east-1" });
@@ -73,6 +74,7 @@ exports.handler = async (event) => {
     await deleteAllItemsByFamilySlug(INTERVIEW_QUESTIONS_TABLE, "questionId", familySlug);
     await deleteAllItemsByFamilySlug(MOCK_INTERVIEWS_TABLE, "sessionId", familySlug);
     await ddb.send(new DeleteItemCommand({ TableName: FAMILY_PROFILE_TABLE, Key: { familySlug: { S: familySlug } } }));
+    await ddb.send(new DeleteItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: { S: familySlug } } }));
     if (email) {
       await deleteLineLinkByEmail(email);
     }

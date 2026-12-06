@@ -30,6 +30,7 @@ provider:
             - !GetAtt LineLinksTable.Arn
             - !GetAtt MockInterviewsTable.Arn
             - !GetAtt FamilyProfileTable.Arn
+            - !GetAtt SchoolSelectionTable.Arn
         # 新規家族登録の通知（examination#259）で、管理用Googleアカウントのemailから
         # lineUserIdを逆引きするために必要（LineLinksTableのPKはlineUserIdのため
         # Scan＋FilterExpressionを使う）。他のActionとは分けて宣言する
@@ -135,6 +136,21 @@ functions:
           method: GET
       - httpApi:
           path: /family-profile
+          method: POST
+
+  # 小学校選びサポート（examination#825）の、家庭ごとの条件・最寄駅・通学時間の取得・更新API
+  # （#832）。LINE bot（#833）とプロフィール編集画面（#836）が、同じデータを読み書きする。
+  # interviewQuestionsと同じ短期トークンで認証する
+  schoolSelectionApi:
+    handler: functions/schoolSelectionApi.handler
+    memorySize: 256
+    timeout: 10
+    events:
+      - httpApi:
+          path: /school-selection
+          method: GET
+      - httpApi:
+          path: /school-selection
           method: POST
 
   # フロントエンドの未捕捉例外をCloudWatch Logsへ記録する（examination#449、
@@ -277,6 +293,26 @@ resources:
             KeyType: HASH
         BillingMode: PAY_PER_REQUEST
 
+    # 小学校選びサポート（examination#825・#832）の、家庭ごとの条件・最寄駅（駅名のみ）・
+    # 通学時間。家族単位で1件のみ保持する。利用者が入力したデータで、唯一の正本のため、
+    # 最初から、PITR・削除保護・DeletionPolicy: Retainを設定する（#694の教訓）
+    SchoolSelectionTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: examination-school-selection
+        AttributeDefinitions:
+          - AttributeName: familySlug
+            AttributeType: S
+        KeySchema:
+          - AttributeName: familySlug
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
+
     # Gemini API呼び出し回数の1日あたり上限カウンタ（examination#124）。/_voice-token
     # 発行回数の上限（examination#69、site-stack）とは別に、実際のAI呼び出し回数
     # そのものをアカウント（email）単位で制限する。パーティションキーは
@@ -367,6 +403,24 @@ resources:
         Dimensions:
           - Name: FunctionName
             Value: !Ref MockInterviewsApiLambdaFunction
+        Statistic: Sum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 1
+        ComparisonOperator: GreaterThanOrEqualToThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Ref OpsAlertTopic
+
+    SchoolSelectionApiErrorsAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-schoolSelectionApi-errors
+        Namespace: AWS/Lambda
+        MetricName: Errors
+        Dimensions:
+          - Name: FunctionName
+            Value: !Ref SchoolSelectionApiLambdaFunction
         Statistic: Sum
         Period: 300
         EvaluationPeriods: 1

@@ -55,6 +55,9 @@ describe("deleteFamilyData handler", () => {
     const deleteCalls = ddbMock.commandCalls(DeleteItemCommand);
     // familyProfileの削除（QueryCommandの結果は空配列なので、他はQuery分の削除は発生しない）
     expect(deleteCalls.some((c) => c.args[0].input.TableName === "examination-family-profile")).toBe(true);
+    // 小学校選びサポート（examination#825）の、家庭ごとの条件・最寄駅も、退会時に削除する
+    const selectionDelete = deleteCalls.find((c) => c.args[0].input.TableName === "examination-school-selection");
+    expect(selectionDelete.args[0].input.Key).toEqual({ familySlug: { S: "tanaka" } });
   });
 
   it("also deletes the LINE link when an email is provided", async () => {
