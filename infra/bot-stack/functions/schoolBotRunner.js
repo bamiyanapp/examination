@@ -74,8 +74,8 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
     const result = await runCommuteEstimate({ selection: current, familySlug, email, schools, callModel, mapsResolver });
     return { reply: formatEstimateReply(result, schools), state: turn.state, choices: quickReplyChoices(turn.state) };
   }
-  // 「結果」には、画像つきのカードを添える（上位校が無ければ null）
-  const flex = turn.snapshot ? buildResultFlex(turn.snapshot) : null;
+  // 「結果」と、履歴がある開始には、画像つきのカードを添える（上位校が無ければ null）
+  const flex = buildResultFlex(turn.snapshot ?? turn.previous);
   return { reply: turn.reply, state: turn.state, choices: quickReplyChoices(turn.state), flex };
 }
 

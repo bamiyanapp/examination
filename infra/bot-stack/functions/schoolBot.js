@@ -247,6 +247,15 @@ function buildResultSnapshot({ result, selection, schools = [] }) {
   };
 }
 
+// 保存した日時（ISO）を、日本時間の「月/日 時:分」にする
+function formatJst(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "日時不明";
+  const parts = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("month")}/${get("day")} ${get("hour")}:${get("minute")}`;
+}
+
 function computeResults({ selection, schools }) {
   const commuteMinutes = Object.fromEntries(Object.entries(selection.commute ?? {}).map(([id, e]) => [id, e.minutes ?? null]));
   return scoreSchools({ schools, conditions: selection.conditions, commuteMinutes, gender: selection.gender });
@@ -266,7 +275,7 @@ function parseLevel(text) {
 
 const LEVEL_PROMPT = `「必須」か「希望」を送ってください。希望は、重みを${MIN_WEIGHT}〜${MAX_WEIGHT}で付けられます。（例: 希望4。数字なしは${DEFAULT_WEIGHT}）`;
 const base = (state) => ({ step: "menu", condIndex: 0, pending: null, skipped: [], ...state });
-const stay = (reply, state, extra = {}) => ({ reply, state, patch: null, action: null, snapshot: null, ...extra });
+const stay = (reply, state, extra = {}) => ({ reply, state, patch: null, action: null, snapshot: null, previous: null, ...extra });
 
 // 次に聞く条件の位置を返す。保存済みの条件と、今回スキップした条件は、聞かない
 function nextQuestionIndex(from, conditions, skipped) {
@@ -381,7 +390,10 @@ function handleSchoolMessage({ text, state, selection, schools }) {
     if (!selection.nearestStation) {
       return stay("小学校選びサポートです。最初に、最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ step: "station" }));
     }
-    return stay(`${formatSettings(selection)}\n\n${MENU}`, base());
+    // 過去に選定済みなら、最初に前回の結果（カード）を出す（examination#925）。再計算も保存もしない
+    const previous = selection.results?.[0] ?? null;
+    const head = previous ? `前回の選定結果（${formatJst(previous.computedAt)}）を、上のカードに出しました。\n選び直すときは「結果」、条件を変えるときは「条件」と送ってください。\n\n` : "";
+    return stay(`${head}${formatSettings(selection)}\n\n${MENU}`, base(), { previous });
   }
   const current = base(state);
   if (GLOBAL_COMMANDS.has(input)) return handleCommand(input, current, selection, schools);

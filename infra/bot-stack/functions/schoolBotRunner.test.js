@@ -100,6 +100,21 @@ describe("runSchoolConversation: 会話と保存", () => {
     expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
   });
 
+  it("開始: 履歴があれば、前回の結果をカードで出す。保存はしない（examination#925）", async () => {
+    const previous = {
+      computedAt: "2026-12-06T03:05:00.000Z",
+      nearestStation: "喜多見",
+      conditions: [],
+      top3: [{ schoolId: "a", name: "前回の学校", score: 50, coverage: 1, unknownMust: [], commute: null, image: null, sourceUrl: null, breakdown: [] }],
+      excluded: [],
+    };
+    withSelection(savedItem({ resultsJson: { S: JSON.stringify([previous]) } }));
+    const r = await run("学校選び", null);
+    expect(r.reply).toContain("前回の選定結果（12/6 12:05）");
+    expect(JSON.stringify(r.flex)).toContain("前回の学校");
+    expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+  });
+
   it("「終了」: 状態を null にする（呼び出し側が、セッションを消す）", async () => {
     withSelection(savedItem());
     expect((await run("終了", idle)).state).toBeNull();

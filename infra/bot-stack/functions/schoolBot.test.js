@@ -37,6 +37,29 @@ describe("会話の開始", () => {
     expect(r.reply).toContain(MENU);
   });
 
+  it("過去に選定済みなら、最初に前回の結果（最新の1件）を出す。再計算も保存もしない（examination#925）", () => {
+    const previous = { computedAt: "2026-12-06T03:05:00.000Z", top3: [{ schoolId: "a", name: "A小学校" }] };
+    const older = { computedAt: "2026-12-01T00:00:00.000Z", top3: [] };
+    const r = send("学校選び", null, selection({ results: [previous, older] }));
+    expect(r.previous).toBe(previous);
+    expect(r.reply).toContain("前回の選定結果（12/6 12:05）");
+    expect(r.reply).toContain(MENU);
+    expect(r.snapshot).toBeNull();
+    expect(r.patch).toBeNull();
+  });
+
+  it("履歴が無ければ、前回の結果の案内は出さない", () => {
+    const r = send("学校選び", null, selection({ results: [] }));
+    expect(r.previous).toBeNull();
+    expect(r.reply).not.toContain("前回の選定結果");
+  });
+
+  it("最寄駅が未登録なら、履歴があっても、最寄駅を聞く", () => {
+    const r = send("学校選び", null, selection({ nearestStation: "", results: [{ computedAt: "2026-12-06T03:05:00.000Z", top3: [] }] }));
+    expect(r.state.step).toBe("station");
+    expect(r.previous).toBeNull();
+  });
+
   it("設定: 条件が無ければ、未設定と案内する", () => {
     expect(formatSettings(selection())).toContain("条件: 未設定");
     expect(formatSettings(selection({ nearestStation: "", gender: "女子" }))).toContain("最寄駅: 未登録");
