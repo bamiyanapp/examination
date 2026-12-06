@@ -83,7 +83,7 @@ function toDrafts(conditions: Condition[] = []): Record<string, Draft> {
   return drafts;
 }
 
-// 画面の状態を、APIへ送る形にする。「使わない」の条件は送らない。選択肢が空の条件は、検証で弾かれるので外す
+// 画面の状態を、APIへ送る形にする。「どちらでもよい」の条件は送らない。選択肢が空の条件は、検証で弾かれるので外す
 function toConditions(drafts: Record<string, Draft>): Condition[] {
   const result: Condition[] = [];
   for (const def of CONDITION_DEFS) {
@@ -268,7 +268,7 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
                       value={draft.kind}
                       onChange={(e) => updateDraft(def.key, { kind: e.target.value as Kind })}
                     >
-                      <option value="off">使わない</option>
+                      <option value="off">どちらでもよい</option>
                       <option value="must">必須</option>
                       <option value="want">希望</option>
                     </select>
