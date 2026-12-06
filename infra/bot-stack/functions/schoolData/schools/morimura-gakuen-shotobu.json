@@ -1,0 +1,78 @@
+{
+  "id": "morimura-gakuen-shotobu",
+  "name": "森村学園初等部",
+  "aliases": [],
+  "area": "神奈川県横浜市緑区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「正直・親切・勤勉」を校訓に、ランゲージアーツ・英語・ICT教育を行う",
+    "tags": [
+      "国際・語学",
+      "探究・科学",
+      "規律・礼儀"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": false,
+      "note": "説明会の聞き取りでは「なし」。要確認"
+    },
+    "lunch": {
+      "type": "給食",
+      "daysPerWeek": 5,
+      "note": "週5回と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": 80,
+    "internalRateScope": null,
+    "attitude": "内部進学が大半",
+    "juniorHighExamSupport": null,
+    "note": "約80%と聞き取り。年度で変わるため、最新の公式資料で要確認"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "男女計約90名",
+    "fee": 25000,
+    "exams": [
+      "ペーパー",
+      "行動観察"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "出願 9月5〜9日・考査 女子10月24日／男子10月25日・保護者面談 10月3日・10日・11日のいずれか・合格発表 10月26日",
+    "note": "個人活動（ペーパー・個人作業）と集団活動（グループ製作・面接）。受験料は2026年度の金額で、変更の可能性がある。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140239?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}

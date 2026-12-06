@@ -1,0 +1,87 @@
+{
+  "id": "tamagawa-gakuen-shogakubu",
+  "name": "玉川学園小学部",
+  "aliases": [],
+  "area": "東京都町田市",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "全人教育・個性尊重・自学自律を掲げ、大学院までの一貫教育で、知識と体験を通した基礎学力を育てる",
+    "tags": [
+      "個性尊重",
+      "自主・自立",
+      "国際・語学"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "なし",
+      "daysPerWeek": null,
+      "note": "給食は無いと聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "高校まで内部進学できる一貫教育",
+    "juniorHighExamSupport": null,
+    "note": "内部進学率は未確認。中学受験の機会もある学校かは、要確認"
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "第1回 JP・EPクラス合計140名（内部進学者を含む）・第2回 JPクラスのみ若干名",
+    "fee": 30000,
+    "exams": [
+      "行動観察",
+      "運動",
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "第1回 11月1〜3日のいずれか1日・第2回 11月29日",
+    "note": "行動観察・運動、言語・数量（受験生面接）、保護者同伴の面接。JPクラスとEPクラス（英語）がある。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32132056?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.univpress.co.jp/wp-content/uploads/2026shogakkou.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
