@@ -1,3 +1,10 @@
+# [1.109.0](https://github.com/bamiyanapp/examination/compare/v1.108.0...v1.109.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 桐蔭学園小学校の年間の学費を追加し、出典にcostを書けるようにする ([#990](https://github.com/bamiyanapp/examination/issues/990)) ([b21e9d0](https://github.com/bamiyanapp/examination/commit/b21e9d04e1f1e20ab387edf8f7783d472302e5d3)), closes [#989](https://github.com/bamiyanapp/examination/issues/989) [#986](https://github.com/bamiyanapp/examination/issues/986)
+
 # [1.108.0](https://github.com/bamiyanapp/examination/compare/v1.107.0...v1.108.0) (2026-12-06)
 
 
