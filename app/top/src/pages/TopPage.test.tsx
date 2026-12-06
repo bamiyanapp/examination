@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi, type Mock } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import TopPage from "./TopPage.tsx";
 
 let fetchMock: Mock;
@@ -29,6 +29,7 @@ describe("TopPage", () => {
       "/education/mock-interviews/",
       "/education/voice-practice/",
       "/education/school-results/",
+      "/settings/school-conditions/",
       "/settings/allowed-emails/",
       "/settings/line-link/",
       "/settings/profile-edit/",
@@ -40,9 +41,12 @@ describe("TopPage", () => {
     }
   });
 
-  it("links to the おすすめの学校 page from the 教育 section (examination#958)", () => {
+  it("has a 学校選び section with the conditions page and the last recommended schools (examination#965)", () => {
     render(<TopPage />);
-    expect(screen.getByRole("link", { name: /おすすめの学校/ })).toHaveAttribute("href", "/education/school-results/");
+    const heading = screen.getByRole("heading", { level: 2, name: "学校選び" });
+    const section = heading.closest("section") as HTMLElement;
+    expect(within(section).getByRole("link", { name: /条件設定/ })).toHaveAttribute("href", "/settings/school-conditions/");
+    expect(within(section).getByRole("link", { name: /前回選んだ候補/ })).toHaveAttribute("href", "/education/school-results/");
   });
 
   it("links to the LINE bot chat and to the school-selection chat with the keyword prefilled (examination#856)", () => {
