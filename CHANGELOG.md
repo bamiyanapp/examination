@@ -1,3 +1,10 @@
+# [1.96.0](https://github.com/bamiyanapp/examination/compare/v1.95.0...v1.96.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** アプリ画面から、今の条件でおすすめを出して保存できるようにする ([#937](https://github.com/bamiyanapp/examination/issues/937)) ([dd845e2](https://github.com/bamiyanapp/examination/commit/dd845e2452904f658106f0119422c1e42b99f821))
+
 # [1.95.0](https://github.com/bamiyanapp/examination/compare/v1.94.0...v1.95.0) (2026-12-06)
 
 
