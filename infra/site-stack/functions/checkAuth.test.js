@@ -644,6 +644,36 @@ describe("checkAuth handler: normal navigation requests", () => {
   });
 });
 
+describe("checkAuth handler: LINEアプリ内ブラウザの自動ログイン (examination#901)", () => {
+  const LINE_UA = [{ key: "User-Agent", value: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Safari Line/14.0.0" }];
+
+  it("redirects an unauthenticated visit to / straight to the LINE login and sets the guard cookie", async () => {
+    ddbMock.on(PutItemCommand).resolves({});
+
+    const result = await handler(cfEvent({ uri: "/", headers: { "user-agent": LINE_UA } }));
+
+    expect(result.status).toBe("302");
+    expect(result.headers.location[0].value).toContain("/oauth2/authorize?");
+    expect(result.headers.location[0].value).toContain("identity_provider=LINE");
+    expect(result.headers["set-cookie"][0].value).toContain("line_auto=1");
+  });
+
+  it("does not redirect again when the guard cookie is present", async () => {
+    const result = await handler(cfEvent({ uri: "/", cookie: "line_auto=1", headers: { "user-agent": LINE_UA } }));
+
+    expect(result.status).toBeUndefined();
+    expect(result.uri).toBe("/index.html");
+  });
+
+  it("does not redirect for a normal browser or for non-top pages", async () => {
+    const normal = await handler(cfEvent({ uri: "/" }));
+    expect(normal.status).toBeUndefined();
+
+    const other = await handler(cfEvent({ uri: "/settings/", headers: { "user-agent": LINE_UA } }));
+    expect(other.status).toBeUndefined();
+  });
+});
+
 describe("checkAuth handler: /_login", () => {
   it("redirects to the Cognito login screen", async () => {
     ddbMock.on(PutItemCommand).resolves({});
