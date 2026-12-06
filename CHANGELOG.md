@@ -1,3 +1,10 @@
+# [1.86.0](https://github.com/bamiyanapp/examination/compare/v1.85.0...v1.86.0) (2026-12-06)
+
+
+### Features
+
+* **auth:** LINEアプリ内で開いたとき、LINEログインへ自動で進める ([#902](https://github.com/bamiyanapp/examination/issues/902)) ([a815c21](https://github.com/bamiyanapp/examination/commit/a815c21d5b454e83897058004b78b58d4665cc7e))
+
 # [1.85.0](https://github.com/bamiyanapp/examination/compare/v1.84.2...v1.85.0) (2026-12-06)
 
 
