@@ -1,0 +1,119 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { mockClient } from "aws-sdk-client-mock";
+import { DynamoDBClient, GetItemCommand, PutItemCommand } from "@aws-sdk/client-dynamodb";
+import { handler } from "./schoolSelectionApi.js";
+
+const ddbMock = mockClient(DynamoDBClient);
+
+beforeEach(() => {
+  ddbMock.reset();
+});
+
+function authorizedRequest(familySlug = "tanaka") {
+  const validExpiresAt = Math.floor(Date.now() / 1000) + 3600;
+  ddbMock
+    .on(GetItemCommand, { TableName: "examination-voice-tokens" })
+    .resolves({ Item: { email: { S: "family@example.com" }, expiresAt: { N: String(validExpiresAt) } } });
+  ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: { familySlug: { S: familySlug } } });
+}
+
+function event(method, { authorization = "Bearer valid-token", body } = {}) {
+  return { requestContext: { http: { method } }, headers: authorization ? { authorization } : {}, body };
+}
+
+const savedItem = (over = {}) => ({
+  nearestStation: { S: "成城学園前" },
+  gender: { S: "女子" },
+  conditionsJson: { S: JSON.stringify([{ key: "schoolBus", kind: "want", params: {}, weight: 3 }]) },
+  commuteJson: { S: "{}" },
+  updatedAt: { S: "2026-12-06T00:00:00.000Z" },
+  ...over,
+});
+
+describe("schoolSelectionApi handler", () => {
+  it("認証されていなければ403", async () => {
+    expect((await handler(event("GET", { authorization: null }))).statusCode).toBe(403);
+  });
+
+  it("GET: 認証結果の家族の保存内容を返す", async () => {
+    authorizedRequest("tanaka");
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
+    const response = await handler(event("GET"));
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body).nearestStation).toBe("成城学園前");
+    const read = ddbMock.commandCalls(GetItemCommand).find((c) => c.args[0].input.TableName === "examination-school-selection");
+    expect(read.args[0].input.Key).toEqual({ familySlug: { S: "tanaka" } });
+  });
+
+  it("GET: 他の家族のslugを指定する手段が無い（常に認証結果のslugで読む）", async () => {
+    authorizedRequest("suzuki");
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
+    await handler({ ...event("GET"), queryStringParameters: { familySlug: "tanaka" } });
+    const read = ddbMock.commandCalls(GetItemCommand).find((c) => c.args[0].input.TableName === "examination-school-selection");
+    expect(read.args[0].input.Key).toEqual({ familySlug: { S: "suzuki" } });
+  });
+
+  it("POST: 渡した項目だけを置き換え、渡さなかった項目は保存済みの値を保つ", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
+    ddbMock.on(PutItemCommand).resolves({});
+    const response = await handler(event("POST", { body: JSON.stringify({ nearestStation: "喜多見" }) }));
+    expect(response.statusCode).toBe(200);
+    const body = JSON.parse(response.body);
+    expect(body.nearestStation).toBe("喜多見");
+    expect(body.gender).toBe("女子");
+    expect(body.conditions).toHaveLength(1);
+    const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
+    expect(put.familySlug.S).toBe("tanaka");
+    expect(put.updatedBy.S).toBe("family@example.com");
+  });
+
+  it("POST: 条件・通学時間・性別を保存できる", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
+    ddbMock.on(PutItemCommand).resolves({});
+    const payload = {
+      gender: "男子",
+      conditions: [{ key: "commuteTime", kind: "must", params: { maxMinutes: 60 }, weight: 5 }],
+      commute: { "kunimoto-shogakko": { minutes: 40, route: "", status: "概算" } },
+    };
+    const response = await handler(event("POST", { body: JSON.stringify(payload) }));
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body).commute["kunimoto-shogakko"].minutes).toBe(40);
+  });
+
+  it("POST: 住所のような最寄駅は400（保存しない）", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
+    const response = await handler(event("POST", { body: JSON.stringify({ nearestStation: "世田谷区祖師谷1-2-3" }) }));
+    expect(response.statusCode).toBe(400);
+    expect(JSON.parse(response.body).error).toContain("住所は保存しません");
+    expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+  });
+
+  it("POST: 不正な条件は400", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
+    const response = await handler(event("POST", { body: JSON.stringify({ conditions: [{ key: "x", kind: "want" }] }) }));
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("POST: JSONでない・オブジェクトでない本文は400", async () => {
+    authorizedRequest();
+    expect((await handler(event("POST", { body: "{broken" }))).statusCode).toBe(400);
+    expect((await handler(event("POST", { body: "[]" }))).statusCode).toBe(400);
+    expect((await handler(event("POST", { body: "null" }))).statusCode).toBe(400);
+  });
+
+  it("POST: 保存時の想定外のエラーは、そのまま投げる（監視のアラームで検知する）", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
+    ddbMock.on(PutItemCommand).rejects(new Error("DynamoDB down"));
+    await expect(handler(event("POST", { body: JSON.stringify({ nearestStation: "喜多見" }) }))).rejects.toThrow("DynamoDB down");
+  });
+
+  it("対応しないメソッドは405", async () => {
+    authorizedRequest();
+    expect((await handler(event("DELETE"))).statusCode).toBe(405);
+  });
+});
