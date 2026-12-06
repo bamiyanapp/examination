@@ -1,0 +1,67 @@
+{
+  "id": "soshin-shogakko",
+  "name": "捜真小学校",
+  "aliases": [],
+  "area": "神奈川県横浜市神奈川区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": "説明会の聞き取りでは「⚪︎」"
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "注文可と聞き取り"
+    },
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": null,
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140043",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "life"
+      ]
+    }
+  ]
+}

@@ -47,7 +47,7 @@ describe("学校データ（schools/*.json）", () => {
   });
 
   it("方針は、短い要約で、原文の転載ではない", () => {
-    for (const s of schools) expect(s.philosophy.summary.length).toBeLessThanOrEqual(MAX_SUMMARY_LENGTH);
+    for (const s of schools) expect((s.philosophy.summary ?? "").length).toBeLessThanOrEqual(MAX_SUMMARY_LENGTH);
   });
 
   it("家庭固有の情報（通学時間・ランク・メモ）を含めない", () => {

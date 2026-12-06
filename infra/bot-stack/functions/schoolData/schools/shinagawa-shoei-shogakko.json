@@ -1,0 +1,100 @@
+{
+  "id": "shinagawa-shoei-shogakko",
+  "name": "品川翔英小学校",
+  "aliases": [],
+  "area": "東京都品川区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "「自主・創造・貢献」を校訓に、体験・探究・主体的な学びのカリキュラムで育てる",
+    "tags": [
+      "自主・自立",
+      "探究・科学"
+    ]
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "大井町",
+        "line": null,
+        "walkMinutes": 12
+      },
+      {
+        "station": "西大井",
+        "line": null,
+        "walkMinutes": 6
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": "アフタースクールあり"
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": 5,
+      "note": "お弁当給食を月〜金で利用でき、1か月前にWeb申込み"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "中学受験が盛ん",
+    "juniorHighExamSupport": null,
+    "note": "系列の品川翔英中へは基準ありの内部推薦（併願可）。内部進学率は未確認"
+  },
+  "admission": {
+    "year": "2027年度入学（2026年実施）",
+    "capacity": "第1回 40名・第2回 若干名",
+    "fee": 25000,
+    "exams": [
+      "ペーパー",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "第1回 出願 10月1〜20日・考査 11月1・2日・発表 11月3日／第2回 出願 10月1日〜11月20日・考査 11月22日・発表 11月23日",
+    "note": "選抜方法は、ペーパー・行動観察・個別テスト・面接（本人と保護者）。倍率は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131118",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "philosophy",
+        "access",
+        "life",
+        "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131118?page=9",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
