@@ -1,3 +1,10 @@
+# [1.90.0](https://github.com/bamiyanapp/examination/compare/v1.89.0...v1.90.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 条件を使わない選択肢の呼び名を「どちらでもよい」に統一する ([#918](https://github.com/bamiyanapp/examination/issues/918)) ([252592e](https://github.com/bamiyanapp/examination/commit/252592e1088e91d52bc55c298ef2037dc27b2e99))
+
 # [1.89.0](https://github.com/bamiyanapp/examination/compare/v1.88.0...v1.89.0) (2026-12-06)
 
 
