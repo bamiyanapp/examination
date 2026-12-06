@@ -12,9 +12,9 @@ const { scoreSchools, DEFAULT_WEIGHT, MIN_WEIGHT, MAX_WEIGHT } = require("./scho
 // 条件を使わないときの答え。画面・ボタンでは「どちらでもよい」に統一する。以前の言い方（スキップ等）も、受け付ける
 const ANY = "どちらでもよい";
 const SKIP_PATTERN = /^(どちらでもよい|スキップ|skip|なし|不要|使わない)$/i;
-// 「なし」「不要」を、答えとして使う質問（スクールバス・親子面接）では、「どちらでもよい」（とスキップ）だけを、使わない答えとみなす
+// 「なし」「不要」を、答えとして使う質問（スクールバス・給食・親子面接）では、「どちらでもよい」（とスキップ）だけを、使わない答えとみなす
 const STRICT_SKIP_PATTERN = /^(どちらでもよい|スキップ|skip)$/i;
-const STRICT_SKIP_KEYS = new Set(["schoolBus", "parentInterview"]);
+const STRICT_SKIP_KEYS = new Set(["schoolBus", "lunch", "parentInterview"]);
 const YES_PATTERN = /^(はい|ok|うん|ある|あり|必要)$/i;
 const NO_PATTERN = /^(いいえ|ない|なし|不要)$/i;
 
@@ -63,6 +63,11 @@ const QUESTIONS = [
   {
     key: "schoolBus",
     ask: () => "スクールバスのある学校がよいですか？（はい）",
+    parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「どちらでもよい」を送ってください。" }),
+  },
+  {
+    key: "lunch",
+    ask: () => "給食のある学校がよいですか？（はい）",
     parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「どちらでもよい」を送ってください。" }),
   },
   {
@@ -125,6 +130,7 @@ const QUESTIONS = [
 const LABELS = {
   commuteTime: "通学時間",
   schoolBus: "スクールバス",
+  lunch: "給食",
   establishment: "設置形態",
   coeducation: "共学・別学",
   philosophyTags: "教育の特色",
@@ -428,6 +434,7 @@ const numberChoices = (list) => list.map((_, i) => String(i + 1));
 const CHOICES_BY_KEY = {
   commuteTime: ["30", "45", "60", "90"],
   schoolBus: ["はい"],
+  lunch: ["はい"],
   establishment: ["国立", "私立", "公立"],
   coeducation: ["共学", "別学"],
   philosophyTags: numberChoices(PHILOSOPHY_TAGS),

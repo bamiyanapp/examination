@@ -70,7 +70,7 @@ export default function SchoolResultsPage() {
       <h1 className="h3 fw-bold">おすすめの学校</h1>
       <p className="mt-2 text-muted">
         条件に合う上位3校を、点数と内訳つきで見られます。LINE botで「学校選び」→「結果」と送った分も、ここに残ります（直近5回）。条件は、
-        <a href="/settings/school-conditions/">学校選びの条件</a>で変えられます。
+        <a href="/settings/school-conditions/">小学校選びの条件</a>で変えられます。
       </p>
       {status === "loading" && (
         <p className="small text-muted d-flex align-items-center gap-2">

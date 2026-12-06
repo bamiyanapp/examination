@@ -40,6 +40,15 @@ const CONDITIONS = {
       return v === null ? UNKNOWN : binary(v === wanted);
     },
   },
+  // 給食の有無（examination#982）。学校が提供する「給食」だけを、ありとする。注文制（お弁当の注文）・なしは、なし。調べていない学校は、未確認
+  lunch: {
+    label: "給食",
+    validate: () => true,
+    evaluate: (school, ctx, { wanted = true }) => {
+      const type = school.life?.lunch?.type ?? null;
+      return type === null ? UNKNOWN : binary((type === "給食") === wanted);
+    },
+  },
   establishment: {
     label: "設置形態",
     validate: (p) => Array.isArray(p.anyOf) && p.anyOf.length > 0,

@@ -33,6 +33,7 @@ const DEFAULT_PERCENT = 50;
 const CONDITION_DEFS: { key: string; label: string; editor: Editor }[] = [
   { key: "commuteTime", label: "通学時間", editor: { type: "minutes" } },
   { key: "schoolBus", label: "スクールバス", editor: { type: "bool" } },
+  { key: "lunch", label: "給食", editor: { type: "bool" } },
   { key: "establishment", label: "設置形態", editor: { type: "options", options: ["国立", "私立", "公立"] } },
   { key: "coeducation", label: "共学・別学", editor: { type: "options", options: ["共学", "男子校", "女子校"] } },
   { key: "religion", label: "宗教", editor: { type: "options", options: ["なし", "カトリック", "プロテスタント", "仏教"] } },
@@ -217,13 +218,11 @@ export default function SchoolSelectionSection({ getToken }: { getToken: () => P
   }
 
   return (
-    <section className="mt-5" aria-labelledby="school-selection-heading">
-      <h2 id="school-selection-heading" className="h4 fw-bold">
+    <section className="mt-4" aria-labelledby="school-selection-heading">
+      {/* ページの見出し（h1）と重複するため、画面には出さない（読み上げ用） */}
+      <h2 id="school-selection-heading" className="visually-hidden">
         小学校選びの条件
       </h2>
-      <p className="text-muted small">
-        LINE botの「学校選び」で入力した内容と共通です。ここで変更すると、botの次の結果に反映されます。住所は保存しません（駅名だけ）。
-      </p>
       {status === "loading" && <div className="text-muted">読み込み中...</div>}
       {status === "error" && (
         <div role="alert" className="alert alert-danger">

@@ -88,14 +88,14 @@ describe("最寄駅・性別", () => {
   it("性別を登録すると、最初の条件の質問へ進む", () => {
     const r = send("女子", { ...idle, step: "gender" });
     expect(r.patch).toEqual({ gender: "女子" });
-    expect(r.reply).toContain("【1/9】");
+    expect(r.reply).toContain("【1/10】");
     expect(r.state.step).toBe("cond_params");
   });
 
   it("性別は、スキップできる。不正な入力は、聞き直す", () => {
     const skipped = send("スキップ", { ...idle, step: "gender" });
     expect(skipped.patch).toBeNull();
-    expect(skipped.reply).toContain("【1/9】");
+    expect(skipped.reply).toContain("【1/10】");
     const invalid = send("どちらでもない", { ...idle, step: "gender" });
     expect(invalid.state.step).toBe("gender");
     expect(invalid.reply).toContain("「女子」「男子」");
@@ -106,7 +106,7 @@ describe("条件を聞く", () => {
   it("条件を聞き始める。既に保存した条件は、聞かない", () => {
     const sel = selection({ conditions: [cond("commuteTime", { maxMinutes: 60 }), cond("schoolBus", { wanted: true })] });
     const r = send("条件", idle, sel);
-    expect(r.reply).toContain("【3/9】");
+    expect(r.reply).toContain("【3/10】");
     expect(r.state.condIndex).toBe(2);
   });
 
@@ -117,7 +117,7 @@ describe("条件を聞く", () => {
     expect(asked.patch).toBeNull();
     const saved = send("必須", asked.state);
     expect(saved.patch.conditions).toEqual([cond("commuteTime", { maxMinutes: 60 }, "must", 3)]);
-    expect(saved.reply).toContain("【2/9】");
+    expect(saved.reply).toContain("【2/10】");
     expect(saved.state.step).toBe("cond_params");
   });
 
@@ -143,6 +143,7 @@ describe("条件を聞く", () => {
     expect(send("0", atQuestion(0)).state.step).toBe("cond_params");
     expect(send("301", atQuestion(0)).state.step).toBe("cond_params");
     expect(send("いいえ", atQuestion(keyIndex("schoolBus"))).reply).toContain("「はい」");
+    expect(send("いいえ", atQuestion(keyIndex("lunch"))).reply).toContain("「はい」");
   });
 
   it("スキップすると、その条件は使わない。保存済みの条件があれば、外す変更を返す", () => {
@@ -159,6 +160,7 @@ describe("条件を聞く", () => {
     expect(send("どちらでもよい", atQuestion(0)).state.skipped).toContain("commuteTime");
     expect(send("スキップ", atQuestion(0)).state.skipped).toContain("commuteTime");
     expect(send("どちらでもよい", atQuestion(keyIndex("schoolBus"))).state.skipped).toContain("schoolBus");
+    expect(send("どちらでもよい", atQuestion(keyIndex("lunch"))).state.skipped).toContain("lunch");
     expect(send("どちらでもよい", { ...idle, step: "gender" }).patch).toBeNull();
   });
 
