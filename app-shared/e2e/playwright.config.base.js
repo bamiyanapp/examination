@@ -19,6 +19,10 @@ export function buildPlaywrightConfig({ defineConfig, devices, reportName, baseP
     retries: process.env.CI ? 1 : 0,
     reporter: [
       ["html"],
+      // 失敗したテストの理由を、Job SummaryとPRコメントへ出すために必要
+      // （reusable-ci.ymlの「E2Eの失敗の概要」。dev-standardsの共有版にも同じ設定がある）。
+      // 無いと、flaky（1回目に失敗して再試行で成功）の原因がログに出ない
+      ["json", { outputFile: "playwright-report/results.json" }],
       [
         "monocart-reporter",
         {
