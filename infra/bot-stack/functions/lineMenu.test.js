@@ -9,14 +9,14 @@ describe("lineMenu", () => {
     expect(toMessage("こんにちは")).toEqual({ type: "text", text: "こんにちは" });
   });
 
-  it("メニューの返信は、3つのボタンを持つ", () => {
+  it("メニューの返信は、ボタンを持つ", () => {
     const message = toMessage(MENU_REPLY);
     expect(message.type).toBe("text");
-    expect(message.quickReply.items.map((i) => i.action.label)).toEqual(["面接練習", "質問を登録", "学校選び", "アプリを開く"]);
+    expect(message.quickReply.items.map((i) => i.action.label)).toEqual(["面接練習", "学校選び", "アプリを開く"]);
   });
 
   it("ボタンを押すと、各機能の開始キーワードが送られる", () => {
-    for (const item of menuQuickReply().items.slice(0, 3)) {
+    for (const item of menuQuickReply().items.slice(0, 2)) {
       expect(item.action).toMatchObject({ type: "message" });
       expect(MENU_ITEMS.map((m) => m.text)).toContain(item.action.text);
     }

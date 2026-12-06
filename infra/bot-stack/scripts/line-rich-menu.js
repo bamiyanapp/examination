@@ -1,10 +1,11 @@
 "use strict";
 
-// LINE botのリッチメニュー（トーク画面の下に、常に出る4つのボタン。examination#860・#893）を登録する。
-// 3つは、開始キーワードを送るボタン。4つ目は、LINEミニアプリ（おうち受験ラボ）を開くボタン。
+// LINE botのリッチメニュー（トーク画面の下に、常に出る3つのボタン。examination#860・#893）を登録する。
+// 2つは、開始キーワードを送るボタン（面接練習・学校選び）。3つ目は、LINEミニアプリ（おうち受験ラボ）を開くボタン。
+// 「質問を登録」は、ボタンにしない（キーワードを送る操作は、残る）
 // GitHub Actionsの手動実行（.github/workflows/register-line-rich-menu.yml）から呼ぶ。
 // 何度実行しても同じ結果になる: 同じ名前の古いメニューを削除し、作り直して、全員の既定にする。
-// 画像（line-rich-menu.png。2500×843。4つのボタン）と、ボタンの文言・URLは、functions/lineMenu.jsと同じ
+// 画像（line-rich-menu.png。2500×843。3つのボタン）と、ボタンの文言・URLは、functions/lineMenu.jsと同じ
 const fs = require("node:fs");
 const path = require("node:path");
 const { MENU_ITEMS, MINI_APP_URL, MINI_APP_LABEL } = require("../functions/lineMenu");

@@ -8,9 +8,9 @@ const { MENU_ITEMS, MINI_APP_URL, menuQuickReply } = require("../functions/lineM
 afterEach(() => vi.unstubAllGlobals());
 
 describe("buildRichMenu", () => {
-  it("4つのボタンを、隙間なく横に並べる", () => {
+  it("3つのボタンを、隙間なく横に並べる", () => {
     const menu = buildRichMenu();
-    expect(menu.areas).toHaveLength(4);
+    expect(menu.areas).toHaveLength(3);
     expect(menu.size).toEqual({ width: 2500, height: 843 });
     const widths = menu.areas.map((a) => a.bounds.width);
     expect(widths.reduce((a, b) => a + b, 0)).toBe(2500);
@@ -20,11 +20,13 @@ describe("buildRichMenu", () => {
     });
   });
 
-  it("最初の3つは、クイックリプライと同じ開始キーワードを送る。4つ目は、ミニアプリを開く", () => {
+  it("最初の2つは、クイックリプライと同じ開始キーワードを送る。3つ目は、ミニアプリを開く。質問を登録は、ボタンにしない", () => {
     const actions = buildRichMenu().areas.map((a) => a.action);
-    expect(actions.slice(0, 3).map((a) => [a.type, a.text])).toEqual(MENU_ITEMS.map((m) => ["message", m.text]));
-    expect(actions[3]).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
+    expect(actions.slice(0, 2).map((a) => [a.type, a.text])).toEqual(MENU_ITEMS.map((m) => ["message", m.text]));
+    expect(actions.slice(0, 2).map((a) => a.text)).toEqual(["面接練習", "学校選び"]);
+    expect(actions[2]).toEqual({ type: "uri", label: "アプリを開く", uri: MINI_APP_URL });
     expect(actions).toEqual(BUTTONS);
+    expect(actions.some((a) => a.text === "質問を登録")).toBe(false);
   });
 
   it("ミニアプリのURLは、LIFF IDのURLで、クイックリプライの「アプリを開く」も、同じURLを開く", () => {
