@@ -190,6 +190,19 @@ function formatSchool(entry, rank) {
   return `${head}${coverage}\n${entry.breakdown.map(formatBreakdownLine).join("\n")}${must}`;
 }
 
+// 通学時間の値の出どころについての、注記。通学時間が条件にあるときだけ
+function commuteNotes(selection) {
+  if (!selection.conditions.some((c) => c.key === "commuteTime")) return [];
+  const entries = Object.values(selection.commute ?? {}).filter((e) => e.minutes !== null && e.minutes !== undefined);
+  if (entries.length === 0) return ["\n※通学時間が未登録です。「概算」と送ると、最寄駅と学校の直線距離（求められなければAI）で求めます。"];
+  const has = (status) => entries.some((e) => e.status === status);
+  return [
+    has("概算") && "\n※通学時間は、AIの概算を含みます（目安です）。",
+    has("直線距離") && "\n※通学時間は、最寄駅と学校の直線距離からの目安を含みます（乗換・本数は見ていません）。",
+    has("地図で算出") && "\n※通学時間は、地図の経路検索（平日の朝に着く場合）による値を含みます。",
+  ].filter(Boolean);
+}
+
 // 結果の文面。点数は、確認できた条件だけで計算している。データに無い項目は「未確認」と示す
 function formatResults({ result, selection, compact = false }) {
   if (selection.conditions.length === 0) return "条件が未設定です。「条件」と送って、条件を決めてください。";
@@ -207,13 +220,7 @@ function formatResults({ result, selection, compact = false }) {
     const more = result.excluded.length > 5 ? ` ほか${result.excluded.length - 5}校` : "";
     lines.push(`\n必須を満たさず、候補から外れた学校: ${shown.join("、")}${more}`);
   }
-  const hasCommute = selection.conditions.some((c) => c.key === "commuteTime");
-  const entries = Object.values(selection.commute ?? {}).filter((e) => e.minutes !== null && e.minutes !== undefined);
-  const estimated = entries.some((e) => e.status === "概算");
-  const computed = entries.some((e) => e.status === "地図で算出");
-  if (hasCommute && entries.length === 0) lines.push("\n※通学時間が未登録です。「概算」と送ると、地図の経路検索（なければAI）で求めます。");
-  if (hasCommute && estimated) lines.push("\n※通学時間は、AIの概算を含みます（目安です）。");
-  if (hasCommute && computed) lines.push("\n※通学時間は、地図の経路検索（平日の朝に着く場合）による値を含みます。");
+  lines.push(...commuteNotes(selection));
   lines.push("\n◎満たす △一部 ×満たさない ？未確認。点数は、確認できた条件だけで計算しています。データは、最新の公式情報で確認してください。");
   return lines.join("\n");
 }

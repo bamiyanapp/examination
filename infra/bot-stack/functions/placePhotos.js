@@ -74,4 +74,4 @@ async function resolvePlacePhotos({ schools, apiKey = process.env.GOOGLE_MAPS_AP
   return photos;
 }
 
-module.exports = { fetchPlacePhoto, resolvePlacePhotos };
+module.exports = { getJson, fetchPlacePhoto, resolvePlacePhotos };
