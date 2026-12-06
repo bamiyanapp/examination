@@ -1,3 +1,10 @@
+# [1.97.0](https://github.com/bamiyanapp/examination/compare/v1.96.0...v1.97.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 価値観診断のデータモデルと質問の定義（段階1） ([#946](https://github.com/bamiyanapp/examination/issues/946)) ([5a14859](https://github.com/bamiyanapp/examination/commit/5a14859a5ef23af5097645f868404f4296d55a3e))
+
 # [1.96.0](https://github.com/bamiyanapp/examination/compare/v1.95.0...v1.96.0) (2026-12-06)
 
 
