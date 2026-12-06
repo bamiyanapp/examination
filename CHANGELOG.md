@@ -1,3 +1,10 @@
+# [1.106.0](https://github.com/bamiyanapp/examination/compare/v1.105.1...v1.106.0) (2026-12-06)
+
+
+### Features
+
+* **top:** 大項目を並べ替え、小学校選びを最上部にする ([#981](https://github.com/bamiyanapp/examination/issues/981)) ([9c2a8b1](https://github.com/bamiyanapp/examination/commit/9c2a8b161beaed680d2a93e8cba426f0cce06d10)), closes [#980](https://github.com/bamiyanapp/examination/issues/980) [#980](https://github.com/bamiyanapp/examination/issues/980)
+
 ## [1.105.1](https://github.com/bamiyanapp/examination/compare/v1.105.0...v1.105.1) (2026-12-06)
 
 
