@@ -13,7 +13,14 @@
     "tags": null
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "反町",
+        "line": "東急東横線",
+        "walkMinutes": 5,
+        "note": "中学部（同じ敷地）の案内による"
+      }
+    ],
     "schoolBus": null
   },
   "life": {
@@ -61,6 +68,15 @@
       "status": "聞き取り",
       "fields": [
         "life"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_j/31140022",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],

@@ -36,6 +36,18 @@ function heroOf(image) {
 }
 
 // カード下部のボタン（Googleマップ・出典）。URLが無いボタンは、出さない。両方無ければ null
+function stationLabel(st) {
+  const lineLabel = st.line ? `（${st.line}）` : "";
+  const name = `${st.station}駅${lineLabel}`;
+  if (st.walkMinutes !== null && st.walkMinutes !== undefined) return `${name} 徒歩約${st.walkMinutes}分`;
+  return st.note ? `${name} ${st.note}` : name;
+}
+
+function stationLines(stations) {
+  if (!stations || stations.length === 0) return [];
+  return [text(`最寄駅: ${stations.map(stationLabel).join(" / ")}`, { size: "xs", wrap: true })];
+}
+
 function footerOf({ mapUrl, sourceUrl }) {
   const links = [
     mapUrl && { label: "Googleマップ", uri: mapUrl },
@@ -53,6 +65,7 @@ function schoolBubble(school, rank, photo) {
     text(scoreLabel(school), { size: "sm", margin: "sm" }),
   ];
   if (school.commute) body.push(text(commuteLabel(school.commute), { size: "sm" }));
+  body.push(...stationLines(school.stations));
   const lines = (school.breakdown ?? []).slice(0, MAX_BREAKDOWN_LINES).map(breakdownLine);
   if (lines.length > 0) body.push({ type: "box", layout: "vertical", margin: "md", spacing: "xs", contents: lines });
   if ((school.breakdown ?? []).length > MAX_BREAKDOWN_LINES) body.push(text(`ほか${school.breakdown.length - MAX_BREAKDOWN_LINES}件`, { size: "xs", color: "#6c757d" }));

@@ -16,7 +16,13 @@
     ]
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "成城学園前",
+        "line": "小田急線",
+        "walkMinutes": 15
+      }
+    ],
     "schoolBus": {
       "available": true,
       "stations": [
@@ -85,6 +91,15 @@
         "access",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131276/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],

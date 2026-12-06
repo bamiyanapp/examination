@@ -16,7 +16,13 @@
     ]
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "大塚・帝京大学",
+        "line": "多摩モノレール",
+        "walkMinutes": 15
+      }
+    ],
     "schoolBus": {
       "available": true,
       "stations": [
@@ -98,6 +104,15 @@
         "access",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2026shogakko_20.pdf",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],

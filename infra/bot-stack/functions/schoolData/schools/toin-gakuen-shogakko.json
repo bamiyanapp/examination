@@ -18,7 +18,38 @@
     ]
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "あざみ野",
+        "line": "東急田園都市線",
+        "walkMinutes": null,
+        "note": "バス（「もみの木台」下車）"
+      },
+      {
+        "station": "新百合ヶ丘",
+        "line": "小田急線",
+        "walkMinutes": null,
+        "note": "バス（「もみの木台」下車）"
+      },
+      {
+        "station": "青葉台",
+        "line": "東急田園都市線",
+        "walkMinutes": null,
+        "note": "バス（「桐蔭学園前」下車）"
+      },
+      {
+        "station": "市が尾",
+        "line": "東急田園都市線",
+        "walkMinutes": null,
+        "note": "バス（「桐蔭学園前」下車）"
+      },
+      {
+        "station": "柿生",
+        "line": "小田急線",
+        "walkMinutes": null,
+        "note": "バス（「桐蔭学園」下車）"
+      }
+    ],
     "schoolBus": {
       "available": true,
       "stations": [
@@ -91,6 +122,15 @@
         "access",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140287/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],

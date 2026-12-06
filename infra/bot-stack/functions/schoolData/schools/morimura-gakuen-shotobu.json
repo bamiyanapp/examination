@@ -17,7 +17,13 @@
     ]
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "つくし野",
+        "line": "東急田園都市線",
+        "walkMinutes": 5
+      }
+    ],
     "schoolBus": null
   },
   "life": {
@@ -72,6 +78,15 @@
         "philosophy",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140239/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],

@@ -58,7 +58,9 @@ const SPEC = {
             s &&
             typeof s.station === "string" &&
             isNullOrString(s.line ?? null) &&
-            isNullOrNumber(s.walkMinutes ?? null),
+            isNullOrNumber(s.walkMinutes ?? null) &&
+            // note: バス前提など、徒歩分で表せない場合のメモ（例: 「バスで約15分」。examination#968）
+            isNullOrString(s.note ?? null),
         )),
     schoolBus: (v) =>
       v === null ||

@@ -15,7 +15,13 @@
     ]
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "雪が谷大塚",
+        "line": "東急池上線",
+        "walkMinutes": 7
+      }
+    ],
     "schoolBus": null
   },
   "life": {
@@ -57,6 +63,15 @@
         "philosophy",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131206/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],

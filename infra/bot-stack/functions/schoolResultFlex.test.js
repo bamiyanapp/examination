@@ -44,6 +44,16 @@ describe("buildResultFlex", () => {
     expect(json).not.toContain("設置形態 null");
   });
 
+  it("最寄駅を、路線・徒歩分・メモ付きでカードに出す。無ければ出さない", () => {
+    const stations = [
+      { station: "つくし野", line: "東急田園都市線", walkMinutes: 5, note: null },
+      { station: "青葉台", line: null, walkMinutes: null, note: "バス約17分" },
+    ];
+    const json = JSON.stringify(buildResultFlex({ top3: [school({ stations })] }));
+    expect(json).toContain("最寄駅: つくし野駅（東急田園都市線） 徒歩約5分 / 青葉台駅 バス約17分");
+    expect(JSON.stringify(buildResultFlex({ top3: [school()] }))).not.toContain("最寄駅");
+  });
+
   it("画像があれば、heroに画像・出典の名前・出典のページへのボタンを付ける", () => {
     const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
     const bubble = buildResultFlex({ top3: [school({ image })] }).contents.contents[0];

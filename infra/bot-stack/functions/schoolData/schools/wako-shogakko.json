@@ -17,7 +17,19 @@
     ]
   },
   "access": {
-    "stations": null,
+    "stations": [
+      {
+        "station": "経堂",
+        "line": "小田急線",
+        "walkMinutes": 12
+      },
+      {
+        "station": "用賀",
+        "line": "東急田園都市線",
+        "walkMinutes": null,
+        "note": "バス「農大前」下車、徒歩約5分"
+      }
+    ],
     "schoolBus": null
   },
   "life": {
@@ -59,6 +71,15 @@
         "philosophy",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131278/",
+      "retrievedOn": "2026-12-06",
+      "status": "二次情報で確認",
+      "fields": [
+        "access"
       ]
     }
   ],
