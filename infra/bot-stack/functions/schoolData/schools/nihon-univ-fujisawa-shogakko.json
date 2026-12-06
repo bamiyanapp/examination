@@ -1,0 +1,65 @@
+{
+  "id": "nihon-univ-fujisawa-shogakko",
+  "name": "日本大学藤沢小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": "自主性と創造性。考える力を育て、受け身にならず、農場実習も行う",
+    "tags": [
+      "自主・自立",
+      "自然・体験",
+      "探究・科学"
+    ]
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": {
+      "available": true,
+      "note": null
+    },
+    "lunch": {
+      "type": "注文制",
+      "daysPerWeek": null,
+      "note": "注文可と聞き取り"
+    },
+    "uniform": "あり"
+  },
+  "progression": {
+    "internalRate": 60,
+    "internalRateScope": null,
+    "attitude": "内部進学が過半",
+    "juniorHighExamSupport": null,
+    "note": "約60%と聞き取り。年度で変わるため、最新の公式資料で要確認"
+  },
+  "admission": {
+    "year": null,
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "briefing",
+      "label": "私立小学校合同説明会での聞き取り",
+      "status": "聞き取り",
+      "fields": [
+        "basic",
+        "philosophy",
+        "life",
+        "progression"
+      ]
+    }
+  ]
+}
