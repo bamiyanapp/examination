@@ -1,3 +1,10 @@
+# [1.80.0](https://github.com/bamiyanapp/examination/compare/v1.79.0...v1.80.0) (2026-12-06)
+
+
+### Features
+
+* **top:** トップページに、LINE botへ移るボタンを追加する ([#857](https://github.com/bamiyanapp/examination/issues/857)) ([23a34b1](https://github.com/bamiyanapp/examination/commit/23a34b114b633414f2909b4e04c74643ea8f8144)), closes [#856](https://github.com/bamiyanapp/examination/issues/856)
+
 # [1.79.0](https://github.com/bamiyanapp/examination/compare/v1.78.0...v1.79.0) (2026-12-06)
 
 
