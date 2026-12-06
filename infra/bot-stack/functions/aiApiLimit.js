@@ -12,6 +12,15 @@ const AI_API_ISSUANCE_TABLE = "examination-ai-api-issuance";
 // カウント対象は会話のラリー（練習開始・各ターンの質問生成）のみで、練習終了時の
 // サマリー生成・想定問答の登録抽出はラリーではないため対象外（examination#235）
 const AI_API_DAILY_LIMIT = 100;
+// 共有E2Eテストユーザー（site-stackのcheckAuth.jsのE2E_TEST_USER_EMAILと同じ）だけの上限
+// （examination#124の続き）。音声で面接練習のE2Eは、本物のGeminiで会話を始めるため、PRを何本も
+// 回す日は、100回を使い切り、PRの内容と無関係に、E2Eが失敗した。家族の実アカウントの上限は、変えない
+const E2E_TEST_USER_EMAIL = "e2e-test@example.com";
+const E2E_AI_API_DAILY_LIMIT = 1000;
+
+function aiApiDailyLimit(email) {
+  return String(email).toLowerCase() === E2E_TEST_USER_EMAIL ? E2E_AI_API_DAILY_LIMIT : AI_API_DAILY_LIMIT;
+}
 
 // bot-stackは実行リージョンをus-east-1に統一済み（examination#63）
 const ddb = new DynamoDBClient({ region: "us-east-1" });
@@ -23,8 +32,8 @@ async function incrementAndCheckAiApiUsage(email) {
     tableName: AI_API_ISSUANCE_TABLE,
     keyAttribute: "emailDate",
     identifier: email,
-    limit: AI_API_DAILY_LIMIT,
+    limit: aiApiDailyLimit(email),
   });
 }
 
-module.exports = { AI_API_DAILY_LIMIT, incrementAndCheckAiApiUsage };
+module.exports = { AI_API_DAILY_LIMIT, E2E_AI_API_DAILY_LIMIT, aiApiDailyLimit, incrementAndCheckAiApiUsage };
