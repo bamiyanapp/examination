@@ -1,34 +1,10 @@
 "use strict";
 
 const { verifyBearerEmail } = require("./apiAuth");
-const {
-  ValidationError,
-  validateStation,
-  validateGender,
-  validateConditions,
-  validateCommute,
-  getSchoolSelection,
-  saveSchoolSelection,
-} = require("./schoolSelection");
+const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection } = require("./schoolSelection");
 
 function jsonResponse(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
-}
-
-// 渡された項目だけを検証して置き換え、渡されなかった項目は、保存済みの値を保つ
-const VALIDATORS = {
-  nearestStation: validateStation,
-  gender: validateGender,
-  conditions: validateConditions,
-  commute: validateCommute,
-};
-
-function applyChanges(current, payload) {
-  const next = { ...current };
-  for (const [field, validate] of Object.entries(VALIDATORS)) {
-    if (field in payload) next[field] = validate(payload[field]);
-  }
-  return next;
 }
 
 // 小学校選びサポート（examination#825）の、家庭ごとの条件・最寄駅・通学時間の取得・更新API（#832）。

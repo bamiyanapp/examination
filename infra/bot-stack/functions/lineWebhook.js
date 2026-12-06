@@ -21,6 +21,8 @@ const { hasMeaningfulContent, saveMockInterviewSummary } = require("./mockInterv
 const { getFamilyProfile } = require("./familyProfile");
 const { AI_API_DAILY_LIMIT, incrementAndCheckAiApiUsage } = require("./aiApiLimit");
 const { saveQuestion, queryQuestionsByTargetPerson, applyReconciliationResults } = require("./interviewQuestionsStore");
+// 小学校選びサポート（examination#825・#833）。会話の中身は schoolBot.js、保存・概算は schoolBotRunner.js
+const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner");
 
 // LINEはbotとのトーク画面のみで完結する体験を期待されやすく、案内メッセージに
 // 経路の名称（「設定 → LINE連携」）だけでなく実際にタップできるURLを含める
@@ -68,6 +70,8 @@ async function getSession(lineUserId) {
     draftQuestion: result.Item.draftQuestion?.S ? JSON.parse(result.Item.draftQuestion.S) : undefined,
     // 面接練習の会話状態（role/situation/schoolCharacteristics/history、examination#76）
     practiceState: result.Item.practiceState?.S ? JSON.parse(result.Item.practiceState.S) : undefined,
+    // 小学校選びの会話状態（examination#833）
+    schoolState: result.Item.schoolState?.S ? JSON.parse(result.Item.schoolState.S) : undefined,
   };
 }
 
@@ -79,6 +83,7 @@ async function saveSession(lineUserId, session) {
   };
   if (session.draftQuestion) item.draftQuestion = { S: JSON.stringify(session.draftQuestion) };
   if (session.practiceState) item.practiceState = { S: JSON.stringify(session.practiceState) };
+  if (session.schoolState) item.schoolState = { S: JSON.stringify(session.schoolState) };
   await ddb.send(new PutItemCommand({ TableName: BOT_SESSIONS_TABLE, Item: item }));
 }
 
@@ -257,6 +262,23 @@ async function handlePracticeTurn(lineUserId, session, text, email) {
   return reply;
 }
 
+// 小学校選びの会話（examination#833）。state が null なら、新しく始める。会話が終われば、セッションを消す
+async function handleSchool(lineUserId, schoolState, text, email, familySlug) {
+  const { reply, state } = await runSchoolConversation({
+    text,
+    state: schoolState ?? null,
+    email,
+    familySlug,
+    callModel: (prompt) => callGemini([{ role: "user", content: prompt }]),
+  });
+  if (state === null) {
+    await clearSession(lineUserId);
+  } else {
+    await saveSession(lineUserId, { mode: "school", schoolState: state });
+  }
+  return reply;
+}
+
 async function handleRegisterStart(lineUserId) {
   await saveSession(lineUserId, { mode: "register" });
   return "登録したい想定問答を自由な文章で教えてください。（例: 父の面接で「志望理由は？」と聞かれたら「〜」と答える予定）";
@@ -348,6 +370,12 @@ async function handleTextMessage(lineUserId, text) {
   if (text.includes("質問を登録") || text.includes("質問登録")) {
     return handleRegisterStart(lineUserId);
   }
+  if (text.includes(SCHOOL_BOT_KEYWORD)) {
+    return handleSchool(lineUserId, null, text, linkedEmail, allowedRecord.familySlug);
+  }
+  if (session.mode === "school") {
+    return handleSchool(lineUserId, session.schoolState, text, linkedEmail, allowedRecord.familySlug);
+  }
   if (session.mode === "practice_select_role") {
     return handlePracticeRoleSelected(lineUserId, text, linkedEmail, allowedRecord.familySlug);
   }
@@ -361,7 +389,9 @@ async function handleTextMessage(lineUserId, text) {
     return handleRegisterConfirm(lineUserId, session, text);
   }
   return (
-    "「面接練習」と送ると想定問答を出題します。\n" + "「質問を登録」と送ると新しい想定問答を登録できます。"
+    "「面接練習」と送ると想定問答を出題します。\n" +
+      "「質問を登録」と送ると新しい想定問答を登録できます。\n" +
+      "「学校選び」と送ると、条件に合う小学校を絞り込みます。"
   );
 }
 

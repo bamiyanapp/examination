@@ -1,0 +1,275 @@
+import { describe, it, expect } from "vitest";
+import { handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU } from "./schoolBot.js";
+
+const GROUPS = {
+  basic: { establishment: null, coeducation: null, religion: null },
+  philosophy: { summary: null, tags: null },
+  access: { stations: null, schoolBus: null },
+  life: { afterSchool: null, lunch: null, uniform: null },
+  progression: { internalRate: null, internalRateScope: null, attitude: null, juniorHighExamSupport: null, note: null },
+  admission: { year: null, capacity: null, fee: null, exams: null, parentInterview: null, competition: null, schedule: null, note: null },
+};
+const school = (id, over = {}) => ({
+  id,
+  name: `${id}小学校`,
+  ...Object.fromEntries(Object.entries(GROUPS).map(([g, v]) => [g, { ...v, ...(over[g] ?? {}) }])),
+});
+const selection = (over = {}) => ({ nearestStation: "喜多見", gender: null, conditions: [], commute: {}, updatedAt: "", ...over });
+const cond = (key, params, kind = "want", weight = 3) => ({ key, kind, params, weight });
+const send = (text, state, sel = selection(), schools = []) => handleSchoolMessage({ text, state, selection: sel, schools });
+const idle = { step: "menu", condIndex: 0, pending: null, skipped: [] };
+const atQuestion = (index, extra = {}) => ({ ...idle, step: "cond_params", condIndex: index, ...extra });
+const keyIndex = (key) => QUESTIONS.findIndex((q) => q.key === key);
+
+describe("会話の開始", () => {
+  it("最寄駅が未登録なら、最寄駅を聞く", () => {
+    const r = send("学校選び", null, selection({ nearestStation: "" }));
+    expect(r.state.step).toBe("station");
+    expect(r.reply).toContain("最寄駅");
+    expect(r.patch).toBeNull();
+  });
+
+  it("最寄駅が登録済みなら、今の設定とメニューを返す", () => {
+    const r = send("学校選び", null, selection({ conditions: [cond("schoolBus", { wanted: true })] }));
+    expect(r.state.step).toBe("menu");
+    expect(r.reply).toContain("最寄駅: 喜多見");
+    expect(r.reply).toContain("希望3 スクールバス: あり");
+    expect(r.reply).toContain(MENU);
+  });
+
+  it("設定: 条件が無ければ、未設定と案内する", () => {
+    expect(formatSettings(selection())).toContain("条件: 未設定");
+    expect(formatSettings(selection({ nearestStation: "", gender: "女子" }))).toContain("最寄駅: 未登録");
+  });
+});
+
+describe("最寄駅・性別", () => {
+  it("駅名を登録し、性別を聞く（保存する変更を返す）", () => {
+    const r = send("成城学園前", { ...idle, step: "station" });
+    expect(r.patch).toEqual({ nearestStation: "成城学園前" });
+    expect(r.state.step).toBe("gender");
+    expect(r.reply).toContain("性別");
+  });
+
+  it("住所のような入力は、保存せず、理由を返して、同じ質問を続ける", () => {
+    const r = send("世田谷区祖師谷1-2-3", { ...idle, step: "station" });
+    expect(r.patch).toBeNull();
+    expect(r.state.step).toBe("station");
+    expect(r.reply).toContain("住所は保存しません");
+  });
+
+  it("全角の数字も、住所として拒否する（NFKCで正規化）", () => {
+    expect(send("祖師谷３丁目", { ...idle, step: "station" }).patch).toBeNull();
+  });
+
+  it("性別を登録すると、最初の条件の質問へ進む", () => {
+    const r = send("女子", { ...idle, step: "gender" });
+    expect(r.patch).toEqual({ gender: "女子" });
+    expect(r.reply).toContain("【1/9】");
+    expect(r.state.step).toBe("cond_params");
+  });
+
+  it("性別は、スキップできる。不正な入力は、聞き直す", () => {
+    const skipped = send("スキップ", { ...idle, step: "gender" });
+    expect(skipped.patch).toBeNull();
+    expect(skipped.reply).toContain("【1/9】");
+    const invalid = send("どちらでもない", { ...idle, step: "gender" });
+    expect(invalid.state.step).toBe("gender");
+    expect(invalid.reply).toContain("「女子」「男子」");
+  });
+});
+
+describe("条件を聞く", () => {
+  it("条件を聞き始める。既に保存した条件は、聞かない", () => {
+    const sel = selection({ conditions: [cond("commuteTime", { maxMinutes: 60 }), cond("schoolBus", { wanted: true })] });
+    const r = send("条件", idle, sel);
+    expect(r.reply).toContain("【3/9】");
+    expect(r.state.condIndex).toBe(2);
+  });
+
+  it("答えを受けて、必須か希望かを聞き、答えたら保存する変更を返し、次の条件へ進む", () => {
+    const asked = send("60", atQuestion(0));
+    expect(asked.state.step).toBe("cond_level");
+    expect(asked.reply).toContain("60分以内");
+    expect(asked.patch).toBeNull();
+    const saved = send("必須", asked.state);
+    expect(saved.patch.conditions).toEqual([cond("commuteTime", { maxMinutes: 60 }, "must", 3)]);
+    expect(saved.reply).toContain("【2/9】");
+    expect(saved.state.step).toBe("cond_params");
+  });
+
+  it("全角数字も受け付ける。希望は重みを付けられ、省略すると3", () => {
+    const asked = send("６０", atQuestion(0));
+    expect(send("希望4", asked.state).patch.conditions[0]).toMatchObject({ kind: "want", weight: 4 });
+    expect(send("希望", asked.state).patch.conditions[0]).toMatchObject({ kind: "want", weight: 3 });
+    expect(send("希望 5", asked.state).patch.conditions[0].weight).toBe(5);
+  });
+
+  it("必須・希望の答えが不正なら、聞き直す", () => {
+    const asked = send("60", atQuestion(0));
+    for (const text of ["多分", "希望6", "希望0"]) {
+      const r = send(text, asked.state);
+      expect(r.patch).toBeNull();
+      expect(r.state.step).toBe("cond_level");
+      expect(r.reply).toContain("「必須」か「希望」");
+    }
+  });
+
+  it("不正な答えは、保存せず、理由を返して、同じ質問を続ける", () => {
+    expect(send("たくさん", atQuestion(0)).reply).toContain("1〜300");
+    expect(send("0", atQuestion(0)).state.step).toBe("cond_params");
+    expect(send("301", atQuestion(0)).state.step).toBe("cond_params");
+    expect(send("いいえ", atQuestion(keyIndex("schoolBus"))).reply).toContain("「はい」");
+  });
+
+  it("スキップすると、その条件は使わない。保存済みの条件があれば、外す変更を返す", () => {
+    const sel = selection({ conditions: [cond("commuteTime", { maxMinutes: 60 }), cond("internalRate", { minPercent: 80 })] });
+    const removed = send("スキップ", atQuestion(0), sel);
+    expect(removed.patch).toEqual({ conditions: [cond("internalRate", { minPercent: 80 })] });
+    expect(removed.state.skipped).toContain("commuteTime");
+    const none = send("スキップ", atQuestion(0), selection());
+    expect(none.patch).toBeNull();
+    expect(none.reply).toContain("使いません");
+  });
+
+  it("スクールバスと親子面接は、「なし」を答えとして使う（スキップは「スキップ」）", () => {
+    const r = send("ない", atQuestion(keyIndex("parentInterview")));
+    expect(r.state.pending).toEqual({ key: "parentInterview", params: { wanted: false } });
+    expect(send("スキップ", atQuestion(keyIndex("parentInterview"))).state.skipped).toContain("parentInterview");
+  });
+
+  it("各条件の答えを、条件へ変える", () => {
+    const params = (key, text) => send(text, atQuestion(keyIndex(key))).state.pending.params;
+    expect(params("establishment", "私立と国立")).toEqual({ anyOf: ["国立", "私立"] });
+    expect(params("coeducation", "共学")).toEqual({ anyOf: ["共学"] });
+    expect(params("coeducation", "別学")).toEqual({ anyOf: ["男子校", "女子校"] });
+    expect(params("philosophyTags", "1,3")).toEqual({ anyOf: ["個性尊重", "探究・科学"] });
+    expect(params("philosophyTags", "1、1 3")).toEqual({ anyOf: ["個性尊重", "探究・科学"] });
+    expect(params("internalRate", "80")).toEqual({ minPercent: 80 });
+    expect(params("juniorHighExamSupport", "はい")).toEqual({ wanted: true });
+    expect(params("examsExclude", "1,2")).toEqual({ exams: ["面接", "ペーパー"] });
+    expect(params("parentInterview", "ある")).toEqual({ wanted: true });
+  });
+
+  it("番号の指定が範囲外・不正なら、聞き直す", () => {
+    expect(send("99", atQuestion(keyIndex("philosophyTags"))).state.step).toBe("cond_params");
+    expect(send("a,b", atQuestion(keyIndex("examsExclude"))).state.step).toBe("cond_params");
+    expect(send("どれでもない", atQuestion(keyIndex("establishment"))).state.step).toBe("cond_params");
+    expect(send("どちらでも", atQuestion(keyIndex("coeducation"))).state.step).toBe("cond_params");
+  });
+
+  it("最後の条件まで終えると、結果を案内して、メニューへ戻る", () => {
+    const last = QUESTIONS.length - 1;
+    const asked = send("ある", atQuestion(last));
+    const done = send("希望2", asked.state);
+    expect(done.reply).toContain("条件がそろいました");
+    expect(done.state.step).toBe("menu");
+    expect(done.patch.conditions[0]).toMatchObject({ key: "parentInterview", weight: 2 });
+  });
+});
+
+describe("コマンド", () => {
+  it("「終了」で、状態を消す", () => {
+    const r = send("終了", atQuestion(0));
+    expect(r).toMatchObject({ state: null, action: "exit" });
+  });
+
+  it("途中の質問の最中でも、コマンドが使える", () => {
+    expect(send("メニュー", atQuestion(3)).reply).toBe(MENU);
+    expect(send("設定", { ...idle, step: "cond_level", pending: { key: "commuteTime", params: {} } }).reply).toContain("最寄駅: 喜多見");
+  });
+
+  it("「最寄駅」で、最寄駅を聞き直す", () => {
+    expect(send("最寄駅", idle).state.step).toBe("station");
+  });
+
+  it("「概算」: 最寄駅があれば、概算を行う動作を返す。無ければ、最寄駅を聞く", () => {
+    expect(send("概算", idle).action).toBe("estimate");
+    const none = send("概算", idle, selection({ nearestStation: "" }));
+    expect(none.action).toBeNull();
+    expect(none.state.step).toBe("station");
+  });
+
+  it("想定外のステップは、メニューを返す", () => {
+    expect(send("こんにちは", { ...idle, step: "menu" }).reply).toBe(MENU);
+  });
+
+  it("「結果」: 条件が無ければ、条件の設定を案内する", () => {
+    expect(send("結果", idle).reply).toContain("条件が未設定");
+  });
+
+  it("「結果」: 条件に合う上位の学校を、点数と内訳つきで返す", () => {
+    const schools = [
+      school("A", { access: { schoolBus: { available: true, stations: [] } }, basic: { establishment: "私立" } }),
+      school("B", { access: { schoolBus: { available: false, stations: [] } }, basic: { establishment: "私立" } }),
+    ];
+    const sel = selection({ conditions: [cond("establishment", { anyOf: ["私立"] }, "must"), cond("schoolBus", { wanted: true }, "want", 5)] });
+    const r = send("結果", idle, sel, schools);
+    expect(r.reply).toContain("【条件に合う上位2校】");
+    expect(r.reply).toContain("1位 A小学校（100点）");
+    expect(r.reply).toContain("2位 B小学校（0点）");
+    expect(r.reply).toContain("◎ スクールバス 100点");
+    expect(r.reply).toContain("確認できた希望: 100%");
+  });
+});
+
+describe("formatResults", () => {
+  const run = (schools, conditions, extra = {}) => {
+    const sel = selection({ conditions, ...extra });
+    return formatResults({ result: computeResults({ selection: sel, schools }), selection: sel });
+  };
+
+  it("必須を満たす学校が無ければ、そう伝え、外れた学校と理由を示す", () => {
+    const text = run([school("A", { basic: { establishment: "公立" } })], [cond("establishment", { anyOf: ["私立"] }, "must")]);
+    expect(text).toContain("見つかりませんでした");
+    expect(text).toContain("A小学校（設置形態）");
+  });
+
+  it("外れた学校が多いと、5校までを示し、残りを「ほか」にまとめる", () => {
+    const schools = Array.from({ length: 7 }, (_, i) => school(`S${i}`, { basic: { establishment: "公立" } }));
+    expect(run(schools, [cond("establishment", { anyOf: ["私立"] }, "must")])).toContain("ほか2校");
+  });
+
+  it("未確認の項目は、「？」と「未確認」で示す。必須で未確認なら、注意を添える", () => {
+    const text = run([school("A")], [cond("schoolBus", { wanted: true }), cond("juniorHighExamSupport", { wanted: true }, "must")]);
+    expect(text).toContain("？ スクールバス（未確認）");
+    expect(text).toContain("点数なし");
+    expect(text).toContain("必須のうち未確認: 中学受験サポート");
+  });
+
+  it("通学時間の条件があり、通学時間が未登録なら、概算を案内する。概算を含むなら、目安と伝える", () => {
+    const conditions = [cond("commuteTime", { maxMinutes: 60 })];
+    expect(run([school("A")], conditions)).toContain("「概算」と送ると");
+    const estimated = run([school("A")], conditions, { commute: { A: { minutes: 30, route: "", status: "概算" } } });
+    expect(estimated).toContain("AIの概算を含みます");
+    const confirmed = run([school("A")], conditions, { commute: { A: { minutes: 30, route: "", status: "確認済" } } });
+    expect(confirmed).not.toContain("AIの概算を含みます");
+  });
+
+  it("凡例と、データの確認を促す注意を添える", () => {
+    expect(run([school("A")], [cond("schoolBus", { wanted: true })])).toContain("◎満たす △一部 ×満たさない ？未確認");
+  });
+});
+
+describe("describeCondition", () => {
+  it("すべての条件を、読める文にできる", () => {
+    const samples = [
+      cond("commuteTime", { maxMinutes: 45 }, "must"),
+      cond("schoolBus", { wanted: true }),
+      cond("establishment", { anyOf: ["国立", "私立"] }),
+      cond("coeducation", { anyOf: ["共学"] }),
+      cond("coeducation", { anyOf: ["男子校", "女子校"] }),
+      cond("philosophyTags", { anyOf: ["少人数"] }),
+      cond("internalRate", { minPercent: 80 }),
+      cond("juniorHighExamSupport", { wanted: true }),
+      cond("examsExclude", { exams: ["ペーパー"] }),
+      cond("parentInterview", { wanted: false }),
+      cond("religion", { anyOf: ["なし"] }),
+    ];
+    const texts = samples.map(describeCondition);
+    expect(texts[0]).toBe("必須 通学時間: 45分以内");
+    expect(texts[4]).toContain("別学");
+    expect(texts[9]).toContain("ない");
+    expect(texts.every((t) => !t.includes("undefined"))).toBe(true);
+  });
+});

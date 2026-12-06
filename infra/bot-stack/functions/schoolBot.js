@@ -1,0 +1,359 @@
+"use strict";
+
+// 小学校選びサポート（examination#825・#833）の、LINE botの会話。
+// 会話の状態遷移と、結果の文面を作る。DBもAIも使わない（呼び出し側が、保存・概算を行う）。
+// 入力: 利用者の文面・今の会話の状態・保存済みの設定。出力: 返信・次の状態・保存する変更・呼び出し側が行う動作。
+// 条件は、区分A→Dの順に、1つずつ聞く。途中で止めても、保存済みの条件は残り、続きから再開できる
+
+const { ValidationError, validateStation, validateGender } = require("./schoolSelection");
+const { PHILOSOPHY_TAGS, EXAMS } = require("./schoolData/schema");
+const { scoreSchools, DEFAULT_WEIGHT, MIN_WEIGHT, MAX_WEIGHT } = require("./schoolData/scoring");
+
+const SKIP_PATTERN = /^(スキップ|skip|なし|不要|使わない)$/i;
+// 「なし」「不要」を、答えとして使う質問（スクールバス・親子面接）では、「スキップ」だけをスキップとみなす
+const STRICT_SKIP_PATTERN = /^(スキップ|skip)$/i;
+const STRICT_SKIP_KEYS = new Set(["schoolBus", "parentInterview"]);
+const YES_PATTERN = /^(はい|ok|うん|ある|あり|必要)$/i;
+const NO_PATTERN = /^(いいえ|ない|なし|不要)$/i;
+
+const MENU =
+  "小学校選びサポートです。次の言葉を送ってください。\n" +
+  "・「条件」: 条件を決める（途中で止めても、続きから再開できます）\n" +
+  "・「結果」: 条件に合う上位3校を見る\n" +
+  "・「概算」: 通学時間を概算する（最寄駅が必要です）\n" +
+  "・「最寄駅」: 最寄駅を変える\n" +
+  "・「設定」: 今の設定を見る\n" +
+  "・「終了」: 学校選びを終える";
+
+const normalize = (text) => String(text ?? "").normalize("NFKC").trim();
+
+function parseNumber(text, min, max) {
+  if (!/^\d{1,3}$/.test(text)) return null;
+  const n = Number(text);
+  return n >= min && n <= max ? n : null;
+}
+
+// 「1,3」「1 3」「1、3」のような番号の指定を、リストの要素へ変える。範囲外・不正なら null
+function pickByNumbers(text, list) {
+  const tokens = text.split(/[,、\s]+/).filter(Boolean);
+  if (tokens.length === 0) return null;
+  const picked = [];
+  for (const token of tokens) {
+    const n = parseNumber(token, 1, list.length);
+    if (n === null) return null;
+    if (!picked.includes(list[n - 1])) picked.push(list[n - 1]);
+  }
+  return picked;
+}
+
+const numbered = (list) => list.map((item, i) => `${i + 1}. ${item}`).join("\n");
+
+// 条件の質問。parse は {params} / {skip: true} / {error} のいずれかを返す。上から順に聞く
+const QUESTIONS = [
+  {
+    key: "commuteTime",
+    ask: () => "通学時間（片道）の上限は、何分ですか？（例: 60）",
+    parse: (text) => {
+      const minutes = parseNumber(text, 1, 300);
+      return minutes ? { params: { maxMinutes: minutes } } : { error: "1〜300の数字で送ってください。（例: 60）" };
+    },
+  },
+  {
+    key: "schoolBus",
+    ask: () => "スクールバスのある学校がよいですか？（はい）",
+    parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「スキップ」を送ってください。" }),
+  },
+  {
+    key: "establishment",
+    ask: () => "設置形態は、どれがよいですか？（国立・私立・公立。複数可。例: 私立）",
+    parse: (text) => {
+      const anyOf = ["国立", "私立", "公立"].filter((v) => text.includes(v));
+      return anyOf.length > 0 ? { params: { anyOf } } : { error: "「国立」「私立」「公立」から選んで送ってください。" };
+    },
+  },
+  {
+    key: "coeducation",
+    ask: () => "共学がよいですか、別学（男子校・女子校）がよいですか？（共学／別学）",
+    parse: (text) => {
+      if (text === "共学") return { params: { anyOf: ["共学"] } };
+      if (text === "別学") return { params: { anyOf: ["男子校", "女子校"] } };
+      return { error: "「共学」か「別学」を送ってください。" };
+    },
+  },
+  {
+    key: "philosophyTags",
+    ask: () => `重視する教育の特色を、番号で選んでください。（複数可。例: 1,3）\n${numbered(PHILOSOPHY_TAGS)}`,
+    parse: (text) => {
+      const anyOf = pickByNumbers(text, PHILOSOPHY_TAGS);
+      return anyOf ? { params: { anyOf } } : { error: `1〜${PHILOSOPHY_TAGS.length}の番号を、カンマ区切りで送ってください。（例: 1,3）` };
+    },
+  },
+  {
+    key: "internalRate",
+    ask: () => "附属の中学への内部進学率は、何％以上がよいですか？（例: 80）",
+    parse: (text) => {
+      const percent = parseNumber(text, 1, 100);
+      return percent ? { params: { minPercent: percent } } : { error: "1〜100の数字で送ってください。（例: 80）" };
+    },
+  },
+  {
+    key: "juniorHighExamSupport",
+    ask: () => "中学受験のサポートがある学校がよいですか？（はい）",
+    parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「スキップ」を送ってください。" }),
+  },
+  {
+    key: "examsExclude",
+    ask: () => `避けたい考査を、番号で選んでください。（複数可。例: 1,2）\n${numbered(EXAMS)}`,
+    parse: (text) => {
+      const exams = pickByNumbers(text, EXAMS);
+      return exams ? { params: { exams } } : { error: `1〜${EXAMS.length}の番号を、カンマ区切りで送ってください。（例: 1,2）` };
+    },
+  },
+  {
+    key: "parentInterview",
+    ask: () => "親子（保護者）面接が、「ある」学校がよいですか、「ない」学校がよいですか？（ある／ない）",
+    parse: (text) => {
+      if (YES_PATTERN.test(text)) return { params: { wanted: true } };
+      if (NO_PATTERN.test(text)) return { params: { wanted: false } };
+      return { error: "「ある」か「ない」を送ってください。" };
+    },
+  },
+];
+
+const LABELS = {
+  commuteTime: "通学時間",
+  schoolBus: "スクールバス",
+  establishment: "設置形態",
+  coeducation: "共学・別学",
+  philosophyTags: "教育の特色",
+  internalRate: "内部進学",
+  juniorHighExamSupport: "中学受験サポート",
+  examsExclude: "避けたい考査",
+  parentInterview: "親子面接",
+  religion: "宗教",
+};
+
+function describeParams(key, params) {
+  switch (key) {
+    case "commuteTime":
+      return `${params.maxMinutes}分以内`;
+    case "establishment":
+      return params.anyOf.join("・");
+    case "coeducation":
+      return params.anyOf.includes("共学") ? "共学" : "別学";
+    case "philosophyTags":
+      return params.anyOf.join("・");
+    case "internalRate":
+      return `${params.minPercent}%以上`;
+    case "examsExclude":
+      return params.exams.join("・");
+    case "parentInterview":
+      return params.wanted === false ? "ない" : "ある";
+    case "religion":
+      return params.anyOf.join("・");
+    default:
+      return "あり";
+  }
+}
+
+function describeCondition(c) {
+  const level = c.kind === "must" ? "必須" : `希望${c.weight}`;
+  return `${level} ${LABELS[c.key] ?? c.key}: ${describeParams(c.key, c.params ?? {})}`;
+}
+
+function formatSettings(selection) {
+  const lines = [
+    `最寄駅: ${selection.nearestStation || "未登録"}`,
+    `子どもの性別: ${selection.gender || "未登録"}`,
+    selection.conditions.length > 0
+      ? "条件:\n" + selection.conditions.map((c) => "・" + describeCondition(c)).join("\n")
+      : "条件: 未設定（「条件」と送ってください）",
+  ];
+  return lines.join("\n");
+}
+
+const STATUS_MARK = { met: "◎", partial: "△", unmet: "×", unknown: "？" };
+
+function formatBreakdownLine(b) {
+  const points = b.status === "unknown" || b.kind === "must" ? "" : ` ${b.points}点`;
+  const note = b.status === "unknown" ? "（未確認）" : "";
+  return `  ${STATUS_MARK[b.status]} ${b.label}${points}${note}`;
+}
+
+function formatSchool(entry, rank) {
+  const score = entry.score === null ? "点数なし" : `${entry.score}点`;
+  const head = `${rank}位 ${entry.name}（${score}）`;
+  const coverage = entry.score === null ? "" : `\n  確認できた希望: ${Math.round(entry.coverage * 100)}%`;
+  const must = entry.unknownMust.length > 0 ? `\n  ※必須のうち未確認: ${entry.unknownMust.map((k) => LABELS[k] ?? k).join("・")}` : "";
+  return `${head}${coverage}\n${entry.breakdown.map(formatBreakdownLine).join("\n")}${must}`;
+}
+
+// 結果の文面。点数は、確認できた条件だけで計算している。データに無い項目は「未確認」と示す
+function formatResults({ result, selection }) {
+  if (selection.conditions.length === 0) return "条件が未設定です。「条件」と送って、条件を決めてください。";
+  const lines = [];
+  if (result.top3.length === 0) {
+    lines.push("必須の条件を満たす学校が、見つかりませんでした。");
+  } else {
+    lines.push(`【条件に合う上位${result.top3.length}校】`, ...result.top3.map((e, i) => formatSchool(e, i + 1)));
+  }
+  if (result.excluded.length > 0) {
+    const shown = result.excluded.slice(0, 5).map((e) => `${e.name}（${e.reasons.map((r) => r.label).join("・")}）`);
+    const more = result.excluded.length > 5 ? ` ほか${result.excluded.length - 5}校` : "";
+    lines.push(`\n必須を満たさず、候補から外れた学校: ${shown.join("、")}${more}`);
+  }
+  const hasCommute = selection.conditions.some((c) => c.key === "commuteTime");
+  const estimated = Object.values(selection.commute ?? {}).some((e) => e.status === "概算");
+  if (hasCommute && Object.keys(selection.commute ?? {}).length === 0) lines.push("\n※通学時間が未登録です。「概算」と送ると、AIが概算します。");
+  if (hasCommute && estimated) lines.push("\n※通学時間は、AIの概算を含みます（目安です）。");
+  lines.push("\n◎満たす △一部 ×満たさない ？未確認。点数は、確認できた条件だけで計算しています。データは、最新の公式情報で確認してください。");
+  return lines.join("\n");
+}
+
+function computeResults({ selection, schools }) {
+  const commuteMinutes = Object.fromEntries(Object.entries(selection.commute ?? {}).map(([id, e]) => [id, e.minutes ?? null]));
+  return scoreSchools({ schools, conditions: selection.conditions, commuteMinutes, gender: selection.gender });
+}
+
+// 条件のリストへ、1つの条件を、置き換えて足す。level は、必須か希望かと重み
+function upsertCondition(conditions, condition) {
+  return [...conditions.filter((c) => c.key !== condition.key), condition];
+}
+
+function parseLevel(text) {
+  if (text === "必須") return { kind: "must", weight: DEFAULT_WEIGHT };
+  const match = /^希望\s*([1-5])?$/.exec(text);
+  if (!match) return null;
+  return { kind: "want", weight: match[1] ? Number(match[1]) : DEFAULT_WEIGHT };
+}
+
+const LEVEL_PROMPT = `「必須」か「希望」を送ってください。希望は、重みを${MIN_WEIGHT}〜${MAX_WEIGHT}で付けられます。（例: 希望4。数字なしは${DEFAULT_WEIGHT}）`;
+const base = (state) => ({ step: "menu", condIndex: 0, pending: null, skipped: [], ...state });
+const stay = (reply, state, extra = {}) => ({ reply, state, patch: null, action: null, ...extra });
+
+// 次に聞く条件の位置を返す。保存済みの条件と、今回スキップした条件は、聞かない
+function nextQuestionIndex(from, conditions, skipped) {
+  const done = new Set([...conditions.map((c) => c.key), ...skipped]);
+  for (let i = from; i < QUESTIONS.length; i += 1) if (!done.has(QUESTIONS[i].key)) return i;
+  return -1;
+}
+
+function askNext(state, selection, prefix = "") {
+  const index = nextQuestionIndex(state.condIndex, selection.conditions, state.skipped);
+  if (index === -1) {
+    return stay(`${prefix}条件がそろいました。「結果」と送ると、上位3校を表示します。`, base({ ...state, step: "menu", pending: null }));
+  }
+  const next = base({ ...state, step: "cond_params", condIndex: index, pending: null });
+  return stay(`${prefix}【${index + 1}/${QUESTIONS.length}】${QUESTIONS[index].ask()}\n（使わない条件は「スキップ」）`, next);
+}
+
+function startConditions(state, selection) {
+  const fresh = base({ ...state, condIndex: 0, skipped: [] });
+  return askNext(fresh, selection, "条件を決めます。");
+}
+
+// 1つの条件の質問への答え
+function handleCondParams(text, state, selection) {
+  const question = QUESTIONS[state.condIndex];
+  const skipPattern = STRICT_SKIP_KEYS.has(question.key) ? STRICT_SKIP_PATTERN : SKIP_PATTERN;
+  if (skipPattern.test(text)) return skipCondition(state, selection, question);
+  const parsed = question.parse(text);
+  if (parsed.error) return stay(parsed.error, state);
+  return stay(`${describeParams(question.key, parsed.params)}ですね。\n${LEVEL_PROMPT}`, base({ ...state, step: "cond_level", pending: { key: question.key, params: parsed.params } }));
+}
+
+function skipCondition(state, selection, question) {
+  const removed = selection.conditions.filter((c) => c.key !== question.key);
+  const next = { ...selection, conditions: removed };
+  const result = askNext(base({ ...state, condIndex: state.condIndex + 1, skipped: [...state.skipped, question.key] }), next, `「${LABELS[question.key]}」は使いません。\n`);
+  return { ...result, patch: removed.length === selection.conditions.length ? null : { conditions: removed } };
+}
+
+function handleCondLevel(text, state, selection) {
+  const level = parseLevel(text);
+  if (!level) return stay(LEVEL_PROMPT, state);
+  const condition = { key: state.pending.key, kind: level.kind, params: state.pending.params, weight: level.weight };
+  const conditions = upsertCondition(selection.conditions, condition);
+  const result = askNext(base({ ...state, condIndex: state.condIndex + 1, pending: null }), { ...selection, conditions }, "保存しました。\n");
+  return { ...result, patch: { conditions } };
+}
+
+const GLOBAL_COMMANDS = new Set(["結果", "条件", "最寄駅", "概算", "設定", "終了", "メニュー"]);
+
+function handleCommand(command, state, selection, schools) {
+  switch (command) {
+    case "終了":
+      return stay("学校選びを終了しました。", null, { action: "exit" });
+    case "メニュー":
+      return stay(MENU, base({ ...state, step: "menu" }));
+    case "設定":
+      return stay(`${formatSettings(selection)}\n\n${MENU}`, base({ ...state, step: "menu" }));
+    case "最寄駅":
+      return stay("最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ ...state, step: "station" }));
+    case "条件":
+      return startConditions(state, selection);
+    case "概算":
+      if (!selection.nearestStation) return stay("先に最寄駅を登録してください。「最寄駅」と送ってください。", base({ ...state, step: "station" }));
+      return stay("通学時間を概算します。少し時間がかかります。", base({ ...state, step: "menu" }), { action: "estimate" });
+    default:
+      return stay(formatResults({ result: computeResults({ selection, schools }), selection }), base({ ...state, step: "menu" }));
+  }
+}
+
+function handleStation(text, state, selection) {
+  try {
+    const nearestStation = validateStation(text);
+    if (!nearestStation) return stay("最寄駅の駅名だけを送ってください。（例: 成城学園前）", state);
+    const next = base({ ...state, step: "gender" });
+    return stay(`最寄駅を「${nearestStation}」に登録しました。\n子どもの性別を教えてください。（女子／男子。内部進学の判定に使います。不要なら「スキップ」）`, next, { patch: { nearestStation } });
+  } catch (error) {
+    if (error instanceof ValidationError) return stay(error.message, state);
+    throw error;
+  }
+}
+
+function handleGender(text, state, selection) {
+  if (SKIP_PATTERN.test(text)) return askNext(base({ ...state, step: "menu" }), selection, "性別は登録しません。\n");
+  try {
+    const gender = validateGender(text);
+    return { ...askNext(base({ ...state, step: "menu" }), selection, `子どもの性別を「${gender}」に登録しました。\n`), patch: { gender } };
+  } catch (error) {
+    if (error instanceof ValidationError) return stay("「女子」「男子」のどちらかを送ってください。（不要なら「スキップ」）", state);
+    throw error;
+  }
+}
+
+/**
+ * 学校選びの会話を、1通ぶん進める。
+ * @param {object} input
+ * @param {string} input.text 利用者の文面
+ * @param {object|null} input.state 会話の状態（開始時は null）
+ * @param {object} input.selection 保存済みの設定（schoolSelection.getSchoolSelection の形）
+ * @param {object[]} input.schools 学校データ
+ * @returns {{reply: string, state: object|null, patch: object|null, action: "estimate"|"exit"|null}}
+ */
+function handleSchoolMessage({ text, state, selection, schools }) {
+  const input = normalize(text);
+  if (state === null || state === undefined) {
+    if (!selection.nearestStation) {
+      return stay("小学校選びサポートです。最初に、最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ step: "station" }));
+    }
+    return stay(`${formatSettings(selection)}\n\n${MENU}`, base());
+  }
+  const current = base(state);
+  if (GLOBAL_COMMANDS.has(input)) return handleCommand(input, current, selection, schools);
+  switch (current.step) {
+    case "station":
+      return handleStation(input, current, selection);
+    case "gender":
+      return handleGender(input, current, selection);
+    case "cond_params":
+      return handleCondParams(input, current, selection);
+    case "cond_level":
+      return handleCondLevel(input, current, selection);
+    default:
+      return stay(MENU, current);
+  }
+}
+
+module.exports = { handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU };
