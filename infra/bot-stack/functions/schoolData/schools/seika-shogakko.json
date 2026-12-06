@@ -91,5 +91,6 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%B2%BE%E8%8F%AF%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%B2%BE%E8%8F%AF%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJM4xBogVcGGARI-W4bOfxvQU",
+  "placeId": "ChIJM4xBogVcGGARI-W4bOfxvQU"
 }

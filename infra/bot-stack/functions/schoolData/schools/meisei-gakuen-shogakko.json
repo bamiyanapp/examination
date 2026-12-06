@@ -62,5 +62,6 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%98%8E%E6%98%9F%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%98%8E%E6%98%9F%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ6dLN8TDuGGARcvlJgGKKjCM",
+  "placeId": "ChIJ6dLN8TDuGGARcvlJgGKKjCM"
 }
