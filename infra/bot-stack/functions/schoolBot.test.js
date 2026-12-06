@@ -132,6 +132,13 @@ describe("条件を聞く", () => {
     expect(none.reply).toContain("使いません");
   });
 
+  it("「どちらでもよい」で、その条件を使わない（以前の「スキップ」も受け付ける）", () => {
+    expect(send("どちらでもよい", atQuestion(0)).state.skipped).toContain("commuteTime");
+    expect(send("スキップ", atQuestion(0)).state.skipped).toContain("commuteTime");
+    expect(send("どちらでもよい", atQuestion(keyIndex("schoolBus"))).state.skipped).toContain("schoolBus");
+    expect(send("どちらでもよい", { ...idle, step: "gender" }).patch).toBeNull();
+  });
+
   it("スクールバスと親子面接は、「なし」を答えとして使う（スキップは「スキップ」）", () => {
     const r = send("ない", atQuestion(keyIndex("parentInterview")));
     expect(r.state.pending).toEqual({ key: "parentInterview", params: { wanted: false } });
@@ -288,7 +295,7 @@ describe("quickReplyChoices（クイックリプライの選択肢）", () => {
   });
 
   it("性別では、女子・男子・スキップ", () => {
-    expect(quickReplyChoices({ step: "gender" })).toEqual(["女子", "男子", "スキップ"]);
+    expect(quickReplyChoices({ step: "gender" })).toEqual(["女子", "男子", "どちらでもよい"]);
   });
 
   it("重み付けでは、必須と希望1〜5", () => {
@@ -297,9 +304,9 @@ describe("quickReplyChoices（クイックリプライの選択肢）", () => {
 
   it("条件の質問ごとに、その質問の選択肢とスキップを出す", () => {
     const index = (key) => QUESTIONS.findIndex((q) => q.key === key);
-    expect(quickReplyChoices({ step: "cond_params", condIndex: index("commuteTime") })).toEqual(["30", "45", "60", "90", "スキップ", "メニュー"]);
-    expect(quickReplyChoices({ step: "cond_params", condIndex: index("establishment") })).toEqual(["国立", "私立", "公立", "スキップ", "メニュー"]);
-    expect(quickReplyChoices({ step: "cond_params", condIndex: index("parentInterview") })).toEqual(["ある", "ない", "スキップ", "メニュー"]);
+    expect(quickReplyChoices({ step: "cond_params", condIndex: index("commuteTime") })).toEqual(["30", "45", "60", "90", "どちらでもよい", "メニュー"]);
+    expect(quickReplyChoices({ step: "cond_params", condIndex: index("establishment") })).toEqual(["国立", "私立", "公立", "どちらでもよい", "メニュー"]);
+    expect(quickReplyChoices({ step: "cond_params", condIndex: index("parentInterview") })).toEqual(["ある", "ない", "どちらでもよい", "メニュー"]);
   });
 
   it("どの状態でも、LINEの上限（13個）以内で、各ボタンの言葉は、その質問の入力として受け付けられる", () => {
@@ -307,7 +314,7 @@ describe("quickReplyChoices（クイックリプライの選択肢）", () => {
       const choices = quickReplyChoices({ step: "cond_params", condIndex });
       expect(choices.length).toBeLessThanOrEqual(13);
       for (const text of choices) {
-        if (["スキップ", "メニュー"].includes(text)) continue;
+        if (["どちらでもよい", "メニュー"].includes(text)) continue;
         expect(QUESTIONS[condIndex].parse(text).error).toBeUndefined();
       }
     }

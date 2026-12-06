@@ -9,9 +9,11 @@ const { ValidationError, validateStation, validateGender } = require("./schoolSe
 const { PHILOSOPHY_TAGS, EXAMS } = require("./schoolData/schema");
 const { scoreSchools, DEFAULT_WEIGHT, MIN_WEIGHT, MAX_WEIGHT } = require("./schoolData/scoring");
 
-const SKIP_PATTERN = /^(スキップ|skip|なし|不要|使わない)$/i;
-// 「なし」「不要」を、答えとして使う質問（スクールバス・親子面接）では、「スキップ」だけをスキップとみなす
-const STRICT_SKIP_PATTERN = /^(スキップ|skip)$/i;
+// 条件を使わないときの答え。画面・ボタンでは「どちらでもよい」に統一する。以前の言い方（スキップ等）も、受け付ける
+const ANY = "どちらでもよい";
+const SKIP_PATTERN = /^(どちらでもよい|スキップ|skip|なし|不要|使わない)$/i;
+// 「なし」「不要」を、答えとして使う質問（スクールバス・親子面接）では、「どちらでもよい」（とスキップ）だけを、使わない答えとみなす
+const STRICT_SKIP_PATTERN = /^(どちらでもよい|スキップ|skip)$/i;
 const STRICT_SKIP_KEYS = new Set(["schoolBus", "parentInterview"]);
 const YES_PATTERN = /^(はい|ok|うん|ある|あり|必要)$/i;
 const NO_PATTERN = /^(いいえ|ない|なし|不要)$/i;
@@ -61,7 +63,7 @@ const QUESTIONS = [
   {
     key: "schoolBus",
     ask: () => "スクールバスのある学校がよいですか？（はい）",
-    parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「スキップ」を送ってください。" }),
+    parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「どちらでもよい」を送ってください。" }),
   },
   {
     key: "establishment",
@@ -99,7 +101,7 @@ const QUESTIONS = [
   {
     key: "juniorHighExamSupport",
     ask: () => "中学受験のサポートがある学校がよいですか？（はい）",
-    parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「スキップ」を送ってください。" }),
+    parse: (text) => (YES_PATTERN.test(text) ? { params: { wanted: true } } : { error: "「はい」か「どちらでもよい」を送ってください。" }),
   },
   {
     key: "examsExclude",
@@ -247,7 +249,7 @@ function askNext(state, selection, prefix = "") {
     return stay(`${prefix}条件がそろいました。「結果」と送ると、上位3校を表示します。`, base({ ...state, step: "menu", pending: null }));
   }
   const next = base({ ...state, step: "cond_params", condIndex: index, pending: null });
-  return stay(`${prefix}【${index + 1}/${QUESTIONS.length}】${QUESTIONS[index].ask()}\n（使わない条件は「スキップ」）`, next);
+  return stay(`${prefix}【${index + 1}/${QUESTIONS.length}】${QUESTIONS[index].ask()}\n（こだわらない条件は「どちらでもよい」）`, next);
 }
 
 function startConditions(state, selection) {
@@ -308,7 +310,7 @@ function handleStation(text, state, selection) {
     const nearestStation = validateStation(text);
     if (!nearestStation) return stay("最寄駅の駅名だけを送ってください。（例: 成城学園前）", state);
     const next = base({ ...state, step: "gender" });
-    return stay(`最寄駅を「${nearestStation}」に登録しました。\n子どもの性別を教えてください。（女子／男子。内部進学の判定に使います。不要なら「スキップ」）`, next, { patch: { nearestStation } });
+    return stay(`最寄駅を「${nearestStation}」に登録しました。\n子どもの性別を教えてください。（女子／男子。内部進学の判定に使います。不要なら「どちらでもよい」）`, next, { patch: { nearestStation } });
   } catch (error) {
     if (error instanceof ValidationError) return stay(error.message, state);
     throw error;
@@ -321,7 +323,7 @@ function handleGender(text, state, selection) {
     const gender = validateGender(text);
     return { ...askNext(base({ ...state, step: "menu" }), selection, `子どもの性別を「${gender}」に登録しました。\n`), patch: { gender } };
   } catch (error) {
-    if (error instanceof ValidationError) return stay("「女子」「男子」のどちらかを送ってください。（不要なら「スキップ」）", state);
+    if (error instanceof ValidationError) return stay("「女子」「男子」のどちらかを送ってください。（不要なら「どちらでもよい」）", state);
     throw error;
   }
 }
@@ -387,12 +389,12 @@ function quickReplyChoices(state) {
     case "station":
       return [];
     case "gender":
-      return ["女子", "男子", "スキップ"];
+      return ["女子", "男子", ANY];
     case "cond_level":
       return [...LEVEL_CHOICES, "メニュー"];
     case "cond_params": {
       const question = QUESTIONS[state.condIndex];
-      return question ? [...(CHOICES_BY_KEY[question.key] ?? []), "スキップ", "メニュー"] : [];
+      return question ? [...(CHOICES_BY_KEY[question.key] ?? []), ANY, "メニュー"] : [];
     }
     default:
       return MENU_CHOICES;
