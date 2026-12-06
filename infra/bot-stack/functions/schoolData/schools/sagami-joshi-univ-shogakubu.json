@@ -68,5 +68,6 @@
     "credit": "相模女子大学小学部公式サイト",
     "checkedAt": "2026-12-06"
   },
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%9B%B8%E6%A8%A1%E5%A5%B3%E5%AD%90%E5%A4%A7%E5%AD%A6%E5%B0%8F%E5%AD%A6%E9%83%A8"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%9B%B8%E6%A8%A1%E5%A5%B3%E5%AD%90%E5%A4%A7%E5%AD%A6%E5%B0%8F%E5%AD%A6%E9%83%A8&query_place_id=ChIJ-cGfyb_-GGARaSACoPpL7UU",
+  "placeId": "ChIJ-cGfyb_-GGARaSACoPpL7UU"
 }
