@@ -24,6 +24,7 @@ const { saveQuestion, queryQuestionsByTargetPerson, applyReconciliationResults }
 // 小学校選びサポート（examination#825・#833）。会話の中身は schoolBot.js、保存・概算は schoolBotRunner.js
 const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner");
 // 「メニュー」のボタン（examination#860）
+const { recordIo } = require("./ioLog");
 const { MENU_KEYWORD, MENU_REPLY, PRACTICE_ROLE_CHOICES, toMessages } = require("./lineMenu");
 
 // LINEはbotとのトーク画面のみで完結する体験を期待されやすく、案内メッセージに
@@ -61,6 +62,18 @@ function replyMessage(replyToken, reply) {
     { Authorization: `Bearer ${config.lineChannelAccessToken}` },
     { replyToken, messages: toMessages(reply) }
   );
+}
+
+// 入出力の履歴に残すアカウント。連携済みはメール、未連携はLINEのユーザーID
+function accountOf(linkedEmail, lineUserId) {
+  return linkedEmail || lineUserId;
+}
+
+// 返信（文字列、または{text, ...}）を、履歴に残す文字列にする。カード（flex）は、代替テキストを添える
+function replyToText(reply) {
+  if (typeof reply === "string") return reply;
+  const card = reply.flex?.altText ? `\n[カード] ${reply.flex.altText}` : "";
+  return `${reply.text ?? ""}${card}`;
 }
 
 async function getSession(lineUserId) {
@@ -356,8 +369,10 @@ async function handleUnlinkedMessage(lineUserId, text) {
   );
 }
 
-async function handleTextMessage(lineUserId, text) {
+async function handleTextMessage(lineUserId, text, ctx = {}) {
   const linkedEmail = await getLinkedEmail(lineUserId);
+  // 入出力の履歴（examination#930）のアカウント。連携済みはメール、未連携はLINEのユーザーID
+  ctx.account = accountOf(linkedEmail, lineUserId);
   if (!linkedEmail) {
     return handleUnlinkedMessage(lineUserId, text);
   }
@@ -438,8 +453,12 @@ exports.handler = async (event) => {
     if (!lineUserId || !replyToken) continue;
 
     try {
-      const replyText = await handleTextMessage(lineUserId, lineEvent.message.text.trim());
+      const input = lineEvent.message.text.trim();
+      const ctx = {};
+      const replyText = await handleTextMessage(lineUserId, input, ctx);
       await replyMessage(replyToken, replyText);
+      // 入出力の履歴（examination#930）。失敗しても、返信は済んでいる（recordIoは例外にしない）
+      await recordIo({ account: ctx.account || lineUserId, channel: "line", input, output: replyToText(replyText) });
     } catch (error) {
       console.error("Failed to handle LINE event", error);
       try {

@@ -7,6 +7,7 @@ const {
   parseDualReply,
   summarizeMockInterview,
 } = require("./geminiConversation");
+const { recordIo } = require("./ioLog");
 const { verifyBearerEmail } = require("./apiAuth");
 const { hasMeaningfulContent, saveMockInterviewSummary } = require("./mockInterviews");
 const { getFamilyProfile } = require("./familyProfile");
@@ -130,6 +131,9 @@ exports.handler = async (event) => {
   const updatedHistory = userMessage
     ? [...history, { role: "user", content: userMessage }, { role: "assistant", content: textReply }]
     : [...history, { role: "assistant", content: textReply }];
+
+  // 入出力の履歴（examination#930）。開始時（利用者の発言なし）は、その旨を入力へ残す。失敗しても、返信は返す
+  await recordIo({ account: email, channel: "voice", input: userMessage || "（会話の開始）", output: voice });
 
   return jsonResponse(200, { reply: voice, history: updatedHistory });
 };

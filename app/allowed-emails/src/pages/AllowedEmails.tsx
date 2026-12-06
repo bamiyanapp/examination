@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import IoLogSection from "./IoLogSection.tsx";
 
 interface EmailEntry {
   email: string;
@@ -171,6 +172,7 @@ export default function AllowedEmails() {
           追加
         </button>
       </form>
+      <IoLogSection />
     </main>
   );
 }
