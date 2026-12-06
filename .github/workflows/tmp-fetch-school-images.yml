@@ -17,6 +17,7 @@ jobs:
           node-version: "24"
       - name: 各校の公式サイトの候補から、og:imageを調べる
         run: |
+          mkdir -p images
           cat > fetch.mjs <<'JS'
           const CANDIDATES = {
             "bunkyo-univ-fuzoku-shogakko": ["https://www.bunkyo.ac.jp/ps/"],
@@ -78,6 +79,11 @@ jobs:
                   row.imageType = img.headers.get("content-type");
                   const buf = img.ok ? Buffer.from(await img.arrayBuffer()) : Buffer.alloc(0);
                   row.imageBytes = buf.length;
+                  // 見た目の確認用に、一時的に保存する（アーティファクト。リポジトリには入れない）
+                  if (buf.length > 0 && buf.length <= 1048576) {
+                    const ext = (row.imageType ?? "").includes("png") ? "png" : "jpg";
+                    (await import("node:fs")).writeFileSync(`images/${id}.${ext}`, buf);
+                  }
                 }
               } catch (error) {
                 row.error = String(error.cause?.code ?? error.message).slice(0, 80);
@@ -88,3 +94,8 @@ jobs:
           }
           JS
           node fetch.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: school-images
+          path: images
+          retention-days: 1
