@@ -1,3 +1,10 @@
+# [1.76.0](https://github.com/bamiyanapp/examination/compare/v1.75.0...v1.76.0) (2026-12-06)
+
+
+### Features
+
+* **bot-stack:** 学校データを6校分拡充する（2回目） ([#845](https://github.com/bamiyanapp/examination/issues/845)) ([24276d3](https://github.com/bamiyanapp/examination/commit/24276d30b1756fbc3b872068db4908ff5f941d27)), closes [#835](https://github.com/bamiyanapp/examination/issues/835)
+
 # [1.75.0](https://github.com/bamiyanapp/examination/compare/v1.74.0...v1.75.0) (2026-12-06)
 
 
