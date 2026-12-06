@@ -476,7 +476,7 @@ jobs:
         env:
           # Googleマップ（Routes API）のAPIキー（examination#884）。未設定でも、デプロイは止まらない
           # （通学時間の概算は、AIだけになる）。リポジトリのSecretsへ登録する
-          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || secrets.GEMINI_API_KEY }}
 
       # knowledge/education/mock-interviews.mdの既存記録をDynamoDBへ一度きり移行する
       # （examination#93）。familySlug・createdAt・roleから決定的なsessionIdを生成する
