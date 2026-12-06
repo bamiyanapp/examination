@@ -1,3 +1,10 @@
+## [1.71.1](https://github.com/bamiyanapp/examination/compare/v1.71.0...v1.71.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **e2e:** 失敗したテストの理由を出すjsonレポーターを足す ([#827](https://github.com/bamiyanapp/examination/issues/827)) ([0833eaf](https://github.com/bamiyanapp/examination/commit/0833eafdac89d3cb7eb4008aa26c06c9b037a853)), closes [#826](https://github.com/bamiyanapp/examination/issues/826)
+
 # [1.71.0](https://github.com/bamiyanapp/examination/compare/v1.70.0...v1.71.0) (2026-12-06)
 
 
