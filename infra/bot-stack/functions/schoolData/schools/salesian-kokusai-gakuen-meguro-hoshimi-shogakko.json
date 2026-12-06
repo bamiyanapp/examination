@@ -58,5 +58,11 @@
         "life"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://www.meguroseibisho.ed.jp/common/img/ogp.jpg",
+    "pageUrl": "https://www.meguroseibisho.ed.jp/",
+    "credit": "サレジアン国際学園目黒星美小学校公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }

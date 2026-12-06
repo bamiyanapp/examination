@@ -96,5 +96,11 @@
         "progression"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://elementaryschool.shinagawa-shouei.ac.jp/wordpress/wp-content/themes/shouei-el/assets/img/shared/ogp.jpg",
+    "pageUrl": "https://elementaryschool.shinagawa-shouei.ac.jp/",
+    "credit": "品川翔英小学校公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }

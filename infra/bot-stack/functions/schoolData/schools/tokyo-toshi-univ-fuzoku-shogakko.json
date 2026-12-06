@@ -87,5 +87,11 @@
         "progression"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://www.tcu-elementary.ed.jp/img/ogp.png",
+    "pageUrl": "https://www.tcu-elementary.ed.jp/",
+    "credit": "東京都市大学付属小学校公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }

@@ -90,5 +90,11 @@
         "life"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://www.senzoku.ed.jp/wp-content/uploads/2026/04/OGP.jpg",
+    "pageUrl": "https://www.senzoku.ed.jp/",
+    "credit": "洗足学園小学校公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }

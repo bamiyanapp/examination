@@ -128,5 +128,11 @@
         "progression"
       ]
     }
-  ]
+  ],
+  "image": {
+    "url": "https://kunimoto.ac.jp/primary/wp-content/themes/kunimoto_primary/images/og.jpg",
+    "pageUrl": "https://kunimoto.ac.jp/primary/",
+    "credit": "国本小学校公式サイト",
+    "checkedAt": "2026-12-06"
+  }
 }
