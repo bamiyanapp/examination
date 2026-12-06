@@ -1,6 +1,6 @@
 "use strict";
 
-const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection } = require("./schoolSelection");
+const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection, prependResult } = require("./schoolSelection");
 const { loadSchools } = require("./schoolData");
 const { handleSchoolMessage, quickReplyChoices } = require("./schoolBot");
 const { runCommuteEstimate } = require("./commuteEstimateRunner");
@@ -56,6 +56,17 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
       throw error;
     }
     await saveSchoolSelection({ familySlug, ...current, updatedBy: email });
+  }
+
+  // 「結果」を出したときは、結果を保存する（アプリの画面から見られる。examination#919）。保存に失敗しても、返信は返す
+  if (turn.snapshot) {
+    try {
+      const results = prependResult(current.results, { computedAt: new Date().toISOString(), ...turn.snapshot });
+      current = { ...current, results };
+      await saveSchoolSelection({ familySlug, ...current, updatedBy: email });
+    } catch (error) {
+      console.error("Failed to save school result history", error);
+    }
   }
 
   if (turn.action === "estimate") {

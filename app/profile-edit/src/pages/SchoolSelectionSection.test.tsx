@@ -57,4 +57,42 @@ describe("SchoolSelectionSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "条件を保存する" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("駅名だけを入力してください"));
   });
+
+  it("shows the saved recommendation results and switches to a past one (examination#919)", async () => {
+    const school = (name: string, score: number) => ({
+      schoolId: name,
+      name,
+      score,
+      coverage: 1,
+      unknownMust: ["通学時間"],
+      commute: { minutes: 35, status: "地図で算出" },
+      breakdown: [{ label: "共学", kind: "want", status: "met", points: 3 }],
+    });
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        nearestStation: "立川",
+        conditions: [],
+        results: [
+          { computedAt: "2026-12-06T03:00:00.000Z", nearestStation: "立川", conditions: ["必須 通学時間: 40分以内"], top3: [school("新しい学校", 9)], excluded: [{ name: "外れた学校", reasons: ["設置形態"] }] },
+          { computedAt: "2026-12-05T03:00:00.000Z", nearestStation: "立川", conditions: [], top3: [school("古い学校", 5)], excluded: [] },
+        ],
+      }),
+    });
+    render(<SchoolSelectionSection getToken={getToken} />);
+    await waitFor(() => expect(screen.getByText(/1位 新しい学校/)).toBeInTheDocument());
+    expect(screen.getByText(/9点/)).toBeInTheDocument();
+    expect(screen.getByText(/通学時間: 約35分（地図で算出）/)).toBeInTheDocument();
+    expect(screen.getByText(/必須のうち未確認: 通学時間/)).toBeInTheDocument();
+    expect(screen.getByText(/外れた学校（設置形態）/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("過去の結果:"), { target: { value: "1" } });
+    expect(screen.getByText(/1位 古い学校/)).toBeInTheDocument();
+    expect(screen.queryByText(/1位 新しい学校/)).not.toBeInTheDocument();
+  });
+
+  it("explains how to get results when none are saved yet", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ conditions: [] }) });
+    render(<SchoolSelectionSection getToken={getToken} />);
+    await waitFor(() => expect(screen.getByText(/まだ結果がありません/)).toBeInTheDocument());
+  });
 });

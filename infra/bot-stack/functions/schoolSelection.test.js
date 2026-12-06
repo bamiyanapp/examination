@@ -9,6 +9,8 @@ import {
   validateCommute,
   getSchoolSelection,
   saveSchoolSelection,
+  prependResult,
+  MAX_RESULTS,
   toCommuteMinutes,
 } from "./schoolSelection.js";
 
@@ -107,7 +109,7 @@ describe("validateCommute", () => {
 describe("getSchoolSelection", () => {
   it("未保存なら、空の既定値を返す", async () => {
     ddbMock.on(GetItemCommand).resolves({});
-    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "", gender: null, conditions: [], commute: {}, updatedAt: "" });
+    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], updatedAt: "" });
   });
 
   it("保存済みの値を返す", async () => {
@@ -132,7 +134,7 @@ describe("getSchoolSelection", () => {
     ddbMock.on(GetItemCommand).resolves({
       Item: { nearestStation: { S: "喜多見" }, conditionsJson: { S: "{broken" }, commuteJson: { S: "" }, gender: { S: "不明" } },
     });
-    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "喜多見", gender: null, conditions: [], commute: {}, updatedAt: "" });
+    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "喜多見", gender: null, conditions: [], commute: {}, results: [], updatedAt: "" });
   });
 });
 
@@ -166,6 +168,36 @@ describe("saveSchoolSelection", () => {
     expect(item.gender.S).toBe("");
     expect(item.conditionsJson.S).toBe("[]");
     expect(item.commuteJson.S).toBe("{}");
+    expect(item.resultsJson.S).toBe("[]");
+  });
+
+  it("結果の履歴を、他の項目の更新でも、引き継いで保存する（履歴が消えない。examination#919）", async () => {
+    ddbMock.on(PutItemCommand).resolves({});
+    const results = [{ computedAt: "2026-12-06T00:00:00.000Z", top3: [] }];
+    await saveSchoolSelection({ familySlug: "tanaka", nearestStation: "喜多見", results });
+    const item = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
+    expect(JSON.parse(item.resultsJson.S)).toEqual(results);
+  });
+});
+
+describe("結果の履歴", () => {
+  it("読み込みで、保存済みの履歴を返す。壊れていれば、空にする", async () => {
+    const results = [{ computedAt: "2026-12-06T00:00:00.000Z", top3: [] }];
+    ddbMock
+      .on(GetItemCommand)
+      .resolvesOnce({ Item: { resultsJson: { S: JSON.stringify(results) } } })
+      .resolvesOnce({ Item: { resultsJson: { S: "{broken" } } });
+    expect((await getSchoolSelection("tanaka")).results).toEqual(results);
+    expect((await getSchoolSelection("tanaka")).results).toEqual([]);
+  });
+
+  it("新しい結果を先頭へ足し、直近の件数だけ残す（古いものは押し出す）", () => {
+    const old = Array.from({ length: MAX_RESULTS }, (_, i) => ({ n: i }));
+    const next = prependResult(old, { n: "new" });
+    expect(next).toHaveLength(MAX_RESULTS);
+    expect(next[0]).toEqual({ n: "new" });
+    expect(next[MAX_RESULTS - 1]).toEqual({ n: MAX_RESULTS - 2 });
+    expect(prependResult(undefined, { n: 1 })).toEqual([{ n: 1 }]);
   });
 });
 

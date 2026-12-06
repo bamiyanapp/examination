@@ -215,6 +215,30 @@ function formatResults({ result, selection }) {
   return lines.join("\n");
 }
 
+// 「結果」を保存する形にする（examination#919）。アプリの画面は、これを読むだけで、再計算しない。
+// 条件・最寄駅は、そのときの値を残す（後で条件を変えても、過去の結果の意味が分かるように）
+function buildResultSnapshot({ result, selection }) {
+  const labelOf = (key) => LABELS[key] ?? key;
+  const commuteOf = (id) => {
+    const entry = selection.commute?.[id];
+    return entry && entry.minutes !== null && entry.minutes !== undefined ? { minutes: entry.minutes, status: entry.status } : null;
+  };
+  return {
+    nearestStation: selection.nearestStation || "",
+    conditions: selection.conditions.map(describeCondition),
+    top3: result.top3.map((e) => ({
+      schoolId: e.schoolId,
+      name: e.name,
+      score: e.score,
+      coverage: e.coverage,
+      unknownMust: e.unknownMust.map(labelOf),
+      commute: commuteOf(e.schoolId),
+      breakdown: e.breakdown.map((b) => ({ label: b.label, kind: b.kind, status: b.status, points: b.points ?? null })),
+    })),
+    excluded: result.excluded.slice(0, 10).map((e) => ({ name: e.name, reasons: e.reasons.map((r) => r.label) })),
+  };
+}
+
 function computeResults({ selection, schools }) {
   const commuteMinutes = Object.fromEntries(Object.entries(selection.commute ?? {}).map(([id, e]) => [id, e.minutes ?? null]));
   return scoreSchools({ schools, conditions: selection.conditions, commuteMinutes, gender: selection.gender });
@@ -234,7 +258,7 @@ function parseLevel(text) {
 
 const LEVEL_PROMPT = `「必須」か「希望」を送ってください。希望は、重みを${MIN_WEIGHT}〜${MAX_WEIGHT}で付けられます。（例: 希望4。数字なしは${DEFAULT_WEIGHT}）`;
 const base = (state) => ({ step: "menu", condIndex: 0, pending: null, skipped: [], ...state });
-const stay = (reply, state, extra = {}) => ({ reply, state, patch: null, action: null, ...extra });
+const stay = (reply, state, extra = {}) => ({ reply, state, patch: null, action: null, snapshot: null, ...extra });
 
 // 次に聞く条件の位置を返す。保存済みの条件と、今回スキップした条件は、聞かない
 function nextQuestionIndex(from, conditions, skipped) {
@@ -300,8 +324,12 @@ function handleCommand(command, state, selection, schools) {
     case "概算":
       if (!selection.nearestStation) return stay("先に最寄駅を登録してください。「最寄駅」と送ってください。", base({ ...state, step: "station" }));
       return stay("通学時間を概算します。少し時間がかかります。", base({ ...state, step: "menu" }), { action: "estimate" });
-    default:
-      return stay(formatResults({ result: computeResults({ selection, schools }), selection }), base({ ...state, step: "menu" }));
+    default: {
+      const result = computeResults({ selection, schools });
+      // 条件が未設定のときは、結果が無いので、保存しない
+      const snapshot = selection.conditions.length > 0 ? buildResultSnapshot({ result, selection }) : null;
+      return stay(formatResults({ result, selection }), base({ ...state, step: "menu" }), { snapshot });
+    }
   }
 }
 
@@ -401,4 +429,4 @@ function quickReplyChoices(state) {
   }
 }
 
-module.exports = { quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU };
+module.exports = { buildResultSnapshot, quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU };
