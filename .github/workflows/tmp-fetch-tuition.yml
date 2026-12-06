@@ -17,17 +17,15 @@ jobs:
       - name: 各校の学費の行を出す
         run: |
           cat > f.mjs <<'JS'
-          const PAGES = {"bunkyo-univ-fuzoku-shogakko": ["https://school.js88.com/scl_e/32131207/"], "caritas-shogakko": ["https://school.js88.com/scl_e/32140460/"], "kokagakuen-shogakko": ["https://school.js88.com/scl_e/32132011/"], "kunimoto-shogakko": ["https://school.js88.com/scl_e/32131274/"], "meisei-gakuen-shogakko": [], "meisei-shogakko": ["https://school.js88.com/scl_e/32131973/"], "morimura-gakuen-shotobu": ["https://school.js88.com/scl_e/32140239/"], "nihon-univ-fujisawa-shogakko": ["https://school.js88.com/scl_e/34041705/"], "sagami-joshi-univ-shogakubu": [], "salesian-kokusai-gakuen-meguro-hoshimi-shogakko": [], "seido-dominico-gakuen-shogakko": ["https://school.js88.com/scl_e/32131279/"], "seijo-gakuen-shotogakko": ["https://school.js88.com/scl_e/32131275/"], "seika-shogakko": ["https://school.js88.com/scl_e/32140044/"], "seimei-gakuen-shotogakko": ["https://school.js88.com/scl_e/32131206/"], "senzoku-gakuen-shogakko": ["https://school.js88.com/scl_e/32140429/"], "shinagawa-shoei-shogakko": ["https://school.js88.com/scl_e/32131118/"], "showa-joshi-univ-fuzoku-showa-shogakko": ["https://school.js88.com/scl_e/32131277/"], "soshin-shogakko": ["https://school.js88.com/scl_e/32140043/"], "st-cecilia-shogakko": ["https://school.js88.com/scl_e/32140778/"], "tamagawa-gakuen-shogakubu": ["https://school.js88.com/scl_e/32132056/"], "teikyo-univ-shogakko": ["https://school.js88.com/scl_e/32500084/"], "toin-gakuen-shogakko": ["https://school.js88.com/scl_e/32140287/"], "toko-gakuen-shogakko": [], "tokyo-toshi-univ-fuzoku-shogakko": ["https://school.js88.com/scl_e/32131276/"], "wako-shogakko": ["https://school.js88.com/scl_e/32131278/"], "wako-tsuruka-shogakko": ["https://school.js88.com/scl_e/32132057/"]};
-          const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<br\s*\/?>|<\/(p|div|li|tr|td|th|dd|dt|h\d)>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ");
+          const PAGES = { "morimura": ["https://school.js88.com/scl_e/32140239/"], "wako-tsuruka": ["https://school.js88.com/scl_e/32132057/"] };
+          const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
           for (const [id, urls] of Object.entries(PAGES)) {
             for (const url of urls) {
-              for (const suffix of ["", "?page=2", "?page=3", "?page=4", "?page=5", "?page=6"]) {
-                try {
-                  const res = await fetch(url + suffix, { headers: { "User-Agent": "Mozilla/5.0 (compatible; examination-tuition-check/1.0)" }, redirect: "follow" });
-                  const text = strip(await res.text());
-                  const lines = text.split("\n").map((l) => l.trim()).filter((l) => /(授業料|施設|入学金|学費|納入金|年額|年間|諸費|教材|制服)/.test(l) && /\d/.test(l) && l.length < 200);
-                  if (lines.length) console.log("TUITION " + JSON.stringify({ id, url: url + suffix, status: res.status, lines: [...new Set(lines)].slice(0, 12) }));
-                } catch (e) { console.log("TUITION " + JSON.stringify({ id, url: url + suffix, error: String(e.message).slice(0, 60) })); }
+              for (const suffix of ["", "?page=2", "?page=3", "?page=4", "?page=5", "?page=6", "?page=7"]) {
+                const res = await fetch(url + suffix, { headers: { "User-Agent": "Mozilla/5.0 (compatible; examination-tuition-check/1.0)" } });
+                const text = strip(await res.text());
+                const hit = text.search(/授業料|学費|納付金|納入金|入学金/);
+                console.log("TUITION " + JSON.stringify({ id, url: url + suffix, status: res.status, len: text.length, hit, ctx: hit >= 0 ? text.slice(Math.max(0, hit - 80), hit + 400) : "" }));
               }
             }
           }
