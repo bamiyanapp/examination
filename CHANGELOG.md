@@ -1,3 +1,10 @@
+# [1.94.0](https://github.com/bamiyanapp/examination/compare/v1.93.0...v1.94.0) (2026-12-06)
+
+
+### Features
+
+* **audit:** ユーザーの入出力を永続化し、管理者だけが画面で全量を見られるようにする ([#931](https://github.com/bamiyanapp/examination/issues/931)) ([8159619](https://github.com/bamiyanapp/examination/commit/815961920af966bb9bae82de824a069e388156d0))
+
 # [1.93.0](https://github.com/bamiyanapp/examination/compare/v1.92.0...v1.93.0) (2026-12-06)
 
 
