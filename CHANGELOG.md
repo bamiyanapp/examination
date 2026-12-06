@@ -1,3 +1,10 @@
+# [1.107.0](https://github.com/bamiyanapp/examination/compare/v1.106.0...v1.107.0) (2026-12-06)
+
+
+### Features
+
+* **school-conditions:** 条件に給食の有無を追加し、条件画面の説明文を整理する ([#984](https://github.com/bamiyanapp/examination/issues/984)) ([ee8ea36](https://github.com/bamiyanapp/examination/commit/ee8ea36fab2f80b5cdf8ef745090916a3bafa3cd)), closes [#983](https://github.com/bamiyanapp/examination/issues/983)
+
 # [1.106.0](https://github.com/bamiyanapp/examination/compare/v1.105.1...v1.106.0) (2026-12-06)
 
 
