@@ -1,3 +1,10 @@
+# [1.100.0](https://github.com/bamiyanapp/examination/compare/v1.99.0...v1.100.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 26校へ、Googleマップのplace_idを足す ([#956](https://github.com/bamiyanapp/examination/issues/956)) ([f2e5ad5](https://github.com/bamiyanapp/examination/commit/f2e5ad5433d365c5c5c7b9a72988867a68020ffe))
+
 # [1.99.0](https://github.com/bamiyanapp/examination/compare/v1.98.0...v1.99.0) (2026-12-06)
 
 
