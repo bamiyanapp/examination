@@ -2,7 +2,7 @@
 
 const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection } = require("./schoolSelection");
 const { loadSchools } = require("./schoolData");
-const { handleSchoolMessage } = require("./schoolBot");
+const { handleSchoolMessage, quickReplyChoices } = require("./schoolBot");
 const { runCommuteEstimate } = require("./commuteEstimateRunner");
 
 // 小学校選びのLINE botの会話を、保存・概算とつなぐ（examination#833）。
@@ -41,7 +41,7 @@ function formatEstimateReply(result, schools) {
 
 /**
  * 学校選びの会話を、1通ぶん進める。
- * @returns {Promise<{reply: string, state: object|null}>} state が null なら、学校選びを終える
+ * @returns {Promise<{reply: string, state: object|null, choices: string[]}>} state が null なら、学校選びを終える。choices は、クイックリプライの選択肢
  */
 async function runSchoolConversation({ text, state, email, familySlug, callModel, mapsResolver, schools = loadSchools() }) {
   const selection = await getSchoolSelection(familySlug);
@@ -52,7 +52,7 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
     try {
       current = applyChanges(selection, turn.patch);
     } catch (error) {
-      if (error instanceof ValidationError) return { reply: error.message, state: turn.state };
+      if (error instanceof ValidationError) return { reply: error.message, state: turn.state, choices: quickReplyChoices(turn.state) };
       throw error;
     }
     await saveSchoolSelection({ familySlug, ...current, updatedBy: email });
@@ -60,9 +60,9 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
 
   if (turn.action === "estimate") {
     const result = await runCommuteEstimate({ selection: current, familySlug, email, schools, callModel, mapsResolver });
-    return { reply: formatEstimateReply(result, schools), state: turn.state };
+    return { reply: formatEstimateReply(result, schools), state: turn.state, choices: quickReplyChoices(turn.state) };
   }
-  return { reply: turn.reply, state: turn.state };
+  return { reply: turn.reply, state: turn.state, choices: quickReplyChoices(turn.state) };
 }
 
 module.exports = { SCHOOL_BOT_KEYWORD, runSchoolConversation, formatEstimateReply };

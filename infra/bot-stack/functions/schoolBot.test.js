@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU } from "./schoolBot.js";
+import { quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU } from "./schoolBot.js";
 
 const GROUPS = {
   basic: { establishment: null, coeducation: null, religion: null },
@@ -271,5 +271,45 @@ describe("describeCondition", () => {
     expect(texts[4]).toContain("別学");
     expect(texts[9]).toContain("ない");
     expect(texts.every((t) => !t.includes("undefined"))).toBe(true);
+  });
+});
+
+describe("quickReplyChoices（クイックリプライの選択肢）", () => {
+  it("会話がないときは、選択肢なし", () => {
+    expect(quickReplyChoices(null)).toEqual([]);
+  });
+
+  it("メニューでは、各コマンドを出す", () => {
+    expect(quickReplyChoices({ step: "menu" })).toEqual(["条件", "結果", "概算", "最寄駅", "設定", "終了"]);
+  });
+
+  it("最寄駅の入力（自由入力）では、選択肢なし", () => {
+    expect(quickReplyChoices({ step: "station" })).toEqual([]);
+  });
+
+  it("性別では、女子・男子・スキップ", () => {
+    expect(quickReplyChoices({ step: "gender" })).toEqual(["女子", "男子", "スキップ"]);
+  });
+
+  it("重み付けでは、必須と希望1〜5", () => {
+    expect(quickReplyChoices({ step: "cond_level" })).toEqual(["必須", "希望1", "希望2", "希望3", "希望4", "希望5", "メニュー"]);
+  });
+
+  it("条件の質問ごとに、その質問の選択肢とスキップを出す", () => {
+    const index = (key) => QUESTIONS.findIndex((q) => q.key === key);
+    expect(quickReplyChoices({ step: "cond_params", condIndex: index("commuteTime") })).toEqual(["30", "45", "60", "90", "スキップ", "メニュー"]);
+    expect(quickReplyChoices({ step: "cond_params", condIndex: index("establishment") })).toEqual(["国立", "私立", "公立", "スキップ", "メニュー"]);
+    expect(quickReplyChoices({ step: "cond_params", condIndex: index("parentInterview") })).toEqual(["ある", "ない", "スキップ", "メニュー"]);
+  });
+
+  it("どの状態でも、LINEの上限（13個）以内で、各ボタンの言葉は、その質問の入力として受け付けられる", () => {
+    for (let condIndex = 0; condIndex < QUESTIONS.length; condIndex += 1) {
+      const choices = quickReplyChoices({ step: "cond_params", condIndex });
+      expect(choices.length).toBeLessThanOrEqual(13);
+      for (const text of choices) {
+        if (["スキップ", "メニュー"].includes(text)) continue;
+        expect(QUESTIONS[condIndex].parse(text).error).toBeUndefined();
+      }
+    }
   });
 });

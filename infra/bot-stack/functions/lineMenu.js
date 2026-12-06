@@ -28,9 +28,24 @@ function menuQuickReply() {
   };
 }
 
-// 返信の値（文字列、またはMENU_REPLY）から、LINEのメッセージオブジェクトを作る
+// 選択肢（ボタンの文言＝送られる言葉）から、クイックリプライを作る。LINEの制約: 最大13個・ラベル20文字まで
+const MAX_QUICK_REPLY_ITEMS = 13;
+const MAX_QUICK_REPLY_LABEL = 20;
+function choicesQuickReply(choices) {
+  return {
+    items: choices.slice(0, MAX_QUICK_REPLY_ITEMS).map((text) => ({
+      type: "action",
+      action: { type: "message", label: text.slice(0, MAX_QUICK_REPLY_LABEL), text },
+    })),
+  };
+}
+
+// 返信の値（文字列、MENU_REPLY、または{text, choices}）から、LINEのメッセージオブジェクトを作る
 function toMessage(reply) {
   if (typeof reply === "string") return { type: "text", text: reply };
+  if (Array.isArray(reply.choices) && reply.choices.length > 0) {
+    return { type: "text", text: reply.text, quickReply: choicesQuickReply(reply.choices) };
+  }
   return { type: "text", text: reply.text, ...(reply.menu ? { quickReply: menuQuickReply() } : {}) };
 }
 
