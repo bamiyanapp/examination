@@ -1,3 +1,10 @@
+# [1.92.0](https://github.com/bamiyanapp/examination/compare/v1.91.0...v1.92.0) (2026-12-06)
+
+
+### Features
+
+* **school-selection:** 結果をカード形式（画像つき）で出す。開始時に前回の結果を出す ([#924](https://github.com/bamiyanapp/examination/issues/924)) ([76d5463](https://github.com/bamiyanapp/examination/commit/76d5463d9c03fdc89c2b524ba203da294d2dd3a3))
+
 # [1.91.0](https://github.com/bamiyanapp/examination/compare/v1.90.0...v1.91.0) (2026-12-06)
 
 
