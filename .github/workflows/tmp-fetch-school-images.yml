@@ -94,8 +94,6 @@ jobs:
           }
           JS
           node fetch.mjs | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: school-images
-          path: images
-          retention-days: 1
+      - name: 見た目の確認用に、画像をbase64でログへ出す（確認後、このworkflowごと削除する）
+        run: |
+          for f in images/*; do echo "IMGDATA $(basename "$f") $(base64 -w0 "$f")"; done
