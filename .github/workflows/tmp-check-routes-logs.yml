@@ -18,9 +18,9 @@ jobs:
           aws-region: us-east-1
       - name: Routes APIの失敗ログを出す（キーは伏せる）
         run: |
-          START=$(( ($(date +%s) - 7200) * 1000 ))
+          START=$(( ($(date +%s) - 1800) * 1000 ))
           for fn in lineWebhook schoolCommuteEstimateApi; do
-            echo "=== $fn（直近2時間）" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "=== $fn（直近30分）" | tee -a "$GITHUB_STEP_SUMMARY"
             aws logs filter-log-events --log-group-name "/aws/lambda/examination-bot-prod-$fn" --region us-east-1 \
               --start-time "$START" --filter-pattern '?"Routes API failed" ?"AI estimate failed"' \
               --query 'events[].message' --output text 2>&1 \
