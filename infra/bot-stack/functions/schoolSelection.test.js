@@ -212,6 +212,32 @@ describe("toCommuteMinutes", () => {
   });
 });
 
+describe("誘導つきの診断の保存（examination#996）", () => {
+  const empty = { nearestStation: "", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null } };
+  const input = { answers: { "s-home": "a", "s-exam": "unknown" }, rephrased: { "s-exam": true }, order: ["s-home", "s-exam"], reactions: { "c-arts": "love" }, profile: { importance: { stem: 999 } } };
+
+  it("回答・反応を検証し、プロフィールは、サーバー側で導出して保存する形にする。診断が無いときは、項目を持たない", () => {
+    expect(applyChanges(empty, { nearestStation: "喜多見" }).values).toEqual({ parent: null, child: null });
+    const next = applyChanges(empty, { values: { diagnosis: input } });
+    expect(next.values.diagnosis.answers).toEqual({ "s-home": "a", "s-exam": "unknown" });
+    expect(next.values.diagnosis.profile.importance.stem).toBeLessThanOrEqual(100);
+    expect(next.values.diagnosis.profile.confidence.arts).toBe("mid");
+    expect(next.values.parent).toBeNull();
+  });
+
+  it("diagnosisを渡さなければ、保存済みを保つ（parentだけの更新で、消えない）。nullを渡すと、消す", () => {
+    const saved = applyChanges(empty, { values: { diagnosis: input } });
+    expect(applyChanges(saved, { values: { parent: null } }).values.diagnosis).toEqual(saved.values.diagnosis);
+    expect(applyChanges(saved, { nearestStation: "喜多見" }).values.diagnosis).toEqual(saved.values.diagnosis);
+    expect(applyChanges(saved, { values: { diagnosis: null } }).values).toEqual({ parent: null, child: null });
+  });
+
+  it("不正な診断は、ValidationError（APIは400）", () => {
+    expect(() => applyChanges(empty, { values: { diagnosis: { answers: { "s-home": "z" } } } })).toThrow(ValidationError);
+    expect(() => applyChanges(empty, { values: { diagnosis: [] } })).toThrow(ValidationError);
+  });
+});
+
 describe("価値観診断の保存（examination#940）", () => {
   const empty = { nearestStation: "", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null } };
 
