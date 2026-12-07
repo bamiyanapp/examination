@@ -1,3 +1,10 @@
+# [1.112.0](https://github.com/bamiyanapp/examination/compare/v1.111.0...v1.112.0) (2026-12-07)
+
+
+### Features
+
+* **school-selection:** 価値観診断と学校の相性評価を追加する（段階3） ([#1009](https://github.com/bamiyanapp/examination/issues/1009)) ([395abed](https://github.com/bamiyanapp/examination/commit/395abed5ae9872464d1d0295268da8dc569c885b)), closes [#944](https://github.com/bamiyanapp/examination/issues/944)
+
 # [1.111.0](https://github.com/bamiyanapp/examination/compare/v1.110.0...v1.111.0) (2026-12-07)
 
 
