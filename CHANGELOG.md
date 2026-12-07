@@ -1,3 +1,10 @@
+# [1.111.0](https://github.com/bamiyanapp/examination/compare/v1.110.0...v1.111.0) (2026-12-07)
+
+
+### Features
+
+* **line-bot:** 価値観診断のLINEフローを追加する（段階2） ([#1004](https://github.com/bamiyanapp/examination/issues/1004)) ([1f603d5](https://github.com/bamiyanapp/examination/commit/1f603d5ef4ddb35e489a4a780a49463e22be5be7)), closes [#941](https://github.com/bamiyanapp/examination/issues/941)
+
 # [1.110.0](https://github.com/bamiyanapp/examination/compare/v1.109.0...v1.110.0) (2026-12-07)
 
 
