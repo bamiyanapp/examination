@@ -34,7 +34,7 @@ flowchart TD
 
 </details>
 
-![現状の実装 (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-1.png)
+![現状の実装 (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-1.png?374e9839710f6214f33a4f0d7172b225697d9040)
 
 ## 決まったこと
 
@@ -83,7 +83,7 @@ flowchart TD
 
 </details>
 
-![全体の流れ (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-2.png)
+![全体の流れ (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-2.png?374e9839710f6214f33a4f0d7172b225697d9040)
 
 ## 1問ごとの扱い
 
@@ -110,7 +110,7 @@ flowchart TD
 
 </details>
 
-![1問ごとの扱い (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-3.png)
+![1問ごとの扱い (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-3.png?374e9839710f6214f33a4f0d7172b225697d9040)
 
 ## 確信度と使い方
 
@@ -147,7 +147,7 @@ flowchart TD
 
 </details>
 
-![結果と反応ループ (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-4.png)
+![結果と反応ループ (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-4.png?374e9839710f6214f33a4f0d7172b225697d9040)
 
 ## 段階
 
