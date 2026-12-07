@@ -41,7 +41,7 @@ flowchart TD
 
 </details>
 
-![現状の実装 (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-1.png?374e9839710f6214f33a4f0d7172b225697d9040)
+![現状の実装 (rendered)](https://raw.githubusercontent.com/bamiyanapp/examination/docs-diagrams/latest/values-diagnosis-design-1.png?b7a7b2eca416fb066492df2a9621729d23454ee3)
 
 ## 決まったこと
 
