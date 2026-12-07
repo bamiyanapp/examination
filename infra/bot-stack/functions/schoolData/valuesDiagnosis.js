@@ -16,6 +16,7 @@ const MAX_NOTE_LENGTH = 300;
 
 // 確信度。大きいほど、確からしい
 const CONFIDENCE_RANK = { unknown: 0, low: 1, mid: 2, high: 3 };
+const isConfident = (confidence) => CONFIDENCE_RANK[confidence] >= CONFIDENCE_RANK.mid;
 
 const opt = (id, label, weights) => ({ id, label, weights });
 // 場面の質問（STEP 1）。weights は、その選択が、どの領域を、どれだけ重視する方向か（負は、重視しない方向）。
@@ -124,7 +125,11 @@ const REACTIONS = [...Object.keys(REACTION_FACTORS), UNKNOWN];
 
 class DiagnosisError extends Error {}
 
-const emptyDiagnosis = () => ({ childNote: null, answers: {}, rephrased: {}, order: [], reactions: {}, reactionOrder: [] });
+// adjust: 利用者が、要約を見て「強く／弱く」と直した量（領域ごとに -2〜2）。levels: 確定した Must / Want / Avoid
+const emptyDiagnosis = () => ({ childNote: null, answers: {}, rephrased: {}, order: [], reactions: {}, reactionOrder: [], adjust: {}, levels: {} });
+const MAX_ADJUST = 2;
+const ADJUST_STEP = 15;
+const LEVELS = ["must", "want", "avoid"];
 
 const scenarioOf = (id) => SCENARIOS.find((s) => s.id === id);
 const cardOf = (id) => CARDS.find((c) => c.id === id);
@@ -170,6 +175,14 @@ function passedOver(scenario, chosen, key) {
   return -0.5 * Math.sign(others);
 }
 
+// 要約を見た利用者の調整。「強く」は+1、「弱く」は-1。上限は、±2
+function recordAdjust(state, key, delta) {
+  if (!CATEGORY_KEYS.includes(key)) throw new DiagnosisError(`未知の領域です（${key}）`);
+  if (delta !== 1 && delta !== -1) throw new DiagnosisError("調整は、強く（+1）か弱く（-1）です");
+  const next = Math.max(-MAX_ADJUST, Math.min(MAX_ADJUST, (state.adjust[key] ?? 0) + delta));
+  return { ...state, adjust: { ...state.adjust, [key]: next } };
+}
+
 // 領域ごとの、根拠（符号つきの数）を集める。「どちらも同程度」は、中立の根拠（0）。「わからない」は、根拠にしない
 function evidenceByCategory(state) {
   const evidence = Object.fromEntries(CATEGORY_KEYS.map((key) => [key, []]));
@@ -202,20 +215,24 @@ function confidenceOf(list) {
   return "low";
 }
 
-// 領域ごとの、重視度（0〜100。根拠が無ければ null＝未確認）と確信度（unknown・low・mid・high）
+const clampPercent = (n) => Math.max(0, Math.min(100, n));
+
+// 領域ごとの、重視度（0〜100。根拠が無ければ null＝未確認）と確信度（unknown・low・mid・high）。
+// 利用者が、要約を見て調整した領域は、自分で言った値のため、重視度をずらし、確信度を、少なくとも「中」にする
 function computeProfile(state) {
   const evidence = evidenceByCategory(state);
   const importance = {};
   const confidence = {};
   for (const key of CATEGORY_KEYS) {
     const list = evidence[key];
-    confidence[key] = confidenceOf(list);
-    importance[key] = list.length === 0 ? null : Math.round(50 + 50 * Math.tanh(list.reduce((sum, v) => sum + v, 0) / 4));
+    const adjust = state.adjust?.[key] ?? 0;
+    const base = list.length === 0 ? null : 50 + 50 * Math.tanh(list.reduce((sum, v) => sum + v, 0) / 4);
+    confidence[key] = adjust !== 0 && !isConfident(confidenceOf(list)) ? "mid" : confidenceOf(list);
+    importance[key] = base === null && adjust === 0 ? null : clampPercent(Math.round((base ?? 50) + adjust * ADJUST_STEP));
   }
   return { importance, confidence, answered: state.order.length, reacted: state.reactionOrder.length };
 }
 
-const isConfident = (confidence) => CONFIDENCE_RANK[confidence] >= CONFIDENCE_RANK.mid;
 const allConfident = (profile) => CATEGORY_KEYS.every((key) => isConfident(profile.confidence[key]));
 
 // 次の質問・学校像を選ぶ。確信度が低い領域に関わるものを、先にする
@@ -260,6 +277,13 @@ function nextStep(state) {
   return { kind: "done", profile };
 }
 
+// 学校像カードを、1枚選ぶ（「わからない」が続いたとき、質問をやめて、カードへ進むために使う）。出し尽くしたら null
+function nextCard(state) {
+  const unrated = CARDS.filter((c) => !(c.id in state.reactions));
+  if (state.reactionOrder.length >= MAX_CARDS || unrated.length === 0) return null;
+  return pickMostInformative(unrated, computeProfile(state), (c) => Object.keys(c.weights));
+}
+
 // Must / Avoid の提案。確信度が高い領域だけ。重視度が高ければ Must、低ければ Avoid
 function proposeMustAvoid(profile) {
   const must = [];
@@ -272,20 +296,55 @@ function proposeMustAvoid(profile) {
   return { must, avoid };
 }
 
+// 確定した Must / Want / Avoid。Must・Avoid にできるのは、確信度が「高」の領域だけ（サーバー側で守る）
+function recordLevels(state, levels) {
+  if (!isRecord(levels)) throw new DiagnosisError("levels はオブジェクトで渡してください");
+  const profile = computeProfile(state);
+  const next = {};
+  for (const [key, level] of Object.entries(levels)) {
+    if (!CATEGORY_KEYS.includes(key)) throw new DiagnosisError(`未知の領域です（${key}）`);
+    if (!LEVELS.includes(level)) throw new DiagnosisError(`${key}: must / want / avoid のいずれかです`);
+    if (level !== "want" && profile.confidence[key] !== "high") throw new DiagnosisError(`${key}: 確信度が高い領域だけ、Must・Avoidにできます`);
+    next[key] = level;
+  }
+  return { ...state, levels: next };
+}
+
 // クライアントから渡された診断の状態を、検証して、正規化する。プロフィールは、サーバー側で導出する（クライアントの値は使わない）
+function applyAnswers(state, input) {
+  let next = state;
+  for (const id of Array.isArray(input.order) ? input.order : Object.keys(input.answers ?? {})) {
+    if (!isRecord(input.answers) || !(id in input.answers)) throw new DiagnosisError(`${id}: 回答がありません`);
+    next = recordAnswer(next, id, input.answers[id], { rephrase: input.rephrased?.[id] === true });
+  }
+  return next;
+}
+
+function applyReactions(state, input) {
+  let next = state;
+  for (const id of Array.isArray(input.reactionOrder) ? input.reactionOrder : Object.keys(input.reactions ?? {})) {
+    if (!isRecord(input.reactions) || !(id in input.reactions)) throw new DiagnosisError(`${id}: 反応がありません`);
+    next = recordReaction(next, id, input.reactions[id]);
+  }
+  return next;
+}
+
+function applyAdjust(state, input) {
+  let next = state;
+  for (const [key, delta] of Object.entries(isRecord(input.adjust) ? input.adjust : {})) {
+    const steps = Math.abs(delta);
+    if (!Number.isInteger(delta) || steps > MAX_ADJUST) throw new DiagnosisError(`${key}: 調整は、-${MAX_ADJUST}〜${MAX_ADJUST}の整数です`);
+    for (let i = 0; i < steps; i += 1) next = recordAdjust(next, key, Math.sign(delta));
+  }
+  return next;
+}
+
 function buildDiagnosis(input) {
   if (!isRecord(input)) throw new DiagnosisError("diagnosis はオブジェクトで渡してください");
   let state = emptyDiagnosis();
   if (input.childNote !== undefined) state = recordChildNote(state, input.childNote);
-  for (const id of Array.isArray(input.order) ? input.order : Object.keys(input.answers ?? {})) {
-    if (!isRecord(input.answers) || !(id in input.answers)) throw new DiagnosisError(`${id}: 回答がありません`);
-    state = recordAnswer(state, id, input.answers[id], { rephrase: input.rephrased?.[id] === true });
-  }
-  const reactionIds = Array.isArray(input.reactionOrder) ? input.reactionOrder : Object.keys(input.reactions ?? {});
-  for (const id of reactionIds) {
-    if (!isRecord(input.reactions) || !(id in input.reactions)) throw new DiagnosisError(`${id}: 反応がありません`);
-    state = recordReaction(state, id, input.reactions[id]);
-  }
+  state = applyAdjust(applyReactions(applyAnswers(state, input), input), input);
+  if (input.levels !== undefined) state = recordLevels(state, input.levels);
   return { ...state, profile: computeProfile(state), updatedAt: new Date().toISOString() };
 }
 
@@ -302,6 +361,9 @@ module.exports = {
   recordAnswer,
   recordReaction,
   recordChildNote,
+  recordAdjust,
+  recordLevels,
+  nextCard,
   computeProfile,
   nextStep,
   proposeMustAvoid,

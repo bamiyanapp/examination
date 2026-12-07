@@ -279,6 +279,12 @@ async function handlePracticeTurn(lineUserId, session, text, email) {
 }
 
 // 小学校選びの会話（examination#833）。state が null なら、新しく始める。会話が終われば、セッションを消す
+// 学校選びの会話を、新しく始める言葉。「価値観診断」は、学校選びの会話の中で、診断を始める（examination#941）
+function schoolEntryText(text) {
+  if (text.includes("価値観診断")) return "診断";
+  return text.includes(SCHOOL_BOT_KEYWORD) ? text : null;
+}
+
 async function handleSchool(lineUserId, schoolState, text, email, familySlug) {
   const { reply, state, choices, flex } = await runSchoolConversation({
     text,
@@ -395,8 +401,9 @@ async function handleTextMessage(lineUserId, text, ctx = {}) {
   if (text.includes("質問を登録") || text.includes("質問登録")) {
     return handleRegisterStart(lineUserId);
   }
-  if (text.includes(SCHOOL_BOT_KEYWORD)) {
-    return handleSchool(lineUserId, null, text, linkedEmail, allowedRecord.familySlug);
+  const schoolEntry = schoolEntryText(text);
+  if (schoolEntry !== null) {
+    return handleSchool(lineUserId, null, schoolEntry, linkedEmail, allowedRecord.familySlug);
   }
   if (session.mode === "school") {
     return handleSchool(lineUserId, session.schoolState, text, linkedEmail, allowedRecord.familySlug);

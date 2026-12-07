@@ -333,7 +333,7 @@ describe("quickReplyChoices（クイックリプライの選択肢）", () => {
   });
 
   it("メニューでは、各コマンドを出す", () => {
-    expect(quickReplyChoices({ step: "menu" })).toEqual(["条件", "結果", "概算", "最寄駅", "設定", "終了"]);
+    expect(quickReplyChoices({ step: "menu" })).toEqual(["診断", "条件", "結果", "概算", "最寄駅", "設定", "終了"]);
   });
 
   it("最寄駅の入力（自由入力）では、選択肢なし", () => {
@@ -364,5 +364,41 @@ describe("quickReplyChoices（クイックリプライの選択肢）", () => {
         expect(QUESTIONS[condIndex].parse(text).error).toBeUndefined();
       }
     }
+  });
+});
+
+describe("価値観診断（examination#941）", () => {
+  it("最寄駅が無くても、「診断」で始められる。前提を伝え、子どもの様子を聞く", () => {
+    const r = send("診断", null, selection({ nearestStation: "" }));
+    expect(r.state.step).toBe("diag");
+    expect(r.reply).toContain("答えは、決まっていなくて大丈夫");
+    expect(quickReplyChoices(r.state)).toContain("スキップ");
+  });
+
+  it("会話中は、診断の返信と選択肢を返す。回答は、values.diagnosis として保存する変更になる", () => {
+    const started = send("診断", null, selection());
+    const noted = send("電車が好き", started.state);
+    expect(noted.patch.values.diagnosis.childNote).toBe("電車が好き");
+    expect(noted.state.step).toBe("diag");
+    expect(quickReplyChoices(noted.state)).toContain("わからない");
+    expect(noted.reply).toContain("1. ");
+  });
+
+  it("メニューから「診断」でも始められる。診断の途中で「メニュー」を送ると、メニューへ戻る（保存済みの回答は、残る）", () => {
+    const menu = send("メニュー", send("診断", null, selection()).state);
+    expect(menu.state.step).toBe("menu");
+    const again = send("診断", menu.state, selection());
+    expect(again.state.step).toBe("diag");
+  });
+
+  it("診断を終えると、メニューへ戻る（exit）", () => {
+    const state = { step: "diag", condIndex: 0, pending: null, skipped: [], diag: { phase: "suggest", pending: null, choices: ["はい", "あとで"] } };
+    const r = send("あとで", state);
+    expect(r.state.step).toBe("menu");
+    expect(r.reply).toContain("保存しました");
+  });
+
+  it("メニューの案内に「診断」がある", () => {
+    expect(MENU).toContain("「診断」");
   });
 });
