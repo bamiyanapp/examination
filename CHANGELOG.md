@@ -1,3 +1,10 @@
+# [1.110.0](https://github.com/bamiyanapp/examination/compare/v1.109.0...v1.110.0) (2026-12-07)
+
+
+### Features
+
+* **school-selection:** 誘導つきの価値観診断のデータモデルを追加する（段階1b） ([#1002](https://github.com/bamiyanapp/examination/issues/1002)) ([b7a7b2e](https://github.com/bamiyanapp/examination/commit/b7a7b2eca416fb066492df2a9621729d23454ee3)), closes [#996](https://github.com/bamiyanapp/examination/issues/996)
+
 # [1.109.0](https://github.com/bamiyanapp/examination/compare/v1.108.0...v1.109.0) (2026-12-06)
 
 
