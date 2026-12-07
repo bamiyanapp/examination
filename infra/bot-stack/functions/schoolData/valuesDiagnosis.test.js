@@ -175,3 +175,45 @@ describe("buildDiagnosis（クライアントの入力の検証）", () => {
     expect(d.buildDiagnosis({}).order).toEqual([]);
   });
 });
+
+describe("調整（強く・弱く）と、Must / Avoid の確定", () => {
+  it("調整は、重視度をずらし、確信度を少なくとも中にする。上限は±2。不正は例外", () => {
+    let s = d.recordAdjust(fresh(), "stem", 1);
+    let p = d.computeProfile(s);
+    expect(p.importance.stem).toBe(65);
+    expect(p.confidence.stem).toBe("mid");
+    s = d.recordAdjust(d.recordAdjust(d.recordAdjust(s, "stem", 1), "stem", 1), "stem", 1);
+    expect(s.adjust.stem).toBe(2);
+    expect(d.computeProfile(d.recordAdjust(fresh(), "stem", -1)).importance.stem).toBe(35);
+    expect(() => d.recordAdjust(fresh(), "nope", 1)).toThrow(d.DiagnosisError);
+    expect(() => d.recordAdjust(fresh(), "stem", 2)).toThrow(d.DiagnosisError);
+    p = d.computeProfile(fresh());
+    expect(p.importance.stem).toBeNull();
+  });
+
+  it("Must・Avoidは、確信度が高い領域だけ。wantは、いつでも", () => {
+    let s = fresh();
+    for (const id of ["s-exam", "s-homework", "s-class-style"]) s = d.recordAnswer(s, id, "b");
+    expect(d.recordLevels(s, { academics: "avoid" }).levels).toEqual({ academics: "avoid" });
+    expect(d.recordLevels(fresh(), { stem: "want" }).levels).toEqual({ stem: "want" });
+    expect(() => d.recordLevels(fresh(), { stem: "must" })).toThrow(d.DiagnosisError);
+    expect(() => d.recordLevels(s, { academics: "great" })).toThrow(d.DiagnosisError);
+    expect(() => d.recordLevels(s, { nope: "want" })).toThrow(d.DiagnosisError);
+    expect(() => d.recordLevels(s, [])).toThrow(d.DiagnosisError);
+  });
+
+  it("buildDiagnosis は、調整と levels も検証して取り込む", () => {
+    const out = d.buildDiagnosis({ answers: { "s-exam": "b", "s-homework": "b", "s-class-style": "b" }, adjust: { stem: 1 }, levels: { academics: "avoid" } });
+    expect(out.adjust).toEqual({ stem: 1 });
+    expect(out.levels).toEqual({ academics: "avoid" });
+    expect(() => d.buildDiagnosis({ adjust: { stem: 3 } })).toThrow(d.DiagnosisError);
+    expect(() => d.buildDiagnosis({ levels: { stem: "must" } })).toThrow(d.DiagnosisError);
+  });
+
+  it("nextCard: 次の学校像を返す。出し尽くしたら null", () => {
+    expect(d.nextCard(fresh()).id).toMatch(/^c-/);
+    let s = fresh();
+    for (const c of d.CARDS) s = d.recordReaction(s, c.id, "unknown");
+    expect(d.nextCard(s)).toBeNull();
+  });
+});

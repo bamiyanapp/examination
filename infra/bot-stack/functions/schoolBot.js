@@ -7,6 +7,7 @@
 
 const { ValidationError, validateStation, validateGender } = require("./schoolSelection");
 const { PHILOSOPHY_TAGS, EXAMS } = require("./schoolData/schema");
+const { startDiagnosis, handleDiagnosisMessage } = require("./schoolData/valuesBot");
 const { scoreSchools, DEFAULT_WEIGHT, MIN_WEIGHT, MAX_WEIGHT } = require("./schoolData/scoring");
 
 // 条件を使わないときの答え。画面・ボタンでは「どちらでもよい」に統一する。以前の言い方（スキップ等）も、受け付ける
@@ -20,6 +21,7 @@ const NO_PATTERN = /^(いいえ|ない|なし|不要)$/i;
 
 const MENU =
   "小学校選びサポートです。次の言葉を送ってください。\n" +
+  "・「診断」: 教育方針の価値観診断（答えが決まっていなくても大丈夫）\n" +
   "・「条件」: 条件を決める（途中で止めても、続きから再開できます）\n" +
   "・「結果」: 条件に合う上位3校を見る\n" +
   "・「概算」: 通学時間を概算する（最寄駅が必要です）\n" +
@@ -352,7 +354,7 @@ function handleCondLevel(text, state, selection) {
   return { ...result, patch: { conditions } };
 }
 
-const GLOBAL_COMMANDS = new Set(["結果", "条件", "最寄駅", "概算", "設定", "終了", "メニュー"]);
+const GLOBAL_COMMANDS = new Set(["結果", "条件", "最寄駅", "概算", "設定", "終了", "メニュー", "診断"]);
 
 function handleCommand(command, state, selection, schools) {
   switch (command) {
@@ -366,6 +368,10 @@ function handleCommand(command, state, selection, schools) {
       return stay("最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ ...state, step: "station" }));
     case "条件":
       return startConditions(state, selection);
+    case "診断": {
+      const turn = startDiagnosis({ saved: selection.values?.diagnosis ?? null });
+      return stay(turn.reply, base({ ...state, step: "diag", diag: turn.diag }));
+    }
     case "概算":
       if (!selection.nearestStation) return stay("先に最寄駅を登録してください。「最寄駅」と送ってください。", base({ ...state, step: "station" }));
       return stay("通学時間を概算します。少し時間がかかります。", base({ ...state, step: "menu" }), { action: "estimate" });
@@ -378,6 +384,13 @@ function handleCommand(command, state, selection, schools) {
       return stay(formatResults({ result, selection, compact }), base({ ...state, step: "menu" }), { snapshot });
     }
   }
+}
+
+// 価値観診断（examination#941）。会話の中身は schoolData/valuesBot.js。保存する診断は、patch（values.diagnosis）で返す
+function handleDiagnosis(text, state, selection) {
+  const turn = handleDiagnosisMessage({ text, diag: state.diag, saved: selection.values?.diagnosis ?? null });
+  const next = turn.exit ? base({ ...state, step: "menu", diag: null }) : base({ ...state, diag: turn.diag });
+  return stay(turn.reply, next, { patch: turn.patch });
 }
 
 function handleStation(text, state, selection) {
@@ -415,6 +428,8 @@ function handleGender(text, state, selection) {
 function handleSchoolMessage({ text, state, selection, schools }) {
   const input = normalize(text);
   if (state === null || state === undefined) {
+    // 診断は、最寄駅が無くても、始められる
+    if (input === "診断") return handleCommand(input, base(), selection, schools);
     if (!selection.nearestStation) {
       return stay("小学校選びサポートです。最初に、最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ step: "station" }));
     }
@@ -434,6 +449,8 @@ function handleSchoolMessage({ text, state, selection, schools }) {
       return handleCondParams(input, current, selection);
     case "cond_level":
       return handleCondLevel(input, current, selection);
+    case "diag":
+      return handleDiagnosis(input, current, selection);
     default:
       return stay(MENU, current);
   }
@@ -455,7 +472,7 @@ const CHOICES_BY_KEY = {
   examsExclude: numberChoices(EXAMS),
   parentInterview: ["ある", "ない"],
 };
-const MENU_CHOICES = ["条件", "結果", "概算", "最寄駅", "設定", "終了"];
+const MENU_CHOICES = ["診断", "条件", "結果", "概算", "最寄駅", "設定", "終了"];
 const LEVEL_CHOICES = ["必須", ...Array.from({ length: MAX_WEIGHT - MIN_WEIGHT + 1 }, (_, i) => `希望${MIN_WEIGHT + i}`)];
 
 /**
@@ -472,6 +489,8 @@ function quickReplyChoices(state) {
       return ["女子", "男子", ANY];
     case "cond_level":
       return [...LEVEL_CHOICES, "メニュー"];
+    case "diag":
+      return state.diag?.choices ?? [];
     case "cond_params": {
       const question = QUESTIONS[state.condIndex];
       return question ? [...(CHOICES_BY_KEY[question.key] ?? []), ANY, "メニュー"] : [];
