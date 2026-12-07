@@ -15,6 +15,7 @@ export interface ResultSchool {
   coverage: number;
   unknownMust: string[];
   commute: { minutes: number; status?: string } | null;
+  values?: { score: number | null; fits: string[]; conflicts: string[]; unknown: string[] } | null;
   stations?: { station: string; line: string | null; walkMinutes: number | null; note: string | null }[];
   image?: { url: string; pageUrl: string; credit: string } | null;
   sourceUrl?: string | null;
@@ -58,6 +59,14 @@ function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
         )}
         {school.stations && school.stations.length > 0 && (
           <div className="small">最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>
+        )}
+        {school.values && (
+          <div className="small mt-1">
+            <div>価値観との相性: {school.values.score === null ? "評価できる項目がまだありません" : `${school.values.score}点`}</div>
+            {school.values.fits.length > 0 && <div>合う点: {school.values.fits.join("・")}</div>}
+            {school.values.conflicts.length > 0 && <div className="text-danger">合わない点: {school.values.conflicts.join("・")}</div>}
+            {school.values.unknown.length > 0 && <div className="text-warning-emphasis">要確認（学校のデータが不足）: {school.values.unknown.join("・")}</div>}
+          </div>
         )}
         <ul className="list-unstyled small mb-0 mt-1">
           {school.breakdown.map((b, i) => (

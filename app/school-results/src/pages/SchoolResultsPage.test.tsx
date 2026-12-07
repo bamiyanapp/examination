@@ -53,6 +53,16 @@ describe("SchoolResultsPage", () => {
     await waitFor(() => expect(screen.getByText("最寄駅: つくし野駅（東急田園都市線） 徒歩約5分 / 青葉台駅 バス約17分")).toBeInTheDocument());
   });
 
+  it("価値観との相性を、合う点・合わない点・要確認とともに出す", async () => {
+    const values = { score: 80, fits: ["STEM・探究教育"], conflicts: ["規律・礼儀・人間教育"], unknown: ["体育・身体能力"] };
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("A学校", { values })])] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText("価値観との相性: 80点")).toBeInTheDocument());
+    expect(screen.getByText("合う点: STEM・探究教育")).toBeInTheDocument();
+    expect(screen.getByText("合わない点: 規律・礼儀・人間教育")).toBeInTheDocument();
+    expect(screen.getByText("要確認（学校のデータが不足）: 体育・身体能力")).toBeInTheDocument();
+  });
+
   it("画像・Googleマップ・出典のリンクを出す", async () => {
     const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト" };
     apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("A学校", { image, mapUrl: "https://www.google.com/maps/search/?api=1&query=x" })])] }));

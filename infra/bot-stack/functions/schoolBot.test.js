@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU } from "./schoolBot.js";
+import { createRequire } from "node:module";
+import { buildResultSnapshot, quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU } from "./schoolBot.js";
+
+const { buildDiagnosis } = createRequire(import.meta.url)("./schoolData/valuesDiagnosis.js");
 
 const GROUPS = {
   basic: { establishment: null, coeducation: null, religion: null },
@@ -400,5 +403,17 @@ describe("価値観診断（examination#941）", () => {
 
   it("メニューの案内に「診断」がある", () => {
     expect(MENU).toContain("「診断」");
+  });
+});
+
+describe("結果に、価値観との相性を載せる（examination#944）", () => {
+  const diag = { answers: { "s-class-style": "b", "s-science": "a", "s-home": "a" } };
+  it("診断をしていれば、上位校に values（相性）が付く。診断が無ければ null", () => {
+    const sel = selection({ conditions: [cond("establishment", { anyOf: ["私立"] })] });
+    const withDiag = { ...sel, values: { parent: null, child: null, diagnosis: buildDiagnosis(diag) } };
+    const schools = [school("A", { basic: { establishment: "私立" }, philosophy: { summary: null, tags: ["探究・科学"] } })];
+    const make = (selection) => buildResultSnapshot({ result: computeResults({ selection, schools }), selection, schools });
+    expect(make(withDiag).top3[0].values).toMatchObject({ score: 100, fits: ["STEM・探究教育"] });
+    expect(make(sel).top3[0].values).toBeNull();
   });
 });

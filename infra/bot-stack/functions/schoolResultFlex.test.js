@@ -54,6 +54,14 @@ describe("buildResultFlex", () => {
     expect(JSON.stringify(buildResultFlex({ top3: [school()] }))).not.toContain("最寄駅");
   });
 
+  it("価値観との相性（診断をしていれば）を、合う点・合わない点・要確認とともに出す。診断が無ければ出さない", () => {
+    const values = { score: 80, fits: ["STEM・探究教育"], conflicts: ["規律・礼儀・人間教育"], unknown: ["体育・身体能力"] };
+    const json = JSON.stringify(buildResultFlex({ top3: [school({ values })] }));
+    for (const part of ["価値観との相性: 80点", "合う点: STEM・探究教育", "合わない点: 規律・礼儀・人間教育", "要確認（学校のデータが不足）: 体育・身体能力"]) expect(json).toContain(part);
+    expect(JSON.stringify(buildResultFlex({ top3: [school({ values: { score: null, fits: [], conflicts: [], unknown: [] } })] }))).toContain("評価できる項目がまだありません");
+    expect(JSON.stringify(buildResultFlex({ top3: [school()] }))).not.toContain("価値観との相性");
+  });
+
   it("画像があれば、heroに画像・出典の名前・出典のページへのボタンを付ける", () => {
     const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
     const bubble = buildResultFlex({ top3: [school({ image })] }).contents.contents[0];
