@@ -3,6 +3,7 @@
 const { DynamoDBClient, GetItemCommand, PutItemCommand } = require("@aws-sdk/client-dynamodb");
 const { normalizeConditions } = require("./schoolData/scoring");
 const { ValuesError, buildParentValues } = require("./schoolData/valuesProfile");
+const { DiagnosisError, buildDiagnosis } = require("./schoolData/valuesDiagnosis");
 
 const SCHOOL_SELECTION_TABLE = "examination-school-selection";
 const MAX_STATION_LENGTH = 30;
@@ -91,12 +92,21 @@ function nextParentValues(input, saved) {
   return input === null ? null : buildParentValues(input);
 }
 
+// 誘導つきの診断（examination#996）。回答・反応を検証して保存し、プロフィールは、サーバー側で導出する。
+// 診断が無い（まだ始めていない）ときは、項目自体を持たない。diagnosis: null で、消せる
+function nextDiagnosis(input, saved) {
+  if (input === undefined) return saved;
+  return input === null ? null : buildDiagnosis(input);
+}
+
 function validateValues(value, previous) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw new ValidationError("values はオブジェクトで渡してください");
   try {
-    return { parent: nextParentValues(value.parent, previous?.parent ?? null), child: previous?.child ?? null };
+    const next = { parent: nextParentValues(value.parent, previous?.parent ?? null), child: previous?.child ?? null };
+    const diagnosis = nextDiagnosis(value.diagnosis, previous?.diagnosis ?? null);
+    return diagnosis === null ? next : { ...next, diagnosis };
   } catch (error) {
-    if (error instanceof ValuesError) throw new ValidationError(error.message);
+    if (error instanceof ValuesError || error instanceof DiagnosisError) throw new ValidationError(error.message);
     throw error;
   }
 }

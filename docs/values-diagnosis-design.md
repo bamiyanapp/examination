@@ -4,32 +4,39 @@
 
 前提は「保護者自身も、教育方針の答えを持っていない」ことである。抽象的な方針を聞いて答えてもらうのではなく、具体的な場面と、名前を伏せた学校像への反応から、傾向を一緒に見つける。
 
-## 現状の実装（段階1。済み）
+## 現状の実装（段階1・1b）
 
-実装済みなのは、データモデルと保存だけである。質問は固定のQ1〜Q9で、LINE bot・アプリの画面・相性評価は、まだない。
+実装済みなのは、データモデルと保存だけである。LINE bot・アプリの画面・相性評価は、まだない。
+
+- 段階1（#940）: 固定のQ1〜Q9と、重視度の導出。保護者の回答として保存する（`values.parent`）
+- 段階1b（#996）: 誘導つきのモデル（`valuesDiagnosis.js`）。場面の質問12問、学校像カード8枚、「わからない」、確信度、次の質問の選び方、Must・Avoidの提案。回答・反応を `values.diagnosis` に保存し、プロフィールは、サーバー側で導出する
 
 <details>
 <summary>実装済みの範囲（mermaid図）</summary>
 
 ```mermaid
 flowchart TD
-  subgraph done["実装済み（#940）"]
-    Q["valuesQuestions.js<br/>10領域とQ1〜Q9"] --> V["validateAnswers<br/>回答の検証"]
-    V --> D["deriveProfile<br/>領域ごとの重視度・学校像"]
-    D --> B["buildParentValues<br/>保護者の価値観を組み立てる"]
-    B --> S[("selection.values.parent<br/>POST /school-selection")]
-    N["nextQuestion<br/>次の質問を選ぶ"]
+  subgraph done1["段階1（#940）"]
+    Q["valuesQuestions.js<br/>10領域とQ1〜Q9"] --> D["valuesProfile.js<br/>重視度・学校像"]
+    D --> SP[("values.parent")]
+  end
+  subgraph done1b["段階1b（#996）"]
+    SC["場面12問 / 学校像カード8枚"] --> R["recordAnswer / recordReaction<br/>わからない・どちらも"]
+    R --> P["computeProfile<br/>重視度 + 確信度"]
+    P --> NS["nextStep<br/>次の質問 / 聞き直し / 提案 / 完了"]
+    P --> MA["proposeMustAvoid"]
+    R --> SD[("values.diagnosis<br/>POST /school-selection")]
   end
   subgraph todo["未実装"]
     L["LINEの診断フロー"]
     A["アプリの画面"]
     M["相性評価"]
-    SD["学校側の教育内容データ"]
+    SC2["学校側の教育内容データ"]
   end
-  S -.-> L
-  S -.-> A
-  S -.-> M
+  SD -.-> L
+  SD -.-> A
   SD -.-> M
+  SC2 -.-> M
 ```
 
 </details>
@@ -154,7 +161,7 @@ flowchart TD
 | 段階 | 内容 | Issue |
 |---|---|---|
 | 1 | データモデルと質問の定義（固定のQ1〜Q9） | #940（済み） |
-| 1b | データモデルの改修（確信度・未確認・場面の質問・学校像カード・反応） | #996 |
+| 1b | データモデルの改修（確信度・未確認・場面の質問・学校像カード・反応） | #996（済み） |
 | 2 | LINEの診断フロー | #941 |
 | 3 | 相性評価と説明、結果への反応ループ | #944 |
 | 4 | 学校側の教育内容データ | #943 |
