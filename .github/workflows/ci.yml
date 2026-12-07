@@ -92,6 +92,10 @@ jobs:
       # 判断済み（examination#477）。固有名詞「小学校受験対策」のmax-kanji-continuous-len
       # 誤検知のみexamination独自のtextlint.config.cjs（dev-standards側をrequireして
       # ルールを上書き）で例外許容する
+      # mermaid図を、PNG画像として事前レンダリングする（PR差分ビューでも、図として見える。dev-standards「ドキュメントの表現形式」）。
+      # 図を含むMarkdownを追加したら、ここへ登録する
+      enable_mermaid_render: true
+      mermaid_doc_paths: "docs/values-diagnosis-design.md"
       enable_text_lint: true
       text_lint_paths: "docs/*.md\nREADME.md\nCLAUDE.md\n.claude/skills/**/*.md"
       # examination#414（examination#404の子Issue）。frontend-e2e-testジョブは
