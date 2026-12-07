@@ -48,6 +48,17 @@ function stationLines(stations) {
   return [text(`最寄駅: ${stations.map(stationLabel).join(" / ")}`, { size: "xs", wrap: true })];
 }
 
+// 価値観診断との相性（examination#944）。点数は、評価できた領域だけ。データが無い領域は、「要確認」と示す
+function valuesLines(values) {
+  if (!values) return [];
+  const head = values.score === null ? "価値観との相性: 評価できる項目がまだありません" : `価値観との相性: ${values.score}点`;
+  const lines = [text(head, { size: "sm", margin: "md" })];
+  if (values.fits.length > 0) lines.push(text(`合う点: ${values.fits.join("・")}`, { size: "xs", wrap: true }));
+  if (values.conflicts.length > 0) lines.push(text(`合わない点: ${values.conflicts.join("・")}`, { size: "xs", wrap: true, color: "#b54a05" }));
+  if (values.unknown.length > 0) lines.push(text(`要確認（学校のデータが不足）: ${values.unknown.join("・")}`, { size: "xs", wrap: true, color: "#b58105" }));
+  return lines;
+}
+
 function footerOf({ mapUrl, sourceUrl }) {
   const links = [
     mapUrl && { label: "Googleマップ", uri: mapUrl },
@@ -66,6 +77,7 @@ function schoolBubble(school, rank, photo) {
   ];
   if (school.commute) body.push(text(commuteLabel(school.commute), { size: "sm" }));
   body.push(...stationLines(school.stations));
+  body.push(...valuesLines(school.values));
   const lines = (school.breakdown ?? []).slice(0, MAX_BREAKDOWN_LINES).map(breakdownLine);
   if (lines.length > 0) body.push({ type: "box", layout: "vertical", margin: "md", spacing: "xs", contents: lines });
   if ((school.breakdown ?? []).length > MAX_BREAKDOWN_LINES) body.push(text(`ほか${school.breakdown.length - MAX_BREAKDOWN_LINES}件`, { size: "xs", color: "#6c757d" }));
