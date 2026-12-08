@@ -4,11 +4,14 @@ import SchoolResultsPage from "./SchoolResultsPage.tsx";
 
 let fetchMock: Mock;
 let apiResponses: unknown[];
+let familyResponse: unknown;
 
 beforeEach(() => {
   apiResponses = [];
+  familyResponse = { ok: true, status: 200, json: async () => ({ partners: [] }) };
   fetchMock = vi.fn((url: string) => {
     if (url === "/_voice-token") return Promise.resolve({ ok: true, json: async () => ({ token: "t" }) });
+    if (url.endsWith("/family")) return Promise.resolve(familyResponse);
     return Promise.resolve(apiResponses.shift());
   });
   globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -121,5 +124,34 @@ describe("SchoolResultsPage", () => {
     fetchMock.mockImplementationOnce(() => Promise.resolve({ ok: false, status: 429, json: async () => ({ error: "上限です" }) }));
     render(<SchoolResultsPage />);
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("上限です"));
+  });
+
+  it("パートナーの選択を、条件・重視していること・前回の上位校で、見るだけで出す（examination#1024）", async () => {
+    apiResponses.push(ok({ results: [] }));
+    familyResponse = ok({
+      partners: [
+        {
+          label: "パートナー",
+          updatedAt: "",
+          conditions: [{ key: "schoolBus", kind: "want", weight: 3, text: "希望 スクールバス" }],
+          values: { importance: { stem: 80, sports: 40, arts: 90 }, confidence: { stem: "high", sports: "high", arts: "low" }, answered: 6 },
+          latestResult: { computedAt: "2026-12-07T00:00:00.000Z", top3: [{ schoolId: "a", name: "A小", score: 82 }] },
+        },
+      ],
+    });
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText("パートナーの選択")).toBeInTheDocument());
+    expect(screen.getByText("希望 スクールバス")).toBeInTheDocument();
+    expect(screen.getByText("STEM・探究教育")).toBeInTheDocument();
+    expect(screen.queryByText(/芸術/)).not.toBeInTheDocument();
+    expect(screen.getByText("A小（82点）")).toBeInTheDocument();
+  });
+
+  it("パートナーがいなければ、節を出さない。取得に失敗しても、自分の結果の表示は妨げない", async () => {
+    apiResponses.push(ok({ results: [] }));
+    familyResponse = { ok: false, status: 500, json: async () => ({ error: "x" }) };
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByRole("heading", { name: "おすすめの学校" })).toBeInTheDocument());
+    expect(screen.queryByText("パートナーの選択")).not.toBeInTheDocument();
   });
 });
