@@ -4,7 +4,7 @@
   "start_url": "/settings/line-link/",
   "scope": "/settings/line-link/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#161616",
   "theme_color": "#ffffff",
   "icons": [
     {
