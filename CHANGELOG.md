@@ -1,3 +1,11 @@
+# [1.118.0](https://github.com/bamiyanapp/examination/compare/v1.117.0...v1.118.0) (2026-12-08)
+
+
+### Features
+
+* **school-bot:** add "パートナー" command to view partner's summary ([#1034](https://github.com/bamiyanapp/examination/issues/1034)) ([9dc9ed3](https://github.com/bamiyanapp/examination/commit/9dc9ed3f0ff4a8fdbd029856eccd5df635fb8f5e)), closes [hi#confidence](https://github.com/hi/issues/confidence) [#1024](https://github.com/bamiyanapp/examination/issues/1024)
+* **school-results:** compare own and partner selections ([#1032](https://github.com/bamiyanapp/examination/issues/1032)) ([d3f7e21](https://github.com/bamiyanapp/examination/commit/d3f7e2116bb95d38a7841492c352b9d2a6e24a40)), closes [#1024](https://github.com/bamiyanapp/examination/issues/1024)
+
 # [1.117.0](https://github.com/bamiyanapp/examination/compare/v1.116.0...v1.117.0) (2026-12-08)
 
 
