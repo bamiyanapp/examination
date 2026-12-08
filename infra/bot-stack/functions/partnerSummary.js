@@ -42,8 +42,7 @@ function toSummary(item, index) {
   };
 }
 
-async function listPartnerSummaries({ familySlug, email }) {
-  const own = personalKey(familySlug, email);
+async function loadPersonalItems(familySlug) {
   const items = [];
   let startKey;
   do {
@@ -55,12 +54,21 @@ async function listPartnerSummaries({ familySlug, email }) {
         ExclusiveStartKey: startKey,
       }),
     );
-    items.push(...(result.Items ?? []).filter((item) => item.familySlug.S !== own));
+    items.push(...(result.Items ?? []));
     startKey = result.LastEvaluatedKey;
   } while (startKey);
+  return items;
+}
+
+// partners: 自分以外。self: 自分の要約（比較に使う。未保存なら null）
+async function listPartnerSummaries({ familySlug, email }) {
+  const own = personalKey(familySlug, email);
+  const all = await loadPersonalItems(familySlug);
+  const selfItem = all.find((item) => item.familySlug.S === own);
+  const items = all.filter((item) => item.familySlug.S !== own);
   // 表示の順（パートナー・パートナー2）を、保存のたびに入れ替えないよう、キーで並べる
   items.sort((a, b) => a.familySlug.S.localeCompare(b.familySlug.S));
-  return items.slice(0, MAX_PARTNERS).map(toSummary);
+  return { self: selfItem ? { ...toSummary(selfItem, 0), label: "自分" } : null, partners: items.slice(0, MAX_PARTNERS).map(toSummary) };
 }
 
 module.exports = { listPartnerSummaries };
