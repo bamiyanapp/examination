@@ -48,7 +48,7 @@ function formatEstimateReply(result, schools) {
  * @returns {Promise<{reply: string, state: object|null, choices: string[]}>} state が null なら、学校選びを終える。choices は、クイックリプライの選択肢
  */
 async function runSchoolConversation({ text, state, email, familySlug, callModel, mapsResolver, schools = loadSchools() }) {
-  const selection = await getSchoolSelection(familySlug);
+  const selection = await getSchoolSelection(familySlug, email);
   const turn = handleSchoolMessage({ text, state, selection, schools });
 
   let current = selection;
@@ -59,7 +59,7 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
       if (error instanceof ValidationError) return { reply: error.message, state: turn.state, choices: quickReplyChoices(turn.state) };
       throw error;
     }
-    await saveSchoolSelection({ familySlug, ...current, updatedBy: email });
+    await saveSchoolSelection({ familySlug, email, ...current, updatedBy: email });
   }
 
   // 「結果」を出したときは、結果を保存する（アプリの画面から見られる。examination#919）。保存に失敗しても、返信は返す
@@ -67,7 +67,7 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
     try {
       const results = prependResult(current.results, { computedAt: new Date().toISOString(), ...turn.snapshot });
       current = { ...current, results };
-      await saveSchoolSelection({ familySlug, ...current, updatedBy: email });
+      await saveSchoolSelection({ familySlug, email, ...current, updatedBy: email });
     } catch (error) {
       console.error("Failed to save school result history", error);
     }

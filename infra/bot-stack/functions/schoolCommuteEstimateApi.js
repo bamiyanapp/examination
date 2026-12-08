@@ -41,7 +41,7 @@ function createHandler({ callModel = (prompt) => callGemini([{ role: "user", con
     const { error, schoolIds } = parsePayload(event.body);
     if (error) return jsonResponse(400, { error });
 
-    const selection = await getSchoolSelection(familySlug);
+    const selection = await getSchoolSelection(familySlug, email);
     const result = await runCommuteEstimate({ selection, familySlug, email, schools: loadSchools(), schoolIds, callModel });
     switch (result.status) {
       case "no_station":

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { mockClient } from "aws-sdk-client-mock";
-import { DynamoDBClient, GetItemCommand, PutItemCommand } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { handler } from "./schoolSelectionApi.js";
 
 const ddbMock = mockClient(DynamoDBClient);
@@ -57,21 +57,24 @@ describe("schoolSelectionApi handler", () => {
     authorizedRequest();
     ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
     ddbMock.on(PutItemCommand).resolves({});
+    ddbMock.on(UpdateItemCommand).resolves({});
     const response = await handler(event("POST", { body: JSON.stringify({ nearestStation: "喜多見" }) }));
     expect(response.statusCode).toBe(200);
     const body = JSON.parse(response.body);
     expect(body.nearestStation).toBe("喜多見");
     expect(body.gender).toBe("女子");
     expect(body.conditions).toHaveLength(1);
-    const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
-    expect(put.familySlug.S).toBe("tanaka");
-    expect(put.updatedBy.S).toBe("family@example.com");
+    const update = ddbMock.commandCalls(UpdateItemCommand)[0].args[0].input;
+    expect(update.Key.familySlug.S).toBe("tanaka");
+    expect(update.ExpressionAttributeValues[":by"].S).toBe("family@example.com");
+    expect(ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item.familySlug.S).toMatch(/^tanaka#[0-9a-f]{16}$/);
   });
 
   it("POST: 条件・通学時間・性別を保存できる", async () => {
     authorizedRequest();
     ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
     ddbMock.on(PutItemCommand).resolves({});
+    ddbMock.on(UpdateItemCommand).resolves({});
     const payload = {
       gender: "男子",
       conditions: [{ key: "commuteTime", kind: "must", params: { maxMinutes: 60 }, weight: 5 }],
@@ -125,6 +128,7 @@ describe("schoolSelectionApi handler", () => {
       const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }];
       ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem({ conditionsJson: { S: JSON.stringify(conditions) } }) });
       ddbMock.on(PutItemCommand).resolves({});
+    ddbMock.on(UpdateItemCommand).resolves({});
       const res = await handler(recommendEvent());
       expect(res.statusCode).toBe(200);
       const { results } = JSON.parse(res.body);
@@ -133,8 +137,7 @@ describe("schoolSelectionApi handler", () => {
       expect(results[0].top3.length).toBeGreaterThan(0);
       const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
       expect(JSON.parse(put.resultsJson.S)).toEqual(results);
-      expect(put.familySlug.S).toBe("tanaka");
-      expect(put.updatedBy.S).toBe("family@example.com");
+      expect(put.familySlug.S).toMatch(/^tanaka#[0-9a-f]{16}$/);
     });
 
     it("すでにある履歴の先頭へ足す（古いものは、残す）", async () => {
@@ -145,6 +148,7 @@ describe("schoolSelectionApi handler", () => {
         Item: savedItem({ conditionsJson: { S: JSON.stringify(conditions) }, resultsJson: { S: JSON.stringify([old]) } }),
       });
       ddbMock.on(PutItemCommand).resolves({});
+    ddbMock.on(UpdateItemCommand).resolves({});
       const { results } = JSON.parse((await handler(recommendEvent())).body);
       expect(results).toHaveLength(2);
       expect(results[1]).toEqual(old);
@@ -169,6 +173,7 @@ describe("schoolSelectionApi handler", () => {
       authorizedRequest("tanaka");
       ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
       ddbMock.on(PutItemCommand).resolves({});
+    ddbMock.on(UpdateItemCommand).resolves({});
       const res = await handler(event("POST", { body: JSON.stringify({ values: { parent: { answers: { q3: "q3-think" }, levels: { stem: "must" } } } }) }));
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);

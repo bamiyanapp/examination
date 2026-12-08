@@ -94,10 +94,10 @@ describe("schoolCommuteEstimateApi handler", () => {
     expect(prompts[0]).toContain("出発駅: 喜多見");
     expect(prompts[0]).not.toContain("tanaka");
     expect(prompts[0]).not.toContain("family@example.com");
-    const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
-    expect(put.familySlug.S).toBe("tanaka");
-    expect(JSON.parse(put.commuteJson.S)[first.id].status).toBe("概算");
-    expect(put.updatedBy.S).toBe("family@example.com");
+    const update = ddbMock.commandCalls(UpdateItemCommand).map((c) => c.args[0].input).find((i) => i.TableName === "examination-school-selection");
+    expect(update.Key.familySlug.S).toBe("tanaka");
+    expect(JSON.parse(update.ExpressionAttributeValues[":commute"].S)[first.id].status).toBe("概算");
+    expect(update.ExpressionAttributeValues[":by"].S).toBe("family@example.com");
   });
 
   it("確認済みの通学時間は、概算で上書きしない（対象にもしない）", async () => {

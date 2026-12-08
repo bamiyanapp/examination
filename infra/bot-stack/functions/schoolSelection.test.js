@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { mockClient } from "aws-sdk-client-mock";
-import { DynamoDBClient, GetItemCommand, PutItemCommand } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import {
   ValidationError,
   validateStation,
@@ -8,6 +8,7 @@ import {
   validateConditions,
   validateCommute,
   getSchoolSelection,
+  personalKey,
   saveSchoolSelection,
   prependResult,
   MAX_RESULTS,
@@ -287,5 +288,66 @@ describe("価値観診断の保存（examination#940）", () => {
     expect(JSON.parse(ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item.valuesJson.S)).toEqual(values);
     await saveSchoolSelection({ familySlug: "tanaka" });
     expect(JSON.parse(ddbMock.commandCalls(PutItemCommand)[1].args[0].input.Item.valuesJson.S)).toEqual({ parent: null, child: null });
+  });
+});
+
+describe("個人別の保存（examination#1024）", () => {
+  const T = "examination-school-selection";
+  const sharedItem = {
+    nearestStation: { S: "喜多見" },
+    gender: { S: "女子" },
+    commuteJson: { S: "{}" },
+    conditionsJson: { S: JSON.stringify([{ key: "schoolBus", kind: "want", params: {}, weight: 3 }]) },
+    updatedAt: { S: "2026-12-01T00:00:00.000Z" },
+  };
+
+  it("個人のキーは、メールの大文字小文字・前後の空白によらず同じで、メール自体を含まない", () => {
+    const key = personalKey("tanaka", " Mama@Example.com ");
+    expect(key).toBe(personalKey("tanaka", "mama@example.com"));
+    expect(key).toMatch(/^tanaka#[0-9a-f]{16}$/);
+    expect(key).not.toContain("mama");
+    expect(key).not.toBe(personalKey("tanaka", "papa@example.com"));
+  });
+
+  it("本人の記録が無いときは、家族の従来の記録（条件・価値観・履歴）をコピーして始める", async () => {
+    ddbMock.on(GetItemCommand, { TableName: T, Key: { familySlug: { S: "tanaka" } } }).resolves({ Item: sharedItem });
+    ddbMock.on(GetItemCommand, { TableName: T, Key: { familySlug: { S: personalKey("tanaka", "mama@example.com") } } }).resolves({});
+    const selection = await getSchoolSelection("tanaka", "mama@example.com");
+    expect(selection.conditions).toHaveLength(1);
+    expect(selection.nearestStation).toBe("喜多見");
+  });
+
+  it("本人の記録があれば、条件・価値観・履歴は本人のものを返し、共通の項目は家族のものを返す", async () => {
+    ddbMock.on(GetItemCommand, { TableName: T, Key: { familySlug: { S: "tanaka" } } }).resolves({ Item: sharedItem });
+    ddbMock.on(GetItemCommand, { TableName: T, Key: { familySlug: { S: personalKey("tanaka", "papa@example.com") } } }).resolves({
+      Item: { conditionsJson: { S: "[]" }, resultsJson: { S: "[{\"computedAt\":\"x\"}]" }, updatedAt: { S: "2026-12-07T00:00:00.000Z" } },
+    });
+    const selection = await getSchoolSelection("tanaka", "papa@example.com");
+    expect(selection.conditions).toEqual([]);
+    expect(selection.results).toHaveLength(1);
+    expect(selection.gender).toBe("女子");
+    expect(selection.updatedAt).toBe("2026-12-07T00:00:00.000Z");
+  });
+
+  it("保存は、共通の項目を家族の項目へ（部分更新）、個人別の項目を本人の項目へ書く。従来の項目は消さない", async () => {
+    ddbMock.on(UpdateItemCommand).resolves({});
+    ddbMock.on(PutItemCommand).resolves({});
+    await saveSchoolSelection({
+      familySlug: "tanaka",
+      email: "mama@example.com",
+      nearestStation: "喜多見",
+      gender: "女子",
+      conditions: [],
+      commute: {},
+      results: [],
+      values: { parent: null, child: null },
+      updatedBy: "mama@example.com",
+    });
+    const update = ddbMock.commandCalls(UpdateItemCommand)[0].args[0].input;
+    expect(update.Key.familySlug.S).toBe("tanaka");
+    expect(update.UpdateExpression).not.toContain("conditionsJson");
+    const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
+    expect(put.familySlug.S).toBe(personalKey("tanaka", "mama@example.com"));
+    expect(put.updatedBy).toBeUndefined();
   });
 });

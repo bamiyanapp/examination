@@ -1,6 +1,7 @@
 "use strict";
 
-const { DynamoDBClient, GetItemCommand, PutItemCommand } = require("@aws-sdk/client-dynamodb");
+const crypto = require("node:crypto");
+const { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } = require("@aws-sdk/client-dynamodb");
 const { normalizeConditions } = require("./schoolData/scoring");
 const { ValuesError, buildParentValues } = require("./schoolData/valuesProfile");
 const { DiagnosisError, buildDiagnosis } = require("./schoolData/valuesDiagnosis");
@@ -139,24 +140,77 @@ function parseJson(text, fallback) {
   }
 }
 
-// 家族単位で1件。未保存なら、空の既定値を返す。保存値が壊れていても、例外にせず、その項目だけ既定値に戻す
-async function getSchoolSelection(familySlug) {
-  const result = await ddb.send(new GetItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: { S: familySlug } } }));
-  if (!result.Item) return EMPTY_SELECTION();
-  const item = result.Item;
+// 個人別の記録のキー。メール自体は、キーに入れない（ハッシュにする。examination#1024）
+function personalKey(familySlug, email) {
+  const hash = crypto.createHash("sha256").update(String(email).trim().toLowerCase()).digest("hex").slice(0, 16);
+  return `${familySlug}#${hash}`;
+}
+
+async function getItem(key) {
+  const result = await ddb.send(new GetItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: { S: key } } }));
+  return result.Item ?? null;
+}
+
+// 条件・価値観・おすすめの履歴は、個人別。保存値が壊れていても、例外にせず、その項目だけ既定値に戻す
+function readPersonalFields(item) {
   return {
-    nearestStation: item.nearestStation?.S || "",
-    gender: GENDERS.includes(item.gender?.S) ? item.gender.S : null,
     conditions: parseJson(item.conditionsJson?.S, []),
-    commute: parseJson(item.commuteJson?.S, {}),
     results: parseJson(item.resultsJson?.S, []),
     values: { parent: null, child: null, ...parseJson(item.valuesJson?.S, {}) },
-    updatedAt: item.updatedAt?.S || "",
   };
 }
 
-async function saveSchoolSelection({ familySlug, nearestStation, gender, conditions, commute, results, values, updatedBy }) {
-  const updatedAt = new Date().toISOString();
+// 家族共通（最寄駅・性別・通学時間）は、家族の項目から。個人別は、本人の項目から読む。
+// 本人の項目がまだ無いときは、家族の項目に残る従来の記録を、コピーして始める（移行。誰のデータも失わない）。
+// email が無いときは、従来どおり、家族の項目だけを読む
+async function getSchoolSelection(familySlug, email) {
+  const shared = await getItem(familySlug);
+  if (!shared) return EMPTY_SELECTION();
+  const personalItem = email ? await getItem(personalKey(familySlug, email)) : null;
+  return {
+    nearestStation: shared.nearestStation?.S || "",
+    gender: GENDERS.includes(shared.gender?.S) ? shared.gender.S : null,
+    commute: parseJson(shared.commuteJson?.S, {}),
+    ...readPersonalFields(personalItem ?? shared),
+    updatedAt: (personalItem ?? shared).updatedAt?.S || "",
+  };
+}
+
+// 家族共通の項目だけを更新する。従来の個人別の項目（条件・価値観・履歴）は、移行元として、そのまま残す
+async function saveSharedFields({ familySlug, nearestStation, gender, commute, updatedBy, updatedAt }) {
+  await ddb.send(
+    new UpdateItemCommand({
+      TableName: SCHOOL_SELECTION_TABLE,
+      Key: { familySlug: { S: familySlug } },
+      UpdateExpression: "SET nearestStation = :station, gender = :gender, commuteJson = :commute, updatedBy = :by, updatedAt = :at",
+      ExpressionAttributeValues: {
+        ":station": { S: nearestStation || "" },
+        ":gender": { S: gender || "" },
+        ":commute": { S: JSON.stringify(commute ?? {}) },
+        ":by": { S: updatedBy || "" },
+        ":at": { S: updatedAt },
+      },
+    }),
+  );
+}
+
+async function savePersonalFields({ familySlug, email, conditions, results, values, updatedAt }) {
+  await ddb.send(
+    new PutItemCommand({
+      TableName: SCHOOL_SELECTION_TABLE,
+      Item: {
+        familySlug: { S: personalKey(familySlug, email) },
+        conditionsJson: { S: JSON.stringify(conditions ?? []) },
+        resultsJson: { S: JSON.stringify(results ?? []) },
+        valuesJson: { S: JSON.stringify(values ?? { parent: null, child: null }) },
+        updatedAt: { S: updatedAt },
+      },
+    }),
+  );
+}
+
+// email が無いときの、従来どおりの保存（家族の項目へ、全項目を書く）
+async function saveWholeFamilyItem({ familySlug, nearestStation, gender, conditions, commute, results, values, updatedBy, updatedAt }) {
   await ddb.send(
     new PutItemCommand({
       TableName: SCHOOL_SELECTION_TABLE,
@@ -166,15 +220,24 @@ async function saveSchoolSelection({ familySlug, nearestStation, gender, conditi
         gender: { S: gender || "" },
         conditionsJson: { S: JSON.stringify(conditions ?? []) },
         commuteJson: { S: JSON.stringify(commute ?? {}) },
-        // 履歴を、他の項目の更新（全置き換え）で消さないよう、いつも引き継いで書く
         resultsJson: { S: JSON.stringify(results ?? []) },
-        // 価値観診断（保護者・子ども）。他の項目の更新（全置き換え）でも、消えないよう、いつも引き継いで書く
         valuesJson: { S: JSON.stringify(values ?? { parent: null, child: null }) },
         updatedBy: { S: updatedBy || "" },
         updatedAt: { S: updatedAt },
       },
     }),
   );
+}
+
+// email があれば、個人別の項目も、本人の項目へ保存する。無ければ、従来どおり、家族の項目へ全項目を書く
+async function saveSchoolSelection({ familySlug, email, ...fields }) {
+  const updatedAt = new Date().toISOString();
+  if (email) {
+    await saveSharedFields({ familySlug, ...fields, updatedAt });
+    await savePersonalFields({ familySlug, email, ...fields, updatedAt });
+  } else {
+    await saveWholeFamilyItem({ familySlug, ...fields, updatedAt });
+  }
   return updatedAt;
 }
 
@@ -190,6 +253,7 @@ function toCommuteMinutes(commute) {
 
 module.exports = {
   SCHOOL_SELECTION_TABLE,
+  personalKey,
   ValidationError,
   validateStation,
   validateGender,

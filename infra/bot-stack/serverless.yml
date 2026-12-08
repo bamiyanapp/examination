@@ -41,6 +41,14 @@ provider:
             - dynamodb:Scan
           Resource:
             - !GetAtt LineLinksTable.Arn
+        # 小学校選びの個人別の記録（キー: familySlug#ハッシュ。examination#1024）。
+        # 家族共通の項目の部分更新（UpdateItem）と、家族データ削除時の前方一致の検索（Scan）に必要
+        - Effect: Allow
+          Action:
+            - dynamodb:UpdateItem
+            - dynamodb:Scan
+          Resource:
+            - !GetAtt SchoolSelectionTable.Arn
         # Gemini API呼び出し回数の1日あたり上限カウンタ（examination#124）。UpdateItemの
         # みで完結するため他テーブルとはActionを分けて宣言する
         - Effect: Allow
