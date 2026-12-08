@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="0" fill="#161616"/>
+  <g transform="translate(54.400000000000006 60.70000000000002) scale(6.3)">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfcfcf"/></linearGradient></defs>
+  <polygon points="42,6 49,6 49,25 42,19" fill="url(#g)" stroke="url(#g)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M7 31 L32 8 L57 31 V56 H7 Z" fill="url(#g)" stroke="url(#g)" stroke-width="4" stroke-linejoin="round"/>
+  <polyline points="11,31 32,12 53,31" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="21,38.5 29,46.5 44,28.5" fill="none" stroke="rgba(0,0,0,0.30)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="21,36.5 29,44.5 44,26.5" fill="none" stroke="#161616" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
