@@ -54,6 +54,10 @@
     },
     {
       "source": "shared/pwa/ServiceWorkerRegistration.jsx",
+      "target": "app/school-map/src/components/ServiceWorkerRegistration.jsx"
+    },
+    {
+      "source": "shared/pwa/ServiceWorkerRegistration.jsx",
       "target": "app/school-conditions/src/components/ServiceWorkerRegistration.jsx"
     },
     {
@@ -98,6 +102,10 @@
     },
     {
       "source": "shared/ui/SpeculationRules.jsx",
+      "target": "app/school-map/src/components/SpeculationRules.jsx"
+    },
+    {
+      "source": "shared/ui/SpeculationRules.jsx",
       "target": "app/school-conditions/src/components/SpeculationRules.jsx"
     },
     {
@@ -139,6 +147,10 @@
     {
       "source": "shared/pwa/BackendCacheWarmer.jsx",
       "target": "app/school-list/src/components/BackendCacheWarmer.jsx"
+    },
+    {
+      "source": "shared/pwa/BackendCacheWarmer.jsx",
+      "target": "app/school-map/src/components/BackendCacheWarmer.jsx"
     },
     {
       "source": "shared/pwa/BackendCacheWarmer.jsx",
@@ -198,6 +210,10 @@
     },
     {
       "source": "shared/ui/common-theme.css",
+      "target": "app/school-map/src/common-theme.css"
+    },
+    {
+      "source": "shared/ui/common-theme.css",
       "target": "app/school-conditions/src/common-theme.css"
     },
     {
@@ -254,6 +270,10 @@
     },
     {
       "source": "shared/ui/bootstrap-theme.css",
+      "target": "app/school-map/src/bootstrap-theme.css"
+    },
+    {
+      "source": "shared/ui/bootstrap-theme.css",
       "target": "app/school-conditions/src/bootstrap-theme.css"
     },
     {
@@ -287,6 +307,10 @@
     {
       "source": "shared/ui/NavigationOverlay.jsx",
       "target": "app/school-list/src/components/NavigationOverlay.jsx"
+    },
+    {
+      "source": "shared/ui/NavigationOverlay.jsx",
+      "target": "app/school-map/src/components/NavigationOverlay.jsx"
     },
     {
       "source": "shared/ui/NavigationOverlay.jsx",
@@ -334,6 +358,10 @@
     },
     {
       "source": "shared/ui/ShareButton.jsx",
+      "target": "app/school-map/src/components/ShareButton.jsx"
+    },
+    {
+      "source": "shared/ui/ShareButton.jsx",
       "target": "app/school-conditions/src/components/ShareButton.jsx"
     },
     {
@@ -378,6 +406,10 @@
     },
     {
       "source": "shared/pwa/UpdateNotifier.jsx",
+      "target": "app/school-map/src/components/UpdateNotifier.jsx"
+    },
+    {
+      "source": "shared/pwa/UpdateNotifier.jsx",
       "target": "app/school-conditions/src/components/UpdateNotifier.jsx"
     },
     {
@@ -415,6 +447,10 @@
     {
       "source": "shared/ui/BackToTop.jsx",
       "target": "app/school-list/src/components/BackToTop.jsx"
+    },
+    {
+      "source": "shared/ui/BackToTop.jsx",
+      "target": "app/school-map/src/components/BackToTop.jsx"
     },
     {
       "source": "shared/ui/BackToTop.jsx",
@@ -519,6 +555,10 @@
     {
       "source": "shared/ui/ErrorBoundary.jsx",
       "target": "app/school-list/src/components/ErrorBoundary.jsx"
+    },
+    {
+      "source": "shared/ui/ErrorBoundary.jsx",
+      "target": "app/school-map/src/components/ErrorBoundary.jsx"
     },
     {
       "source": "shared/ui/ErrorBoundary.jsx",

@@ -28,6 +28,7 @@ const SECTIONS = [
     // 小学校選びサポート（examination#825）。学校情報を見て、条件を決め、前回選んだ候補（おすすめの学校）を見る
     title: "小学校選び",
     links: [
+      { label: "地図で選ぶ", href: "/education/school-map/" },
       { label: "学校情報一覧", href: "/education/school-list/" },
       { label: "条件設定", href: "/settings/school-conditions/" },
       { label: "前回選んだ候補（おすすめの学校）", href: "/education/school-results/" },

@@ -1,0 +1,120 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import SchoolMap, { type MapSchool } from "./SchoolMap.tsx";
+import { stationLabel } from "../lib/stationLabel.ts";
+import type { MapsLike } from "../lib/googleMaps.ts";
+
+const school = (id: string, over: Partial<MapSchool> = {}): MapSchool => ({
+  id,
+  name: `${id}小学校`,
+  area: "東京都世田谷区",
+  establishment: "私立",
+  coeducation: "共学",
+  stations: [{ station: "成城学園前", line: "小田急線", walkMinutes: 5, note: null }],
+  annualCost: 970000,
+  costYear: "2027年度入学（予定額）",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=x",
+  sourceUrl: "https://a.example.jp/",
+  lat: 35.64,
+  lng: 139.58,
+  rank: null,
+  ...over,
+});
+
+// Googleマップの代わり。作られたマーカーと、クリックの登録を記録する
+function fakeMaps() {
+  const markers: { options: Record<string, unknown>; listeners: Record<string, () => void>; map: unknown }[] = [];
+  const bounds: { extended: unknown[] } = { extended: [] };
+  const fitBounds = vi.fn();
+  const maps = {
+    Map: class {
+      fitBounds = fitBounds;
+      setCenter = vi.fn();
+      setZoom = vi.fn();
+    },
+    LatLngBounds: class {
+      extend(position: unknown) {
+        bounds.extended.push(position);
+      }
+    },
+    marker: {
+      AdvancedMarkerElement: class {
+        listeners: Record<string, () => void> = {};
+        map: unknown;
+        options: Record<string, unknown>;
+        constructor(options: Record<string, unknown>) {
+          this.options = options;
+          this.map = options.map;
+          markers.push(this as never);
+        }
+        addListener(event: string, handler: () => void) {
+          this.listeners[event] = handler;
+        }
+      },
+      PinElement: class {
+        element = document.createElement("div");
+      },
+    },
+  } as unknown as MapsLike;
+  return { maps, markers, bounds, fitBounds };
+}
+
+describe("SchoolMap", () => {
+  it("学校ごとにマーカーを置き、全校が収まる範囲へ寄せる。位置の無い学校は、地図に置かず、名前を出す", async () => {
+    const fake = fakeMaps();
+    const schools = [school("a"), school("b", { lat: null, lng: null })];
+    render(<SchoolMap schools={schools} mapsApiKey="k" loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(1));
+    expect(fake.bounds.extended).toHaveLength(1);
+    expect(fake.fitBounds).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/位置を取れなかった学校（地図にはありません）: b小学校/)).toBeInTheDocument();
+  });
+
+  it("前回の結果の上位校は、順位つきの色で目立たせる", async () => {
+    const fake = fakeMaps();
+    render(<SchoolMap schools={[school("a", { rank: 1 }), school("b")]} mapsApiKey="k" loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(2));
+    expect(fake.markers[0].options.zIndex).toBeGreaterThan(fake.markers[1].options.zIndex as number);
+  });
+
+  it("マーカーをタップすると、学校の概要（順位・最寄駅・学費・リンク）を出す", async () => {
+    const fake = fakeMaps();
+    render(<SchoolMap schools={[school("a", { rank: 2 })]} mapsApiKey="k" loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(1));
+    fake.markers[0].listeners.click();
+    expect(await screen.findByText("前回の結果 2位")).toBeInTheDocument();
+    expect(screen.getByText(/最寄駅: 成城学園前駅（小田急線） 徒歩約5分/)).toBeInTheDocument();
+    expect(screen.getByText(/年間の学費 約97万円（2027年度入学（予定額））/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Googleマップで開く" })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=x");
+    expect(screen.getByRole("link", { name: "出典を見る" })).toHaveAttribute("href", "https://a.example.jp/");
+  });
+
+  it("キーが無いときは、地図の代わりに、学校の一覧を出す。選ぶと、概要が出る", async () => {
+    render(<SchoolMap schools={[school("a", { rank: 1 }), school("b")]} mapsApiKey={null} />);
+    expect(screen.getByText(/地図のキーが未設定です/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1位 a小学校" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "b小学校" }));
+    expect(await screen.findByText(/東京都世田谷区 \/ 私立 \/ 共学/)).toBeInTheDocument();
+  });
+
+  it("読み込みに失敗したときも、学校の一覧を出す", async () => {
+    render(<SchoolMap schools={[school("a")]} mapsApiKey="k" loader={async () => { throw new Error("x"); }} />);
+    expect(await screen.findByText(/Googleマップを読み込めませんでした/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "a小学校" })).toBeInTheDocument();
+  });
+
+  it("閉じるとき、マーカーを外す", async () => {
+    const fake = fakeMaps();
+    const { unmount } = render(<SchoolMap schools={[school("a")]} mapsApiKey="k" loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(1));
+    unmount();
+    expect(fake.markers[0].map).toBeNull();
+  });
+});
+
+describe("stationLabel", () => {
+  it("徒歩分が無ければ、メモを出す", () => {
+    expect(stationLabel({ station: "青葉台", line: null, walkMinutes: null, note: "バス約17分" })).toBe("青葉台駅 バス約17分");
+    expect(stationLabel({ station: "吉祥寺" })).toBe("吉祥寺駅");
+  });
+});

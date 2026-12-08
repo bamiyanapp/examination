@@ -173,6 +173,19 @@ functions:
           path: /schools
           method: GET
 
+  # 学校の地図（examination#1020）。学校の位置（Places API。30日キャッシュ）・前回の結果の順位・ブラウザ用のAPIキーを返す
+  schoolMapApi:
+    handler: functions/schoolMapApi.handler
+    memorySize: 256
+    timeout: 20
+    environment:
+      GOOGLE_MAPS_API_KEY: ${env:GOOGLE_MAPS_API_KEY, ''}
+      GOOGLE_MAPS_BROWSER_API_KEY: ${env:GOOGLE_MAPS_BROWSER_API_KEY, ''}
+    events:
+      - httpApi:
+          path: /school-map
+          method: GET
+
   # ユーザーの入出力の履歴の閲覧API（examination#930）。管理者（ADMIN_NOTIFY_EMAIL）だけ
   ioLogApi:
     handler: functions/ioLogApi.handler

@@ -1,0 +1,35 @@
+"use strict";
+
+const { verifyBearerEmail } = require("./apiAuth");
+const { loadSchools } = require("./schoolData");
+const { toListItem } = require("./schoolListApi");
+const { getSchoolSelection } = require("./schoolSelection");
+const { resolvePlaceLocations } = require("./placeLocations");
+
+function jsonResponse(statusCode, body) {
+  return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+// 地図用の、学校の一覧（examination#1020）。位置（place_idから取得・30日キャッシュ）と、前回の結果の順位、ブラウザ用のAPIキーを返す。
+// 想定問答の閲覧等と同じ短期トークン（/_voice-token）で認証する。ブラウザ用のキーは、ログイン済みの利用者だけに渡す（HTTPリファラー制限つき）
+function rankOf(selection) {
+  const top3 = selection.results?.[0]?.top3 ?? [];
+  return new Map(top3.map((entry, i) => [entry.schoolId, i + 1]));
+}
+
+exports.handler = async (event) => {
+  const auth = await verifyBearerEmail(event);
+  if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
+  const schools = loadSchools();
+  const [locations, selection] = await Promise.all([resolvePlaceLocations({ schools }), getSchoolSelection(auth.familySlug)]);
+  const ranks = rankOf(selection);
+  const items = schools.map((school) => ({
+    ...toListItem(school),
+    lat: locations.get(school.id)?.lat ?? null,
+    lng: locations.get(school.id)?.lng ?? null,
+    rank: ranks.get(school.id) ?? null,
+  }));
+  return jsonResponse(200, { schools: items, mapsApiKey: process.env.GOOGLE_MAPS_BROWSER_API_KEY || null, resultAt: selection.results?.[0]?.computedAt ?? null });
+};
+
+exports.rankOf = rankOf;
