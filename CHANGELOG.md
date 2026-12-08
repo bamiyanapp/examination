@@ -1,3 +1,10 @@
+# [1.114.0](https://github.com/bamiyanapp/examination/compare/v1.113.0...v1.114.0) (2026-12-08)
+
+
+### Features
+
+* **school-map:** ブラウザ用のキーが無ければ、GOOGLE_MAPS_API_KEYを共用する ([#1023](https://github.com/bamiyanapp/examination/issues/1023)) ([f2e026f](https://github.com/bamiyanapp/examination/commit/f2e026f75482269ce3fdd55117f93d84dcac4c35)), closes [#1020](https://github.com/bamiyanapp/examination/issues/1020)
+
 # [1.113.0](https://github.com/bamiyanapp/examination/compare/v1.112.1...v1.113.0) (2026-12-08)
 
 
