@@ -4,7 +4,7 @@ import { DynamoDBClient, GetItemCommand } from "@aws-sdk/client-dynamodb";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { handler, toListItem } = require("./schoolListApi.js");
+const { handler, toListItem, rankItems } = require("./schoolListApi.js");
 
 const ddbMock = mockClient(DynamoDBClient);
 
@@ -40,5 +40,39 @@ describe("toListItem", () => {
   it("欠けた項目は、null・空配列にし、https以外の出典は使わない", () => {
     const item = toListItem({ id: "a", name: "A", sources: [{ type: "web", url: "http://x.example/" }, { type: "web", url: "https://y.example/" }] });
     expect(item).toMatchObject({ id: "a", area: null, tags: [], stations: [], schoolBus: false, exams: [], sourceUrl: "https://y.example/" });
+  });
+});
+
+describe("rankItems（条件に合う順。examination#1037）", () => {
+  const school = (id, over = {}) => ({ id, name: id, basic: { establishment: "私立" }, access: {}, ...over });
+  const sel = (conditions) => ({ conditions, commute: {}, gender: null });
+  const want = (key, params, weight = 3) => ({ key, kind: "want", params, weight });
+
+  it("条件が未設定なら、並べ替えず、点数も付けない", () => {
+    const { items, ranked } = rankItems([school("a"), school("b")], sel([]));
+    expect(ranked).toBe(false);
+    expect(items.map((i) => i.id)).toEqual(["a", "b"]);
+    expect(items[0].score).toBeNull();
+  });
+
+  it("点数の高い順に並べ、必須条件で外れた学校は最後に、理由つきで出す", () => {
+    const schools = [
+      school("pub", { basic: { establishment: "公立" } }),
+      school("low", { access: { schoolBus: { available: false } } }),
+      school("high", { access: { schoolBus: { available: true } } }),
+    ];
+    const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }, want("schoolBus", { wanted: true })];
+    const { items, ranked } = rankItems(schools, sel(conditions));
+    expect(ranked).toBe(true);
+    expect(items.map((i) => i.id)).toEqual(["high", "low", "pub"]);
+    expect(items[0].score).toBeGreaterThan(items[1].score);
+    expect(items[2].score).toBeNull();
+    expect(items[2].excludedReasons.length).toBeGreaterThan(0);
+  });
+
+  it("画像は、サムネイル用に、url・出典だけを返す", () => {
+    const item = toListItem({ id: "a", name: "A", image: { url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園", checkedAt: "2026-12-01" } });
+    expect(item.image).toEqual({ url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園" });
+    expect(toListItem({ id: "b", name: "B" }).image).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import SchoolListPage from "./SchoolListPage.tsx";
 
 let fetchMock: Mock;
@@ -33,22 +33,55 @@ const school = (name: string, over = {}) => ({
   exams: ["ペーパー", "行動観察"],
   mapUrl: "https://www.google.com/maps/search/?api=1&query=x",
   sourceUrl: "https://a.example.jp/",
+  image: null,
+  score: null,
+  excludedReasons: null,
   ...over,
 });
 const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
 
+const open = (name: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
+
 describe("SchoolListPage", () => {
-  it("学校の一覧（基本情報・最寄駅・リンク）を表示する", async () => {
-    apiResponse = ok({ schools: [school("A学校"), school("B学校", { stations: [], schoolBus: false, annualCost: null, internalRate: null, exams: [], mapUrl: null, sourceUrl: null })] });
+  it("一覧の行は最小限で、詳細は、タップするまで出さない。タップで開閉する", async () => {
+    apiResponse = ok({ ranked: false, schools: [school("A学校"), school("B学校", { stations: [], schoolBus: false, annualCost: null, internalRate: null, exams: [], mapUrl: null, sourceUrl: null })] });
     render(<SchoolListPage />);
     await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
-    expect(screen.getByText("2校")).toBeInTheDocument();
+    expect(screen.getByText(/2校（条件が未設定/)).toBeInTheDocument();
+    expect(screen.queryByText(/最寄駅/)).not.toBeInTheDocument();
+    open("A学校");
     expect(screen.getByText("最寄駅: つくし野駅（東急田園都市線） 徒歩約5分")).toBeInTheDocument();
     expect(screen.getByText(/スクールバスあり \/ 昼食: 給食 \/ 年間の学費 約118万円（2026年度） \/ 内部進学 約80% \/ 募集: 男女計約90名/)).toBeInTheDocument();
     expect(screen.getByText("考査: ペーパー・行動観察")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Googleマップ" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "出典を見る" })).toHaveAttribute("href", "https://a.example.jp/");
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer t");
+    open("A学校");
+    expect(screen.queryByText(/最寄駅/)).not.toBeInTheDocument();
+  });
+
+  it("条件に合う順に、点数を出し、外れた学校は「条件外」と理由を出す。サムネイルは、画像があれば出し、無ければ頭文字", async () => {
+    apiResponse = ok({
+      ranked: true,
+      schools: [
+        school("A学校", { score: 90, image: { url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園" } }),
+        school("B学校", { score: null, excludedReasons: ["設置形態"] }),
+      ],
+    });
+    const { container } = render(<SchoolListPage />);
+    await waitFor(() => expect(screen.getByText("90点")).toBeInTheDocument());
+    expect(screen.getByText("条件外")).toBeInTheDocument();
+    expect(screen.getByText(/2校（条件に合う順）/)).toBeInTheDocument();
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://i.example/a.jpg");
+    open("B学校");
+    expect(screen.getByText("条件に合いません: 設置形態")).toBeInTheDocument();
+  });
+
+  it("画像の出典を、詳細に出す", async () => {
+    apiResponse = ok({ ranked: false, schools: [school("A学校", { image: { url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園" } })] });
+    render(<SchoolListPage />);
+    await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
+    open("A学校");
+    expect(screen.getByRole("link", { name: "A学園" })).toHaveAttribute("href", "https://p.example/");
   });
 
   it("取得に失敗したら、エラーを表示する", async () => {
@@ -58,8 +91,10 @@ describe("SchoolListPage", () => {
   });
 
   it("徒歩分が無い駅は、メモを出す", async () => {
-    apiResponse = ok({ schools: [school("C学校", { stations: [{ station: "青葉台", line: null, walkMinutes: null, note: "バス約17分" }] })] });
+    apiResponse = ok({ ranked: false, schools: [school("C学校", { stations: [{ station: "青葉台", line: null, walkMinutes: null, note: "バス約17分" }] })] });
     render(<SchoolListPage />);
-    await waitFor(() => expect(screen.getByText("最寄駅: 青葉台駅 バス約17分")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("C学校")).toBeInTheDocument());
+    open("C学校");
+    expect(screen.getByText("最寄駅: 青葉台駅 バス約17分")).toBeInTheDocument();
   });
 });

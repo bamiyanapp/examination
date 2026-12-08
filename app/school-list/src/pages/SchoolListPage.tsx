@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-// 学校情報の一覧画面（examination#973）。登録済みの学校を、絞り込みなしで一覧する。
+// 学校情報の一覧画面（examination#973）。登録済みの学校を、条件に合う順に、サムネイル付きの最小限の行で並べ、タップで詳細を開く（examination#1037）。
 // データは、bot-stackの GET /schools（短期トークンで認証）
 const SCHOOLS_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/schools";
 
@@ -29,8 +29,11 @@ interface SchoolItem {
   internalRate: number | null;
   capacity: string | null;
   exams: string[];
+  image: { url: string; pageUrl: string; credit: string } | null;
   mapUrl: string | null;
   sourceUrl: string | null;
+  score?: number | null;
+  excludedReasons?: string[] | null;
 }
 
 async function issueVoiceToken(): Promise<string> {
@@ -40,12 +43,12 @@ async function issueVoiceToken(): Promise<string> {
   return data.token;
 }
 
-async function fetchSchools(): Promise<SchoolItem[]> {
+async function fetchSchools(): Promise<{ schools: SchoolItem[]; ranked: boolean }> {
   const token = await issueVoiceToken();
   const res = await fetch(SCHOOLS_API_URL, { headers: { Authorization: `Bearer ${token}` } });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `学校情報の取得に失敗しました（${res.status}）`);
-  return Array.isArray(data.schools) ? data.schools : [];
+  return { schools: Array.isArray(data.schools) ? data.schools : [], ranked: data.ranked === true };
 }
 
 function stationLabel(st: Station): string {
@@ -54,39 +57,70 @@ function stationLabel(st: Station): string {
   return `${st.station}駅${line} ${detail}`.trim();
 }
 
-function basicLabel(school: SchoolItem): string {
-  return [school.establishment, school.coeducation, school.religion].filter(Boolean).join("・");
+function Thumbnail({ school }: { school: SchoolItem }) {
+  const box = { width: "3.5rem", height: "3.5rem", flex: "none" } as const;
+  if (school.image) return <img src={school.image.url} alt="" loading="lazy" className="rounded" style={{ ...box, objectFit: "cover" }} />;
+  return (
+    <span className="rounded bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center fw-bold" style={box} aria-hidden="true">
+      {school.name.slice(0, 1)}
+    </span>
+  );
 }
 
-function SchoolCard({ school }: { school: SchoolItem }) {
+function ScoreBadge({ school }: { school: SchoolItem }) {
+  if (school.excludedReasons) return <span className="badge text-bg-secondary">条件外</span>;
+  if (typeof school.score === "number") return <span className="badge text-bg-primary">{school.score}点</span>;
+  return null;
+}
+
+function Details({ school }: { school: SchoolItem }) {
   return (
-    <div className="card mb-3">
-      <div className="card-body py-2">
-        <div className="fw-bold">{school.name}</div>
-        <div className="small text-muted">{[school.area, basicLabel(school)].filter(Boolean).join(" / ")}</div>
-        {school.summary && <div className="small mt-1">{school.summary}</div>}
-        {school.stations.length > 0 && <div className="small mt-1">最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>}
-        <div className="small">
-          {[school.schoolBus && "スクールバスあり", school.lunch && `昼食: ${school.lunch}`, typeof school.annualCost === "number" && `年間の学費 約${Math.round(school.annualCost / 10000)}万円（${school.costYear}）`, school.internalRate !== null && `内部進学 約${school.internalRate}%`, school.capacity && `募集: ${school.capacity}`]
-            .filter(Boolean)
-            .join(" / ")}
-        </div>
-        {school.exams.length > 0 && <div className="small">考査: {school.exams.join("・")}</div>}
-        {(school.mapUrl || school.sourceUrl) && (
-          <div className="small mt-1 d-flex gap-3">
-            {school.mapUrl && (
-              <a href={school.mapUrl} target="_blank" rel="noreferrer">
-                Googleマップ
-              </a>
-            )}
-            {school.sourceUrl && (
-              <a href={school.sourceUrl} target="_blank" rel="noreferrer">
-                出典を見る
-              </a>
-            )}
-          </div>
-        )}
+    <div className="px-3 pb-3 small">
+      {school.excludedReasons && <div className="text-danger mb-1">条件に合いません: {school.excludedReasons.join("・")}</div>}
+      {school.summary && <div className="mb-1">{school.summary}</div>}
+      {school.stations.length > 0 && <div>最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>}
+      <div>
+        {[school.schoolBus && "スクールバスあり", school.lunch && `昼食: ${school.lunch}`, typeof school.annualCost === "number" && `年間の学費 約${Math.round(school.annualCost / 10000)}万円（${school.costYear}）`, school.internalRate !== null && `内部進学 約${school.internalRate}%`, school.capacity && `募集: ${school.capacity}`]
+          .filter(Boolean)
+          .join(" / ")}
       </div>
+      {school.exams.length > 0 && <div>考査: {school.exams.join("・")}</div>}
+      {(school.mapUrl || school.sourceUrl) && (
+        <div className="mt-1 d-flex gap-3">
+          {school.mapUrl && (
+            <a href={school.mapUrl} target="_blank" rel="noreferrer">
+              Googleマップ
+            </a>
+          )}
+          {school.sourceUrl && (
+            <a href={school.sourceUrl} target="_blank" rel="noreferrer">
+              出典を見る
+            </a>
+          )}
+        </div>
+      )}
+      {school.image && (
+        <div className="text-muted mt-1">
+          画像: <a href={school.image.pageUrl} target="_blank" rel="noreferrer">{school.image.credit}</a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 一覧の行は、サムネイル・学校名・1行・点数だけ。タップで、詳細を開閉する
+function SchoolRow({ school, open, onToggle }: { school: SchoolItem; open: boolean; onToggle: () => void }) {
+  return (
+    <div className={`card mb-2${school.excludedReasons ? " opacity-75" : ""}`}>
+      <button type="button" className="btn text-start d-flex align-items-center gap-3 p-2" aria-expanded={open} onClick={onToggle}>
+        <Thumbnail school={school} />
+        <span className="flex-grow-1" style={{ minWidth: 0 }}>
+          <span className="d-block fw-bold text-truncate">{school.name}</span>
+          <span className="d-block small text-muted text-truncate">{[school.area, school.establishment].filter(Boolean).join(" / ")}</span>
+        </span>
+        <ScoreBadge school={school} />
+      </button>
+      {open && <Details school={school} />}
     </div>
   );
 }
@@ -94,14 +128,17 @@ function SchoolCard({ school }: { school: SchoolItem }) {
 export default function SchoolListPage() {
   const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
   const [schools, setSchools] = useState<SchoolItem[]>([]);
+  const [ranked, setRanked] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     fetchSchools()
-      .then((list) => {
+      .then((data) => {
         if (cancelled) return;
-        setSchools(list);
+        setSchools(data.schools);
+        setRanked(data.ranked);
         setStatus("loaded");
       })
       .catch((e) => {
@@ -118,7 +155,7 @@ export default function SchoolListPage() {
     <main className="container py-5" style={{ maxWidth: "42rem" }}>
       <h1 className="h3 fw-bold">学校情報一覧</h1>
       <p className="mt-2 text-muted">
-        登録済みの学校の、基本情報です。条件に合う学校は<a href="/education/school-results/">おすすめの学校</a>で見られます。
+        登録済みの学校を、あなたの条件に合う順に並べています。タップすると、詳細が開きます。条件は<a href="/settings/school-conditions/">小学校選びの条件</a>で変えられます。
       </p>
       {status === "loading" && (
         <p className="small text-muted d-flex align-items-center gap-2">
@@ -133,9 +170,9 @@ export default function SchoolListPage() {
       )}
       {status === "loaded" && (
         <>
-          <p className="small text-muted">{schools.length}校</p>
+          <p className="small text-muted">{ranked ? `${schools.length}校（条件に合う順）` : `${schools.length}校（条件が未設定のため、並べ替えていません）`}</p>
           {schools.map((s) => (
-            <SchoolCard key={s.id} school={s} />
+            <SchoolRow key={s.id} school={s} open={openId === s.id} onToggle={() => setOpenId(openId === s.id ? null : s.id)} />
           ))}
         </>
       )}

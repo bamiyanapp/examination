@@ -2,6 +2,8 @@
 
 const { verifyBearerEmail } = require("./apiAuth");
 const { loadSchools } = require("./schoolData");
+const { scoreSchools } = require("./schoolData/scoring");
+const { getSchoolSelection, toCommuteMinutes } = require("./schoolSelection");
 
 function jsonResponse(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
@@ -31,16 +33,39 @@ function toListItem(school) {
     internalRate: at(school, "progression", "internalRate"),
     capacity: at(school, "admission", "capacity"),
     exams: listAt(school, "admission", "exams"),
+    // サムネイル用（examination#1037）。出典の表示（credit）とページは、詳細に出す
+    image: school.image ? { url: school.image.url, pageUrl: school.image.pageUrl, credit: school.image.credit } : null,
     mapUrl: at(school, "mapUrl"),
     sourceUrl: webSource?.url ?? null,
   };
 }
 
-// 登録済みの学校の一覧を返す。想定問答の閲覧等と同じ短期トークン（/_voice-token）で認証する
+// 条件に合う順に並べる（examination#1037）。本人の条件で採点し、点数の高い順 → 必須条件で外れた学校（理由つき）の順。
+// 条件が未設定なら、並べ替えず、点数も付けない
+function rankItems(schools, selection) {
+  const items = schools.map(toListItem);
+  if (!selection || selection.conditions.length === 0) return { items: items.map((item) => ({ ...item, score: null, excludedReasons: null })), ranked: false };
+  const { ranked, excluded } = scoreSchools({ schools, conditions: selection.conditions, commuteMinutes: toCommuteMinutes(selection.commute), gender: selection.gender });
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const matched = ranked.map((r) => ({ ...byId.get(r.schoolId), score: r.score, excludedReasons: null }));
+  const out = excluded.map((e) => ({ ...byId.get(e.schoolId), score: null, excludedReasons: e.reasons.map((reason) => reason.label) }));
+  return { items: [...matched, ...out], ranked: true };
+}
+
+// 登録済みの学校の一覧を返す。想定問答の閲覧等と同じ短期トークン（/_voice-token）で認証する。
+// 認証した本人の条件（個人別。examination#1024）で並べる。条件の読み取りに失敗しても、並べ替えなしで返す
 exports.handler = async (event) => {
   const auth = await verifyBearerEmail(event);
   if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
-  return jsonResponse(200, { schools: loadSchools().map(toListItem) });
+  let selection = null;
+  try {
+    selection = await getSchoolSelection(auth.familySlug, auth.email);
+  } catch (error) {
+    console.error("Failed to load school selection for ranking", error.message);
+  }
+  const { items, ranked } = rankItems(loadSchools(), selection);
+  return jsonResponse(200, { schools: items, ranked });
 };
 
 exports.toListItem = toListItem;
+exports.rankItems = rankItems;
