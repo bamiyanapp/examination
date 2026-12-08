@@ -1,3 +1,10 @@
+# [1.116.0](https://github.com/bamiyanapp/examination/compare/v1.115.0...v1.116.0) (2026-12-08)
+
+
+### Features
+
+* **school-selection:** store conditions, values and results per user ([#1029](https://github.com/bamiyanapp/examination/issues/1029)) ([2d4e4a2](https://github.com/bamiyanapp/examination/commit/2d4e4a26f5b41e22587647e76e8ee2873b431e3d)), closes [#1024](https://github.com/bamiyanapp/examination/issues/1024)
+
 # [1.115.0](https://github.com/bamiyanapp/examination/compare/v1.114.0...v1.115.0) (2026-12-08)
 
 
