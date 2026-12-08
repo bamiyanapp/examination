@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { mockClient } from "aws-sdk-client-mock";
-import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, GetItemCommand, PutItemCommand, ScanCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { runSchoolConversation, formatEstimateReply, SCHOOL_BOT_KEYWORD } from "./schoolBotRunner.js";
 
 const ddbMock = mockClient(DynamoDBClient);
@@ -191,6 +191,34 @@ describe("runSchoolConversation: 通学時間の概算", () => {
     const r = await run("概算", idle, { schools: many, callModel: model([{ id: "s0", minutes: 30, route: "" }]) });
     expect(r.reply).toContain("残り2校");
     expect(r.reply).toContain("s0小学校: 約30分\n");
+  });
+});
+
+describe("パートナー（examination#1024 段階4）", () => {
+  const partnerItem = {
+    familySlug: { S: "tanaka#partner" },
+    conditionsJson: { S: JSON.stringify([{ key: "schoolBus", kind: "want", params: { wanted: true }, weight: 3 }]) },
+    valuesJson: { S: JSON.stringify({ diagnosis: { childNote: "内緒", profile: { importance: { stem: 80 }, confidence: { stem: "high" }, answered: 5 } } }) },
+    resultsJson: { S: JSON.stringify([{ top3: [{ schoolId: "a", name: "A小", score: 82 }] }]) },
+    updatedAt: { S: "" },
+  };
+
+  it("「パートナー」で、相手の条件・重視・前回のおすすめを返す。診断の回答は出さない", async () => {
+    withSelection(savedItem());
+    ddbMock.on(ScanCommand, { TableName: "examination-school-selection" }).resolves({ Items: [partnerItem] });
+    const r = await run("パートナー", { ...idle });
+    expect(r.reply).toContain("【パートナー】");
+    expect(r.reply).toContain("価値観で重視: STEM・探究教育");
+    expect(r.reply).toContain("1位 A小（82点）");
+    expect(r.reply).not.toContain("内緒");
+    expect(r.state.step).toBe("menu");
+  });
+
+  it("相手の記録が無ければ、その旨を返す", async () => {
+    withSelection(savedItem());
+    ddbMock.on(ScanCommand).resolves({ Items: [] });
+    const r = await run("パートナー", { ...idle });
+    expect(r.reply).toContain("まだありません");
   });
 });
 
