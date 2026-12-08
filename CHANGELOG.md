@@ -1,3 +1,10 @@
+# [1.115.0](https://github.com/bamiyanapp/examination/compare/v1.114.0...v1.115.0) (2026-12-08)
+
+
+### Features
+
+* **app-icon:** アプリアイコンを、家にチェックの黒地（案A1）へ差し替える ([#1027](https://github.com/bamiyanapp/examination/issues/1027)) ([265e763](https://github.com/bamiyanapp/examination/commit/265e76386991c8292dc486798edb824d2df42d27)), closes [#1026](https://github.com/bamiyanapp/examination/issues/1026) [#1026](https://github.com/bamiyanapp/examination/issues/1026)
+
 # [1.114.0](https://github.com/bamiyanapp/examination/compare/v1.113.0...v1.114.0) (2026-12-08)
 
 
