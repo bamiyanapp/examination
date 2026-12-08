@@ -48,11 +48,12 @@ describe("GET /school-selection/family（パートナーの要約。examination#
 
   it("自分以外の個人別の記録を、要約だけで返す（診断の回答・子どもの様子は含めない）", async () => {
     authorizedRequest("tanaka");
-    const own = { familySlug: { S: personalKey("tanaka", "family@example.com") } };
+    const own = { familySlug: { S: personalKey("tanaka", "family@example.com") }, conditionsJson: { S: "[]" } };
     ddbMock.on(ScanCommand, { TableName: "examination-school-selection" }).resolves({ Items: [own, partnerItem] });
     const response = await handler(event("GET", { rawPath: "/school-selection/family" }));
     expect(response.statusCode).toBe(200);
-    const { partners } = JSON.parse(response.body);
+    const { partners, self } = JSON.parse(response.body);
+    expect(self.label).toBe("自分");
     expect(partners).toHaveLength(1);
     expect(partners[0].label).toBe("パートナー");
     expect(partners[0].conditions[0].key).toBe("schoolBus");

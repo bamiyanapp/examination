@@ -55,7 +55,7 @@ exports.handler = async (event) => {
   const { email, familySlug } = auth;
 
   // パートナーの要約（読み取り専用。examination#1024）
-  if (method === "GET" && String(event.rawPath ?? "").endsWith("/family")) return jsonResponse(200, { partners: await listPartnerSummaries({ familySlug, email }) });
+  if (method === "GET" && String(event.rawPath ?? "").endsWith("/family")) return jsonResponse(200, await listPartnerSummaries({ familySlug, email }));
 
   if (method === "GET") return jsonResponse(200, await getSchoolSelection(familySlug, email));
 

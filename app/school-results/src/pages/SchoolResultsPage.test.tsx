@@ -154,4 +154,36 @@ describe("SchoolResultsPage", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "おすすめの学校" })).toBeInTheDocument());
     expect(screen.queryByText("パートナーの選択")).not.toBeInTheDocument();
   });
+
+  it("自分との比較: 両方の上位校・片方だけの条件・重みの違い・重視度の差が大きい領域を出す（examination#1024）", async () => {
+    apiResponses.push(ok({ results: [] }));
+    const cond = (key: string, text: string, weight = 3) => ({ key, kind: "want", weight, text });
+    const base = { updatedAt: "" };
+    familyResponse = ok({
+      self: {
+        ...base,
+        label: "自分",
+        conditions: [cond("schoolBus", "希望 スクールバス"), cond("coed", "希望 共学", 5)],
+        values: { importance: { stem: 90, sports: 80, arts: 20 }, confidence: { stem: "high", sports: "high", arts: "low" }, answered: 6 },
+        latestResult: { computedAt: null, top3: [{ schoolId: "a", name: "A小", score: 80 }, { schoolId: "b", name: "B小", score: 70 }] },
+      },
+      partners: [
+        {
+          ...base,
+          label: "パートナー",
+          conditions: [cond("coed", "希望 共学", 2), cond("uniform", "希望 制服")],
+          values: { importance: { stem: 40, sports: 85, arts: 90 }, confidence: { stem: "high", sports: "high", arts: "high" }, answered: 6 },
+          latestResult: { computedAt: null, top3: [{ schoolId: "a", name: "A小", score: 82 }] },
+        },
+      ],
+    });
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText("自分との比較")).toBeInTheDocument());
+    expect(screen.getAllByText("A小").length).toBeGreaterThan(0);
+    expect(screen.getByText("自分だけの条件")).toBeInTheDocument();
+    expect(screen.getByText("パートナーだけの条件")).toBeInTheDocument();
+    expect(screen.getByText("重みが違う条件")).toBeInTheDocument();
+    expect(screen.getByText("STEM・探究教育（自分 90／パートナー 40）")).toBeInTheDocument();
+    expect(screen.queryByText(/芸術・表現教育（自分/)).not.toBeInTheDocument();
+  });
 });

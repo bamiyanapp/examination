@@ -14,7 +14,7 @@ async function issueVoiceToken(): Promise<string> {
   return data.token;
 }
 
-async function request(token: string, path: string, init?: RequestInit): Promise<{ results?: SchoolResult[]; partners?: Partner[] }> {
+async function request(token: string, path: string, init?: RequestInit): Promise<{ results?: SchoolResult[]; partners?: Partner[]; self?: Partner | null }> {
   const res = await fetch(`${SCHOOL_SELECTION_API_URL}${path}`, { ...init, headers: { Authorization: `Bearer ${token}` } });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `おすすめの学校の処理に失敗しました（${res.status}）`);
@@ -25,6 +25,7 @@ export default function SchoolResultsPage() {
   const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
   const [results, setResults] = useState<SchoolResult[]>([]);
   const [partners, setPartners] = useState<Partner[]>([]);
+  const [mine, setMine] = useState<Partner | null>(null);
   const [error, setError] = useState("");
   const [isRecommending, setIsRecommending] = useState(false);
   const [recommendError, setRecommendError] = useState("");
@@ -61,7 +62,9 @@ export default function SchoolResultsPage() {
     getToken()
       .then((token) => request(token, "/family"))
       .then((data) => {
-        if (!cancelled) setPartners(Array.isArray(data.partners) ? data.partners : []);
+        if (cancelled) return;
+        setPartners(Array.isArray(data.partners) ? data.partners : []);
+        setMine(data.self ?? null);
       })
       .catch(() => {});
     return () => {
@@ -102,7 +105,7 @@ export default function SchoolResultsPage() {
         </div>
       )}
       {status === "loaded" && <SchoolResults results={results} onRecommend={handleRecommend} isRecommending={isRecommending} error={recommendError} />}
-      {status === "loaded" && <PartnerSummary partners={partners} />}
+      {status === "loaded" && <PartnerSummary partners={partners} mine={mine} />}
     </main>
   );
 }

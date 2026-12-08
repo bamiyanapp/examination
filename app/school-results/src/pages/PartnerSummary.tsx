@@ -1,6 +1,7 @@
 import { topCategories, type Partner } from "../lib/partner.ts";
+import PartnerCompare from "./PartnerCompare.tsx";
 
-export default function PartnerSummary({ partners }: { partners: Partner[] }) {
+export default function PartnerSummary({ partners, mine }: { partners: Partner[]; mine: Partner | null }) {
   if (partners.length === 0) return null;
   return (
     <section className="mt-4" aria-label="パートナーの選択">
@@ -34,6 +35,7 @@ export default function PartnerSummary({ partners }: { partners: Partner[] }) {
               ) : (
                 <div className="text-muted">まだありません</div>
               )}
+              <PartnerCompare mine={mine} partner={partner} />
             </div>
           </details>
         );
