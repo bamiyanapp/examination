@@ -1,0 +1,1 @@
+../../../../app-shared/ui/UserMenu.test.tsx

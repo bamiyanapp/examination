@@ -64,6 +64,7 @@ jobs:
             app/school-results/package-lock.json
             app/school-conditions/package-lock.json
             app/school-list/package-lock.json
+            app/school-map/package-lock.json
             app/family-create/package-lock.json
 
       # 管理用アカウントのメール（ADMIN_NOTIFY_EMAIL）は、新規家族登録の通知（examination#259）と
@@ -208,6 +209,16 @@ jobs:
           rm -rf ../../site/education/school-list
           mkdir -p ../../site/education/school-list
           cp -r dist/. ../../site/education/school-list/
+
+      # 学校の地図ページ（examination#1020）。学校をGoogleマップにプロットし、地図から選ぶ
+      - name: Build and embed the React app (学校の地図)
+        working-directory: app/school-map
+        run: |
+          npm ci
+          npm run build
+          rm -rf ../../site/education/school-map
+          mkdir -p ../../site/education/school-map
+          cp -r dist/. ../../site/education/school-map/
 
       # 家族の新規作成ページ（招待制、examination#44・#242）。招待されたメール
       # アドレスでログイン直後にアクセスする一度きりの入口であり、他の設定ページとは
@@ -510,6 +521,9 @@ jobs:
           # Googleマップ（Routes API）のAPIキー（examination#884）。未設定でも、デプロイは止まらない
           # （通学時間の概算は、AIだけになる）。リポジトリのSecretsへ登録する
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || secrets.GEMINI_API_KEY }}
+          # 学校の地図（examination#1020）で、ブラウザに渡すキー（Maps JavaScript API。HTTPリファラー制限つき）。
+          # 未設定でも、デプロイは止まらない（地図の代わりに、一覧を出す）
+          GOOGLE_MAPS_BROWSER_API_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_API_KEY }}
 
       # Googleマップ用のキー（Routes API・Places API）の設定状況を、Job Summaryへ出す（スマホのGitHubアプリで確認できる）。
       # 値は出さず、有無と、どちらのキーが使われるかだけを出す。このリポジトリは個人アカウント所有のため、
@@ -517,6 +531,7 @@ jobs:
       - name: Show Google Maps API key status
         env:
           MAPS_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          MAPS_BROWSER_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_API_KEY }}
           GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           {
@@ -529,6 +544,12 @@ jobs:
               echo "- 登録場所: このリポジトリの Settings > Secrets and variables > Actions > **Repository secrets**（Variables・Organization・Environmentではありません）"
             else
               echo "- GOOGLE_MAPS_API_KEY: **未設定**（通学時間は、AIの概算だけ。学校の写真は、出ません）"
+            fi
+            echo ""
+            if [ -n "$MAPS_BROWSER_KEY" ]; then
+              echo "- GOOGLE_MAPS_BROWSER_API_KEY: 設定済み（学校の地図に使う。Maps JavaScript APIが必要。「アプリケーションの制限」は、HTTPリファラー）"
+            else
+              echo "- GOOGLE_MAPS_BROWSER_API_KEY: **未設定**（学校の地図は、地図の代わりに、学校の一覧を出す）"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 

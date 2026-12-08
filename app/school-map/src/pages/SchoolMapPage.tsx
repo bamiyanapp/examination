@@ -1,0 +1,72 @@
+import { useEffect, useState } from "react";
+import SchoolMap, { type MapSchool } from "./SchoolMap.tsx";
+
+// 学校の地図の画面（examination#1020）。データは、bot-stackの GET /school-map（短期トークンで認証）
+const SCHOOL_MAP_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/school-map";
+
+interface MapData {
+  schools: MapSchool[];
+  mapsApiKey: string | null;
+  resultAt: string | null;
+}
+
+async function issueVoiceToken(): Promise<string> {
+  const res = await fetch("/_voice-token", { method: "POST" });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `トークンの発行に失敗しました（${res.status}）`);
+  return data.token;
+}
+
+async function fetchMapData(): Promise<MapData> {
+  const token = await issueVoiceToken();
+  const res = await fetch(SCHOOL_MAP_API_URL, { headers: { Authorization: `Bearer ${token}` } });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `学校の地図の取得に失敗しました（${res.status}）`);
+  return { schools: Array.isArray(data.schools) ? data.schools : [], mapsApiKey: typeof data.mapsApiKey === "string" ? data.mapsApiKey : null, resultAt: data.resultAt ?? null };
+}
+
+export default function SchoolMapPage() {
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+  const [data, setData] = useState<MapData | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMapData()
+      .then((loaded) => {
+        if (cancelled) return;
+        setData(loaded);
+        setStatus("loaded");
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setError(e instanceof Error ? e.message : String(e));
+        setStatus("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <main className="container py-4" style={{ maxWidth: "42rem" }}>
+      <h1 className="h3 fw-bold">学校の地図</h1>
+      <p className="mt-2 text-muted small">
+        学校の位置を、地図で見られます。前回の結果の上位3校は、順位つきの色で出ます。マーカーをタップすると、概要が出ます。一覧は<a href="/education/school-list/">学校情報一覧</a>、条件に合う学校は
+        <a href="/education/school-results/">おすすめの学校</a>で見られます。
+      </p>
+      {status === "loading" && (
+        <p className="small text-muted d-flex align-items-center gap-2">
+          <span className="spinner-border spinner-border-sm" role="status" />
+          読み込み中...
+        </p>
+      )}
+      {status === "error" && (
+        <div role="alert" className="alert alert-danger">
+          {error}
+        </div>
+      )}
+      {status === "loaded" && data && <SchoolMap schools={data.schools} mapsApiKey={data.mapsApiKey} />}
+    </main>
+  );
+}

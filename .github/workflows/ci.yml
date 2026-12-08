@@ -58,6 +58,7 @@ jobs:
         {"dir":"app/school-results","build":true,"node_version":"24","coverage_threshold":80},
         {"dir":"app/school-conditions","build":true,"node_version":"24","coverage_threshold":80},
         {"dir":"app/school-list","build":true,"node_version":"24","coverage_threshold":80},
+        {"dir":"app/school-map","build":true,"node_version":"24","coverage_threshold":80},
         {"dir":"app/family-create","build":true,"node_version":"24","coverage_threshold":80},
         {"dir":"infra/bot-stack","coverage_threshold":50},
         {"dir":"infra/site-stack","coverage_threshold":75}]
@@ -95,7 +96,7 @@ jobs:
       # mermaid図を、PNG画像として事前レンダリングする（PR差分ビューでも、図として見える。dev-standards「ドキュメントの表現形式」）。
       # 図を含むMarkdownを追加したら、ここへ登録する
       enable_mermaid_render: true
-      mermaid_doc_paths: "docs/values-diagnosis-design.md"
+      mermaid_doc_paths: "docs/values-diagnosis-design.md\ndocs/school-map-design.md"
       enable_text_lint: true
       text_lint_paths: "docs/*.md\nREADME.md\nCLAUDE.md\n.claude/skills/**/*.md"
       # examination#414（examination#404の子Issue）。frontend-e2e-testジョブは
