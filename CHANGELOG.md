@@ -1,3 +1,10 @@
+# [1.113.0](https://github.com/bamiyanapp/examination/compare/v1.112.1...v1.113.0) (2026-12-08)
+
+
+### Features
+
+* **school-map:** 学校をGoogleマップにプロットし、地図から選べるようにする（段階1） ([#1021](https://github.com/bamiyanapp/examination/issues/1021)) ([e49521c](https://github.com/bamiyanapp/examination/commit/e49521c3d99858681ad2c5ed538e4f2cfb7070c5)), closes [#1020](https://github.com/bamiyanapp/examination/issues/1020)
+
 ## [1.112.1](https://github.com/bamiyanapp/examination/compare/v1.112.0...v1.112.1) (2026-12-08)
 
 
