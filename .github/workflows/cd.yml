@@ -521,9 +521,10 @@ jobs:
           # Googleマップ（Routes API）のAPIキー（examination#884）。未設定でも、デプロイは止まらない
           # （通学時間の概算は、AIだけになる）。リポジトリのSecretsへ登録する
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || secrets.GEMINI_API_KEY }}
-          # 学校の地図（examination#1020）で、ブラウザに渡すキー（Maps JavaScript API。HTTPリファラー制限つき）。
+          # 学校の地図（examination#1020）で、ブラウザに渡すキー（Maps JavaScript API）。専用のキーがあればそれ、
+          # 無ければ、GOOGLE_MAPS_API_KEYを共用する。GEMINI_API_KEYでの代用は、ブラウザへ渡さない（Geminiのキーを、利用者へ見せないため）。
           # 未設定でも、デプロイは止まらない（地図の代わりに、一覧を出す）
-          GOOGLE_MAPS_BROWSER_API_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_API_KEY }}
+          GOOGLE_MAPS_BROWSER_API_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_API_KEY || secrets.GOOGLE_MAPS_API_KEY }}
 
       # Googleマップ用のキー（Routes API・Places API）の設定状況を、Job Summaryへ出す（スマホのGitHubアプリで確認できる）。
       # 値は出さず、有無と、どちらのキーが使われるかだけを出す。このリポジトリは個人アカウント所有のため、
@@ -547,9 +548,11 @@ jobs:
             fi
             echo ""
             if [ -n "$MAPS_BROWSER_KEY" ]; then
-              echo "- GOOGLE_MAPS_BROWSER_API_KEY: 設定済み（学校の地図に使う。Maps JavaScript APIが必要。「アプリケーションの制限」は、HTTPリファラー）"
+              echo "- 学校の地図のキー: 専用の GOOGLE_MAPS_BROWSER_API_KEY（Maps JavaScript APIが必要。「アプリケーションの制限」は、HTTPリファラー）"
+            elif [ -n "$MAPS_KEY" ]; then
+              echo "- 学校の地図のキー: GOOGLE_MAPS_API_KEYを共用（「APIの制限」に、Maps JavaScript APIが必要。キーは、ログイン済みの利用者に渡る）"
             else
-              echo "- GOOGLE_MAPS_BROWSER_API_KEY: **未設定**（学校の地図は、地図の代わりに、学校の一覧を出す）"
+              echo "- 学校の地図のキー: **なし**（学校の地図は、地図の代わりに、学校の一覧を出す。GEMINI_API_KEYは、ブラウザへ渡さない）"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
