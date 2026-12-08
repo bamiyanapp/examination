@@ -25,6 +25,7 @@ const { saveQuestion, queryQuestionsByTargetPerson, applyReconciliationResults }
 const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner");
 // 「メニュー」のボタン（examination#860）
 const { recordIo } = require("./ioLog");
+const { claimEvent, replyOrPush } = require("./lineReliability");
 const { MENU_KEYWORD, MENU_REPLY, PRACTICE_ROLE_CHOICES, toMessages } = require("./lineMenu");
 
 // LINEはbotとのトーク画面のみで完結する体験を期待されやすく、案内メッセージに
@@ -63,6 +64,18 @@ function replyMessage(replyToken, reply) {
     { replyToken, messages: toMessages(reply) }
   );
 }
+
+// 返信用トークンが使えないときの代わり。ユーザーへ直接送る（プッシュ）
+function pushMessage(lineUserId, reply) {
+  return postJson(
+    "api.line.me",
+    "/v2/bot/message/push",
+    { Authorization: `Bearer ${config.lineChannelAccessToken}` },
+    { to: lineUserId, messages: toMessages(reply) }
+  );
+}
+
+const sendReply = (replyToken, lineUserId, reply) => replyOrPush({ reply: () => replyMessage(replyToken, reply), push: () => pushMessage(lineUserId, reply) });
 
 // 入出力の履歴に残すアカウント。連携済みはメール、未連携はLINEのユーザーID
 function accountOf(linkedEmail, lineUserId) {
@@ -430,9 +443,32 @@ async function handleTextMessage(lineUserId, text, ctx = {}) {
   };
 }
 
-// 既存ロジックのテスト未整備のため、lint導入時点（examination#401）では
-// 挙動を変えるリファクタリングは見送る
-// eslint-disable-next-line complexity
+// イベント1件を処理して、返信する。テキストメッセージ以外は、何もしない
+async function processLineEvent(lineEvent) {
+  if (lineEvent.type !== "message" || lineEvent.message?.type !== "text") return;
+  const lineUserId = lineEvent.source?.userId;
+  const replyToken = lineEvent.replyToken;
+  if (!lineUserId || !replyToken) return;
+  // 同じイベントを2回処理しない（LINEは、同じイベントを、複数回送ることがある）
+  if (!(await claimEvent({ ddb, table: BOT_SESSIONS_TABLE, eventId: lineEvent.webhookEventId }))) return;
+
+  try {
+    const input = lineEvent.message.text.trim();
+    const ctx = {};
+    const replyText = await handleTextMessage(lineUserId, input, ctx);
+    await sendReply(replyToken, lineUserId, replyText);
+    // 入出力の履歴（examination#930）。失敗しても、返信は済んでいる（recordIoは例外にしない）
+    await recordIo({ account: ctx.account || lineUserId, channel: "line", input, output: replyToText(replyText) });
+  } catch (error) {
+    console.error("Failed to handle LINE event", error);
+    try {
+      await sendReply(replyToken, lineUserId, "エラーが発生しました。もう一度お試しください。");
+    } catch (replyError) {
+      console.error("Failed to send error reply", replyError);
+    }
+  }
+}
+
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   if (method !== "POST") {
@@ -454,26 +490,7 @@ exports.handler = async (event) => {
   }
 
   for (const lineEvent of payload.events || []) {
-    if (lineEvent.type !== "message" || lineEvent.message?.type !== "text") continue;
-    const lineUserId = lineEvent.source?.userId;
-    const replyToken = lineEvent.replyToken;
-    if (!lineUserId || !replyToken) continue;
-
-    try {
-      const input = lineEvent.message.text.trim();
-      const ctx = {};
-      const replyText = await handleTextMessage(lineUserId, input, ctx);
-      await replyMessage(replyToken, replyText);
-      // 入出力の履歴（examination#930）。失敗しても、返信は済んでいる（recordIoは例外にしない）
-      await recordIo({ account: ctx.account || lineUserId, channel: "line", input, output: replyToText(replyText) });
-    } catch (error) {
-      console.error("Failed to handle LINE event", error);
-      try {
-        await replyMessage(replyToken, "エラーが発生しました。もう一度お試しください。");
-      } catch (replyError) {
-        console.error("Failed to send error reply", replyError);
-      }
-    }
+    await processLineEvent(lineEvent);
   }
 
   return { statusCode: 200, body: "OK" };
