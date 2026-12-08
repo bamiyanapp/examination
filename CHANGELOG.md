@@ -1,3 +1,10 @@
+## [1.112.1](https://github.com/bamiyanapp/examination/compare/v1.112.0...v1.112.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **line-bot:** 返信が止まる不具合を直す（同じイベントの二重処理を防ぎ、プッシュで代替する） ([#1014](https://github.com/bamiyanapp/examination/issues/1014)) ([f72b3ce](https://github.com/bamiyanapp/examination/commit/f72b3cec79343d2cb843422e0705858f55394e68)), closes [#1013](https://github.com/bamiyanapp/examination/issues/1013)
+
 # [1.112.0](https://github.com/bamiyanapp/examination/compare/v1.111.0...v1.112.0) (2026-12-07)
 
 
