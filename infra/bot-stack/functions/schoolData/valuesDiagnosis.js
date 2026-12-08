@@ -35,7 +35,7 @@ const SCENARIOS = [
   },
   {
     id: "s-homework",
-    prompt: "宿題について、うちに近いのは？",
+    prompt: "宿題について、近いものは？",
     options: [opt("a", "毎日きちんと出て、習慣になる", { academics: 2, discipline: 2 }), opt("b", "少なめで、自由な時間が多い", { autonomy: 2, safety: 1, academics: -1 })],
     rephrase: { prompt: "放課後の過ごし方で、望ましいのは？", labels: { a: "家で復習して、力をつける", b: "遊びや習い事に、時間を使う" } },
   },
@@ -47,7 +47,7 @@ const SCENARIOS = [
   },
   {
     id: "s-holiday",
-    prompt: "休日の過ごし方で、うちに近いのは？",
+    prompt: "休日の過ごし方で、近いものは？",
     options: [
       opt("a", "自然の中で、体験する", { nature: 3 }),
       opt("b", "美術館や、発表・演奏に触れる", { arts: 3 }),
@@ -64,13 +64,13 @@ const SCENARIOS = [
   },
   {
     id: "s-class",
-    prompt: "クラスの雰囲気で、近いのは？",
+    prompt: "クラスの雰囲気で、近いものは？",
     options: [opt("a", "全員で、一つのことをやり遂げる", { social: 3, discipline: 1 }), opt("b", "一人ひとりの個性が、尊重される", { safety: 3 })],
     rephrase: { prompt: "子どもが、クラスで居場所を感じるのは？", labels: { a: "みんなと同じことに、取り組むとき", b: "自分らしさを、認めてもらえたとき" } },
   },
   {
     id: "s-class-style",
-    prompt: "授業のやり方で、近いのは？",
+    prompt: "授業のやり方で、近いものは？",
     options: [opt("a", "先生が丁寧に教え、基礎を固める", { academics: 2, discipline: 2 }), opt("b", "自分で問いを立てて、調べる探究", { stem: 2, autonomy: 3 })],
     rephrase: { prompt: "子どもが、夢中になるのは？", labels: { a: "教わったことを、繰り返して身につける", b: "疑問を、とことん調べる" } },
   },
@@ -82,13 +82,13 @@ const SCENARIOS = [
   },
   {
     id: "s-manners",
-    prompt: "礼儀について、近いのは？",
+    prompt: "礼儀について、近いものは？",
     options: [opt("a", "挨拶や言葉遣いは、厳しめに指導してほしい", { discipline: 3 }), opt("b", "型にはめず、自然体でよい", { safety: 2, autonomy: 1, discipline: -1 })],
     rephrase: { prompt: "子どもが、年上の人に会ったとき、どうしてほしいですか？", labels: { a: "きちんと、挨拶できてほしい", b: "自分の言葉で、話せればよい" } },
   },
   {
     id: "s-exam",
-    prompt: "中学受験について、近いのは？",
+    prompt: "中学受験について、近いものは？",
     options: [opt("a", "受験に向けた学力を、しっかり身につけたい", { academics: 3 }), opt("b", "受験にとらわれず、のびのび過ごさせたい", { safety: 1, nature: 1, academics: -2 })],
     rephrase: { prompt: "小学校の6年間で、一番大切にしたいのは？", labels: { a: "学力の土台", b: "子ども時代の、経験" } },
   },
