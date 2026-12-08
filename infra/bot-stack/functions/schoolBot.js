@@ -27,6 +27,7 @@ const MENU =
   "・「結果」: 条件に合う上位3校を見る\n" +
   "・「概算」: 通学時間を概算する（最寄駅が必要です）\n" +
   "・「最寄駅」: 最寄駅を変える\n" +
+  "・「パートナー」: パートナーの条件・価値観・前回の結果を見る（見るだけです）\n" +
   "・「設定」: 今の設定を見る\n" +
   "・「終了」: 学校選びを終える";
 
@@ -357,7 +358,7 @@ function handleCondLevel(text, state, selection) {
   return { ...result, patch: { conditions } };
 }
 
-const GLOBAL_COMMANDS = new Set(["結果", "条件", "最寄駅", "概算", "設定", "終了", "メニュー", "診断"]);
+const GLOBAL_COMMANDS = new Set(["結果", "条件", "最寄駅", "概算", "設定", "終了", "メニュー", "診断", "パートナー"]);
 
 function handleCommand(command, state, selection, schools) {
   switch (command) {
@@ -375,6 +376,8 @@ function handleCommand(command, state, selection, schools) {
       const turn = startDiagnosis({ saved: selection.values?.diagnosis ?? null });
       return stay(turn.reply, base({ ...state, step: "diag", diag: turn.diag }));
     }
+    case "パートナー":
+      return stay("パートナーの内容を確認します。", base({ ...state, step: "menu" }), { action: "partner" });
     case "概算":
       if (!selection.nearestStation) return stay("先に最寄駅を登録してください。「最寄駅」と送ってください。", base({ ...state, step: "station" }));
       return stay("通学時間を概算します。少し時間がかかります。", base({ ...state, step: "menu" }), { action: "estimate" });
@@ -426,13 +429,13 @@ function handleGender(text, state, selection) {
  * @param {object|null} input.state 会話の状態（開始時は null）
  * @param {object} input.selection 保存済みの設定（schoolSelection.getSchoolSelection の形）
  * @param {object[]} input.schools 学校データ
- * @returns {{reply: string, state: object|null, patch: object|null, action: "estimate"|"exit"|null}}
+ * @returns {{reply: string, state: object|null, patch: object|null, action: "estimate"|"exit"|"partner"|null}}
  */
 function handleSchoolMessage({ text, state, selection, schools }) {
   const input = normalize(text);
   if (state === null || state === undefined) {
     // 診断は、最寄駅が無くても、始められる
-    if (input === "診断") return handleCommand(input, base(), selection, schools);
+    if (input === "診断" || input === "パートナー") return handleCommand(input, base(), selection, schools);
     if (!selection.nearestStation) {
       return stay("小学校選びサポートです。最初に、最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ step: "station" }));
     }
@@ -475,7 +478,7 @@ const CHOICES_BY_KEY = {
   examsExclude: numberChoices(EXAMS),
   parentInterview: ["ある", "ない"],
 };
-const MENU_CHOICES = ["診断", "条件", "結果", "概算", "最寄駅", "設定", "終了"];
+const MENU_CHOICES = ["診断", "条件", "結果", "パートナー", "概算", "最寄駅", "設定", "終了"];
 const LEVEL_CHOICES = ["必須", ...Array.from({ length: MAX_WEIGHT - MIN_WEIGHT + 1 }, (_, i) => `希望${MIN_WEIGHT + i}`)];
 
 /**

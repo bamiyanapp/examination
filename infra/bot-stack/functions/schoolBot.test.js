@@ -336,7 +336,7 @@ describe("quickReplyChoices（クイックリプライの選択肢）", () => {
   });
 
   it("メニューでは、各コマンドを出す", () => {
-    expect(quickReplyChoices({ step: "menu" })).toEqual(["診断", "条件", "結果", "概算", "最寄駅", "設定", "終了"]);
+    expect(quickReplyChoices({ step: "menu" })).toEqual(["診断", "条件", "結果", "パートナー", "概算", "最寄駅", "設定", "終了"]);
   });
 
   it("最寄駅の入力（自由入力）では、選択肢なし", () => {

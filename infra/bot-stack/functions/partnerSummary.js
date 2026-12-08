@@ -71,4 +71,36 @@ async function listPartnerSummaries({ familySlug, email }) {
   return { self: selfItem ? { ...toSummary(selfItem, 0), label: "自分" } : null, partners: items.slice(0, MAX_PARTNERS).map(toSummary) };
 }
 
-module.exports = { listPartnerSummaries };
+const { CATEGORIES } = require("./schoolData/valuesQuestions");
+
+const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.label]));
+
+// 重視度が高く、確信度が「中」以上の領域（確信が低い領域は、決めつけない）
+function topCategoryLabels(values) {
+  if (!values) return [];
+  return Object.entries(values.importance ?? {})
+    .filter(([key, v]) => v !== null && v >= 65 && ["mid", "high"].includes(values.confidence?.[key]))
+    .sort((a, b) => b[1] - a[1])
+    .map(([key]) => CATEGORY_LABELS[key] ?? key);
+}
+
+function formatPartner(partner, self) {
+  const lines = [`【${partner.label}】`];
+  lines.push(partner.conditions.length === 0 ? "条件: まだ設定していません" : "条件:\n" + partner.conditions.map((c) => `・${c.text}`).join("\n"));
+  const categories = topCategoryLabels(partner.values);
+  lines.push(categories.length === 0 ? "価値観: まだ分かっていません" : `価値観で重視: ${categories.join("、")}`);
+  const top = partner.latestResult?.top3 ?? [];
+  lines.push(top.length === 0 ? "前回のおすすめ: まだありません" : "前回のおすすめ:\n" + top.map((s, i) => `${i + 1}位 ${s.name}（${s.score}点）`).join("\n"));
+  const mine = new Set((self?.latestResult?.top3 ?? []).map((s) => s.schoolId));
+  const common = top.filter((s) => mine.has(s.schoolId)).map((s) => s.name);
+  if (common.length > 0) lines.push(`両方の上位: ${common.join("、")}`);
+  return lines.join("\n");
+}
+
+// LINEの「パートナー」の返信。見るだけ。診断の回答は、出さない（examination#1024 段階4）
+function formatPartnerReply({ self, partners }) {
+  if (partners.length === 0) return "パートナーの記録は、まだありません。パートナーが、条件の設定か診断を始めると、ここで見られます。";
+  return partners.map((p) => formatPartner(p, self)).join("\n\n");
+}
+
+module.exports = { listPartnerSummaries, formatPartnerReply };
