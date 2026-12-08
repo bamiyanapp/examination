@@ -3,6 +3,7 @@
 const { verifyBearerEmail } = require("./apiAuth");
 const { ValidationError, applyChanges, getSchoolSelection, saveSchoolSelection, prependResult } = require("./schoolSelection");
 const { loadSchools } = require("./schoolData");
+const { listPartnerSummaries } = require("./partnerSummary");
 const { computeResults, buildResultSnapshot } = require("./schoolBot");
 
 function jsonResponse(statusCode, body) {
@@ -27,36 +28,41 @@ async function recommend({ familySlug, email, schools = loadSchools() }) {
   return jsonResponse(200, { results });
 }
 
+async function save({ familySlug, email, body }) {
+  let payload;
+  try {
+    payload = JSON.parse(body || "{}");
+  } catch {
+    return jsonResponse(400, { error: "invalid JSON" });
+  }
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+    return jsonResponse(400, { error: "JSONオブジェクトで渡してください" });
+  }
+  try {
+    const next = applyChanges(await getSchoolSelection(familySlug, email), payload);
+    const updatedAt = await saveSchoolSelection({ familySlug, email, ...next, updatedBy: email });
+    return jsonResponse(200, { ...next, updatedAt });
+  } catch (error) {
+    if (error instanceof ValidationError) return jsonResponse(400, { error: error.message });
+    throw error;
+  }
+}
+
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   const auth = await verifyBearerEmail(event);
   if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
   const { email, familySlug } = auth;
 
+  // パートナーの要約（読み取り専用。examination#1024）
+  if (method === "GET" && String(event.rawPath ?? "").endsWith("/family")) return jsonResponse(200, { partners: await listPartnerSummaries({ familySlug, email }) });
+
   if (method === "GET") return jsonResponse(200, await getSchoolSelection(familySlug, email));
 
   // アプリ画面から、保存済みの条件で、おすすめを出して保存する（examination#936）。LINEの「結果」と、同じ計算・同じ保存
   if (isRecommendRequest(event)) return recommend({ familySlug, email });
 
-  if (method === "POST") {
-    let payload;
-    try {
-      payload = JSON.parse(event.body || "{}");
-    } catch {
-      return jsonResponse(400, { error: "invalid JSON" });
-    }
-    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
-      return jsonResponse(400, { error: "JSONオブジェクトで渡してください" });
-    }
-    try {
-      const next = applyChanges(await getSchoolSelection(familySlug, email), payload);
-      const updatedAt = await saveSchoolSelection({ familySlug, email, ...next, updatedBy: email });
-      return jsonResponse(200, { ...next, updatedAt });
-    } catch (error) {
-      if (error instanceof ValidationError) return jsonResponse(400, { error: error.message });
-      throw error;
-    }
-  }
+  if (method === "POST") return save({ familySlug, email, body: event.body });
 
   return jsonResponse(405, { error: "method not allowed" });
 };

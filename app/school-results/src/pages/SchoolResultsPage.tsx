@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import SchoolResults, { type SchoolResult } from "./SchoolResults.tsx";
+import PartnerSummary from "./PartnerSummary.tsx";
+import type { Partner } from "../lib/partner.ts";
 
 // 「おすすめの学校」の画面（examination#958）。LINE botの「結果」と、この画面のボタンで、保存された履歴を見る。
 // データは、bot-stackの /school-selection（履歴は results）と /school-selection/recommend（今の条件で、おすすめを出して保存）
@@ -12,7 +14,7 @@ async function issueVoiceToken(): Promise<string> {
   return data.token;
 }
 
-async function request(token: string, path: string, init?: RequestInit): Promise<{ results?: SchoolResult[] }> {
+async function request(token: string, path: string, init?: RequestInit): Promise<{ results?: SchoolResult[]; partners?: Partner[] }> {
   const res = await fetch(`${SCHOOL_SELECTION_API_URL}${path}`, { ...init, headers: { Authorization: `Bearer ${token}` } });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `おすすめの学校の処理に失敗しました（${res.status}）`);
@@ -22,6 +24,7 @@ async function request(token: string, path: string, init?: RequestInit): Promise
 export default function SchoolResultsPage() {
   const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
   const [results, setResults] = useState<SchoolResult[]>([]);
+  const [partners, setPartners] = useState<Partner[]>([]);
   const [error, setError] = useState("");
   const [isRecommending, setIsRecommending] = useState(false);
   const [recommendError, setRecommendError] = useState("");
@@ -50,6 +53,21 @@ export default function SchoolResultsPage() {
       cancelled = true;
     };
   }, [getToken]);
+
+  // パートナーの要約は、補足の表示。取れなくても、自分の結果の表示は、妨げない
+  useEffect(() => {
+    if (status !== "loaded") return;
+    let cancelled = false;
+    getToken()
+      .then((token) => request(token, "/family"))
+      .then((data) => {
+        if (!cancelled) setPartners(Array.isArray(data.partners) ? data.partners : []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, getToken]);
 
   // 保存済みの条件で、おすすめを出して保存する。結果は、応答をそのまま画面へ出す
   async function handleRecommend() {
@@ -84,6 +102,7 @@ export default function SchoolResultsPage() {
         </div>
       )}
       {status === "loaded" && <SchoolResults results={results} onRecommend={handleRecommend} isRecommending={isRecommending} error={recommendError} />}
+      {status === "loaded" && <PartnerSummary partners={partners} />}
     </main>
   );
 }

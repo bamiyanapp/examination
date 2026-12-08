@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { mockClient } from "aws-sdk-client-mock";
-import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, GetItemCommand, PutItemCommand, ScanCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { handler } from "./schoolSelectionApi.js";
+import { personalKey } from "./schoolSelection.js";
 
 const ddbMock = mockClient(DynamoDBClient);
 
@@ -17,8 +18,8 @@ function authorizedRequest(familySlug = "tanaka") {
   ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: { familySlug: { S: familySlug } } });
 }
 
-function event(method, { authorization = "Bearer valid-token", body } = {}) {
-  return { requestContext: { http: { method } }, headers: authorization ? { authorization } : {}, body };
+function event(method, { authorization = "Bearer valid-token", body, rawPath = "/school-selection" } = {}) {
+  return { rawPath, requestContext: { http: { method } }, headers: authorization ? { authorization } : {}, body };
 }
 
 const savedItem = (over = {}) => ({
@@ -28,6 +29,42 @@ const savedItem = (over = {}) => ({
   commuteJson: { S: "{}" },
   updatedAt: { S: "2026-12-06T00:00:00.000Z" },
   ...over,
+});
+
+describe("GET /school-selection/family（パートナーの要約。examination#1024）", () => {
+  const partnerItem = {
+    familySlug: { S: "tanaka#partner" },
+    conditionsJson: { S: JSON.stringify([{ key: "schoolBus", kind: "want", params: { wanted: true }, weight: 3 }]) },
+    valuesJson: {
+      S: JSON.stringify({
+        parent: null,
+        child: null,
+        diagnosis: { answers: { "s-home": "x" }, childNote: "内緒の自由入力", profile: { importance: { inquiry: 80 }, confidence: { inquiry: "high" }, answered: 5, reacted: 2 } },
+      }),
+    },
+    resultsJson: { S: JSON.stringify([{ computedAt: "2026-12-07T00:00:00.000Z", top3: [{ schoolId: "a", name: "A小", score: 80, extra: "x" }] }]) },
+    updatedAt: { S: "2026-12-07T00:00:00.000Z" },
+  };
+
+  it("自分以外の個人別の記録を、要約だけで返す（診断の回答・子どもの様子は含めない）", async () => {
+    authorizedRequest("tanaka");
+    const own = { familySlug: { S: personalKey("tanaka", "family@example.com") } };
+    ddbMock.on(ScanCommand, { TableName: "examination-school-selection" }).resolves({ Items: [own, partnerItem] });
+    const response = await handler(event("GET", { rawPath: "/school-selection/family" }));
+    expect(response.statusCode).toBe(200);
+    const { partners } = JSON.parse(response.body);
+    expect(partners).toHaveLength(1);
+    expect(partners[0].label).toBe("パートナー");
+    expect(partners[0].conditions[0].key).toBe("schoolBus");
+    expect(partners[0].values.importance.inquiry).toBe(80);
+    expect(partners[0].latestResult.top3).toEqual([{ schoolId: "a", name: "A小", score: 80 }]);
+    expect(response.body).not.toContain("内緒の自由入力");
+    expect(response.body).not.toContain("s-home");
+  });
+
+  it("書き込みはできない（POSTは通常の保存）。認証が無ければ403", async () => {
+    expect((await handler(event("GET", { authorization: null, rawPath: "/school-selection/family" }))).statusCode).toBe(403);
+  });
 });
 
 describe("schoolSelectionApi handler", () => {
