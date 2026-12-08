@@ -1,0 +1,27 @@
+# 目的: 本番のLambdaに、学校データ（schools/*.json）が、何件入っているかを確認する（学校情報一覧が26校より少ない件）。作成日: 2026-12-08
+# ファイル名の数だけを出す。確認後、このブランチごと削除する
+name: tmp-check-school-package
+on:
+  push:
+    branches: [claude/check-school-package]
+    paths: [.github/workflows/tmp-check-school-package.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Lambdaのコードに入っている学校データの数
+        run: |
+          for fn in schoolListApi lineWebhook; do
+            url=$(aws lambda get-function --function-name "examination-bot-prod-$fn" --region us-east-1 --query 'Code.Location' --output text)
+            curl -sS -o "$fn.zip" "$url"
+            echo "$fn: 最終更新=$(aws lambda get-function-configuration --function-name examination-bot-prod-$fn --region us-east-1 --query LastModified --output text)" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "$fn: schools/*.json の数=$(unzip -l "$fn.zip" | grep -c 'schoolData/schools/.*\.json')" | tee -a "$GITHUB_STEP_SUMMARY"
+            unzip -l "$fn.zip" | grep 'schoolData/schools/.*\.json' | awk '{print $4}' | sed 's#.*/##' | sort | tr '\n' ' ' | tee -a "$GITHUB_STEP_SUMMARY"; echo | tee -a "$GITHUB_STEP_SUMMARY"
+          done
