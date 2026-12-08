@@ -1,3 +1,10 @@
+# [1.117.0](https://github.com/bamiyanapp/examination/compare/v1.116.0...v1.117.0) (2026-12-08)
+
+
+### Features
+
+* **school-selection:** パートナーの選択を見られるようにする（[#1024](https://github.com/bamiyanapp/examination/issues/1024) 段階2） ([#1031](https://github.com/bamiyanapp/examination/issues/1031)) ([49b2d69](https://github.com/bamiyanapp/examination/commit/49b2d69df75d51eea2c72ed6e16b86ffaf08652d)), closes [hi#confidence](https://github.com/hi/issues/confidence)
+
 # [1.116.0](https://github.com/bamiyanapp/examination/compare/v1.115.0...v1.116.0) (2026-12-08)
 
 
