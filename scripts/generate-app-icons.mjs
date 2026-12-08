@@ -41,6 +41,8 @@ const VARIANTS = [
   { name: "apple-touch-icon.png", size: 180, svg: svg({ scale: 6.3, radius: 0 }) },
   { name: "icon-maskable-512.png", size: 512, svg: svg({ scale: 5.0, radius: 0 }) },
   { name: "favicon.png", size: 128, svg: svg({ scale: 7.4, radius: 112 }), transparent: true },
+  // LINE公式アカウントのプロフィール画像（640x640）。LINEが、丸く切り抜くため、家は、円の中に収まる大きさにする。アプリへはコピーしない
+  { name: "line-bot-icon-640.png", size: 640, svg: svg({ scale: 5.0, radius: 0 }), appCopy: false },
 ];
 
 mkdirSync(OUT, { recursive: true });
@@ -62,7 +64,7 @@ let copied = 0;
 for (const app of readdirSync(appsDir)) {
   const pub = path.join(appsDir, app, "public");
   if (!existsSync(pub)) continue;
-  for (const v of VARIANTS) {
+  for (const v of VARIANTS.filter((variant) => variant.appCopy !== false)) {
     copyFileSync(path.join(OUT, v.name), path.join(pub, v.name));
     copied += 1;
   }
