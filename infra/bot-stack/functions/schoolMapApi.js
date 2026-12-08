@@ -21,7 +21,7 @@ exports.handler = async (event) => {
   const auth = await verifyBearerEmail(event);
   if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
   const schools = loadSchools();
-  const [locations, selection] = await Promise.all([resolvePlaceLocations({ schools }), getSchoolSelection(auth.familySlug)]);
+  const [locations, selection] = await Promise.all([resolvePlaceLocations({ schools }), getSchoolSelection(auth.familySlug, auth.email)]);
   const ranks = rankOf(selection);
   const items = schools.map((school) => ({
     ...toListItem(school),

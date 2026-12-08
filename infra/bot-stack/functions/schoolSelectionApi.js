@@ -18,12 +18,12 @@ function isRecommendRequest(event) {
 }
 
 async function recommend({ familySlug, email, schools = loadSchools() }) {
-  const selection = await getSchoolSelection(familySlug);
+  const selection = await getSchoolSelection(familySlug, email);
   if (selection.conditions.length === 0) return jsonResponse(400, { error: "条件が未設定です。先に、条件を保存してください" });
   const result = computeResults({ selection, schools });
   const snapshot = { computedAt: new Date().toISOString(), ...buildResultSnapshot({ result, selection, schools }) };
   const results = prependResult(selection.results, snapshot);
-  await saveSchoolSelection({ familySlug, ...selection, results, updatedBy: email });
+  await saveSchoolSelection({ familySlug, email, ...selection, results, updatedBy: email });
   return jsonResponse(200, { results });
 }
 
@@ -33,7 +33,7 @@ exports.handler = async (event) => {
   if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
   const { email, familySlug } = auth;
 
-  if (method === "GET") return jsonResponse(200, await getSchoolSelection(familySlug));
+  if (method === "GET") return jsonResponse(200, await getSchoolSelection(familySlug, email));
 
   // アプリ画面から、保存済みの条件で、おすすめを出して保存する（examination#936）。LINEの「結果」と、同じ計算・同じ保存
   if (isRecommendRequest(event)) return recommend({ familySlug, email });
@@ -49,8 +49,8 @@ exports.handler = async (event) => {
       return jsonResponse(400, { error: "JSONオブジェクトで渡してください" });
     }
     try {
-      const next = applyChanges(await getSchoolSelection(familySlug), payload);
-      const updatedAt = await saveSchoolSelection({ familySlug, ...next, updatedBy: email });
+      const next = applyChanges(await getSchoolSelection(familySlug, email), payload);
+      const updatedAt = await saveSchoolSelection({ familySlug, email, ...next, updatedBy: email });
       return jsonResponse(200, { ...next, updatedAt });
     } catch (error) {
       if (error instanceof ValidationError) return jsonResponse(400, { error: error.message });

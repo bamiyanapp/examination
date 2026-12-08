@@ -31,6 +31,7 @@ const savedItem = (over = {}) => ({
 });
 const withSelection = (item) => ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves(item ? { Item: item } : {});
 const putItem = () => ddbMock.commandCalls(PutItemCommand)[0]?.args[0].input.Item;
+const sharedUpdate = () => ddbMock.commandCalls(UpdateItemCommand).map((c) => c.args[0].input).find((i) => i.TableName === "examination-school-selection");
 const run = (text, state, extra = {}) =>
   runSchoolConversation({ text, state, email: "family@example.com", familySlug: "tanaka", schools: SCHOOLS, callModel: async () => "{}", ...extra });
 
@@ -50,10 +51,11 @@ describe("runSchoolConversation: 会話と保存", () => {
     const r = await run("成城学園前", { ...idle, step: "station" });
     expect(r.state.step).toBe("gender");
     expect(r.reply).toContain("登録しました");
-    const item = putItem();
-    expect(item.familySlug.S).toBe("tanaka");
-    expect(item.nearestStation.S).toBe("成城学園前");
-    expect(item.updatedBy.S).toBe("family@example.com");
+    const update = sharedUpdate();
+    expect(update.Key.familySlug.S).toBe("tanaka");
+    expect(update.ExpressionAttributeValues[":station"].S).toBe("成城学園前");
+    expect(update.ExpressionAttributeValues[":by"].S).toBe("family@example.com");
+    expect(putItem().familySlug.S).toMatch(/^tanaka#[0-9a-f]{16}$/);
   });
 
   it("保存するとき、保存済みの他の項目（条件・通学時間）を保つ", async () => {
@@ -61,10 +63,10 @@ describe("runSchoolConversation: 会話と保存", () => {
     const commute = { a: { minutes: 30, route: "", status: "確認済" } };
     withSelection(savedItem({ conditionsJson: { S: JSON.stringify(conditions) }, commuteJson: { S: JSON.stringify(commute) } }));
     await run("女子", { ...idle, step: "gender" });
-    const item = putItem();
-    expect(item.gender.S).toBe("女子");
-    expect(JSON.parse(item.conditionsJson.S)).toEqual(conditions);
-    expect(JSON.parse(item.commuteJson.S)).toEqual(commute);
+    const values = sharedUpdate().ExpressionAttributeValues;
+    expect(values[":gender"].S).toBe("女子");
+    expect(JSON.parse(values[":commute"].S)).toEqual(commute);
+    expect(JSON.parse(putItem().conditionsJson.S)).toEqual(conditions);
   });
 
   it("条件を答えると、保存する。変更の無い質問では、保存しない", async () => {
@@ -150,7 +152,7 @@ describe("runSchoolConversation: 通学時間の概算", () => {
     expect(r.reply).toContain("a小学校: 約45分（小田急線）");
     expect(r.reply).toContain("b小学校: 分かりませんでした");
     expect(r.reply).toContain("AIの概算を含みます");
-    expect(JSON.parse(putItem().commuteJson.S).a).toEqual({ minutes: 45, route: "小田急線", status: "概算" });
+    expect(JSON.parse(sharedUpdate().ExpressionAttributeValues[":commute"].S).a).toEqual({ minutes: 45, route: "小田急線", status: "概算" });
     expect(prompts).toHaveLength(1);
     expect(prompts[0]).toContain("出発駅: 喜多見");
     expect(prompts[0]).not.toContain("tanaka");

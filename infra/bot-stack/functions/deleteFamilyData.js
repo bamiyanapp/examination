@@ -52,6 +52,26 @@ async function deleteLineLinkByEmail(email) {
 // site-stack（checkAuth.jsのhandleAdminEmailsApi）がサーバー間で呼ぶ内部API。
 // site-stackとbot-stackは別Serverless serviceのため、共有シークレット
 // （X-Internal-Secretヘッダー）で呼び出し元を検証する。site-stack自身が所有する
+// 小学校選びの個人別の記録（キー: familySlug#ハッシュ。examination#1024）は、前方一致で探して消す
+async function deletePersonalSelections(familySlug) {
+  let startKey;
+  do {
+    const result = await ddb.send(
+      new ScanCommand({
+        TableName: SCHOOL_SELECTION_TABLE,
+        FilterExpression: "begins_with(familySlug, :prefix)",
+        ExpressionAttributeValues: { ":prefix": { S: `${familySlug}#` } },
+        ProjectionExpression: "familySlug",
+        ExclusiveStartKey: startKey,
+      }),
+    );
+    for (const item of result.Items || []) {
+      await ddb.send(new DeleteItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: item.familySlug } }));
+    }
+    startKey = result.LastEvaluatedKey;
+  } while (startKey);
+}
+
 // examination-allowed-emails・examination-familiesの削除はこのAPIの責務ではなく、
 // 呼び出し元（checkAuth.js）がこのAPIの成功を確認した後に自分で行う
 exports.handler = async (event) => {
@@ -75,6 +95,7 @@ exports.handler = async (event) => {
     await deleteAllItemsByFamilySlug(MOCK_INTERVIEWS_TABLE, "sessionId", familySlug);
     await ddb.send(new DeleteItemCommand({ TableName: FAMILY_PROFILE_TABLE, Key: { familySlug: { S: familySlug } } }));
     await ddb.send(new DeleteItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: { S: familySlug } } }));
+    await deletePersonalSelections(familySlug);
     if (email) {
       await deleteLineLinkByEmail(email);
     }

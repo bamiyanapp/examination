@@ -26,7 +26,7 @@ async function runCommuteEstimate({ selection, familySlug, email, schools, schoo
   }
 
   const { commute, estimatedIds, unknownIds } = mergeEstimates(selection.commute, estimates);
-  await saveSchoolSelection({ familySlug, ...selection, commute, updatedBy: email });
+  await saveSchoolSelection({ familySlug, email, ...selection, commute, updatedBy: email });
   return { status: "ok", commute, estimated: estimatedIds, unknown: unknownIds, remaining };
 }
 

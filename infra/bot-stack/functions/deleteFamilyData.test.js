@@ -100,4 +100,12 @@ describe("deleteFamilyData handler", () => {
 
     expect(response.statusCode).toBe(500);
   });
+
+  it("小学校選びの個人別の記録（familySlug#ハッシュ）も、前方一致で探して削除する（examination#1024）", async () => {
+    ddbMock.on(ScanCommand, { TableName: "examination-school-selection" }).resolves({ Items: [{ familySlug: { S: "tanaka#abc" } }] });
+    const res = await handler(event({ body: JSON.stringify({ familySlug: "tanaka" }) }));
+    expect(res.statusCode).toBe(200);
+    const deleted = ddbMock.commandCalls(DeleteItemCommand).map((c) => c.args[0].input);
+    expect(deleted).toContainEqual({ TableName: "examination-school-selection", Key: { familySlug: { S: "tanaka#abc" } } });
+  });
 });
