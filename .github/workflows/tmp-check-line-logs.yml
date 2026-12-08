@@ -1,0 +1,29 @@
+# 目的: LINE botの価値観診断が、3問目の答えのあとで止まる原因を、本番のログから調べる（examination#941）。作成日: 2026-12-08
+# エラーの行だけを出す（利用者の発言は、出さない）。調査が済んだら、このブランチごと削除する
+name: tmp-check-line-logs
+on:
+  push:
+    branches: [claude/check-line-logs]
+    paths: [.github/workflows/tmp-check-line-logs.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: lineWebhookのエラー行（直近3時間）
+        run: |
+          START=$(( ($(date +%s) - 10800) * 1000 ))
+          aws logs filter-log-events --log-group-name "/aws/lambda/examination-bot-prod-lineWebhook" --region us-east-1 \
+            --start-time "$START" --filter-pattern '?ERROR ?Error ?"timed out" ?"Failed"' \
+            --query 'events[].message' --output text 2>&1 \
+            | tr '\t' '\n' | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[KEY]/g' | cut -c1-500 | head -40 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Lambdaの最終更新と実行時間の設定
+        run: |
+          aws lambda get-function-configuration --function-name examination-bot-prod-lineWebhook --region us-east-1 \
+            --query '{LastModified:LastModified,Timeout:Timeout,Memory:MemorySize,CodeSize:CodeSize}' --output json | tee -a "$GITHUB_STEP_SUMMARY"
