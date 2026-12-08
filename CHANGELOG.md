@@ -1,3 +1,10 @@
+# [1.119.0](https://github.com/bamiyanapp/examination/compare/v1.118.0...v1.119.0) (2026-12-08)
+
+
+### Features
+
+* **school-list:** rank by conditions, thumbnails, tap for details ([#1038](https://github.com/bamiyanapp/examination/issues/1038)) ([5a98f57](https://github.com/bamiyanapp/examination/commit/5a98f576f884cac4be24df171cf89dbe4b3ad351)), closes [#1024](https://github.com/bamiyanapp/examination/issues/1024)
+
 # [1.118.0](https://github.com/bamiyanapp/examination/compare/v1.117.0...v1.118.0) (2026-12-08)
 
 
