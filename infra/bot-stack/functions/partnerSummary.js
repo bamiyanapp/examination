@@ -1,0 +1,66 @@
+"use strict";
+
+const { DynamoDBClient, ScanCommand } = require("@aws-sdk/client-dynamodb");
+const { SCHOOL_SELECTION_TABLE, personalKey } = require("./schoolSelection");
+const { describeCondition } = require("./schoolBot");
+
+// 家族のほかのメンバー（パートナー）の、条件・価値観の要約・前回の結果を返す（examination#1024 段階2）。読み取り専用。
+// 見せない: 診断の回答・反応・子どもの様子の自由入力（要約の重視度と確信度だけを見せる）。
+// メンバーは、個人別の記録（キー: familySlug#ハッシュ）から探す。メールは持たないため、表示名は「パートナー」「パートナー2」…
+const ddb = new DynamoDBClient({ region: "us-east-1" });
+const MAX_PARTNERS = 10;
+
+function parseJson(text, fallback) {
+  try {
+    return text ? JSON.parse(text) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function summarizeValues(values) {
+  const diagnosis = values?.diagnosis;
+  if (!diagnosis?.profile) return null;
+  const { importance, confidence, answered } = diagnosis.profile;
+  return { importance, confidence, answered, levels: diagnosis.levels ?? null };
+}
+
+function summarizeResult(results) {
+  const latest = Array.isArray(results) ? results[0] : null;
+  if (!latest) return null;
+  return { computedAt: latest.computedAt ?? null, top3: (latest.top3 ?? []).slice(0, 3).map((s) => ({ schoolId: s.schoolId, name: s.name, score: s.score })) };
+}
+
+function toSummary(item, index) {
+  const conditions = parseJson(item.conditionsJson?.S, []);
+  return {
+    label: index === 0 ? "パートナー" : `パートナー${index + 1}`,
+    updatedAt: item.updatedAt?.S || "",
+    conditions: conditions.map((c) => ({ key: c.key, kind: c.kind, weight: c.weight, text: describeCondition(c) })),
+    values: summarizeValues(parseJson(item.valuesJson?.S, {})),
+    latestResult: summarizeResult(parseJson(item.resultsJson?.S, [])),
+  };
+}
+
+async function listPartnerSummaries({ familySlug, email }) {
+  const own = personalKey(familySlug, email);
+  const items = [];
+  let startKey;
+  do {
+    const result = await ddb.send(
+      new ScanCommand({
+        TableName: SCHOOL_SELECTION_TABLE,
+        FilterExpression: "begins_with(familySlug, :prefix)",
+        ExpressionAttributeValues: { ":prefix": { S: `${familySlug}#` } },
+        ExclusiveStartKey: startKey,
+      }),
+    );
+    items.push(...(result.Items ?? []).filter((item) => item.familySlug.S !== own));
+    startKey = result.LastEvaluatedKey;
+  } while (startKey);
+  // 表示の順（パートナー・パートナー2）を、保存のたびに入れ替えないよう、キーで並べる
+  items.sort((a, b) => a.familySlug.S.localeCompare(b.familySlug.S));
+  return items.slice(0, MAX_PARTNERS).map(toSummary);
+}
+
+module.exports = { listPartnerSummaries };

@@ -166,6 +166,10 @@ functions:
       - httpApi:
           path: /school-selection
           method: POST
+      # 家族のほかのメンバーの、条件・価値観の要約・前回の結果（読み取り専用。examination#1024）
+      - httpApi:
+          path: /school-selection/family
+          method: GET
       # アプリ画面から、保存済みの条件で、おすすめを出して保存する（examination#936）
       - httpApi:
           path: /school-selection/recommend
