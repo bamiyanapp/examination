@@ -16,13 +16,13 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: lineWebhookのエラー行（直近3時間）
+      - name: lineWebhookの呼び出し（01:38〜01:42 UTC。開始・終了・実行時間だけ）
         run: |
-          START=$(( ($(date +%s) - 10800) * 1000 ))
+          START=$(date -u -d "2026-12-08 01:38:00" +%s)000
+          END=$(date -u -d "2026-12-08 01:42:00" +%s)000
           aws logs filter-log-events --log-group-name "/aws/lambda/examination-bot-prod-lineWebhook" --region us-east-1 \
-            --start-time "$START" --filter-pattern '?ERROR ?Error ?"timed out" ?"Failed"' \
-            --query 'events[].message' --output text 2>&1 \
-            | tr '\t' '\n' | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[KEY]/g' | cut -c1-500 | head -40 | tee -a "$GITHUB_STEP_SUMMARY"
+            --start-time "$START" --end-time "$END" --query 'events[].[timestamp,message]' --output json \
+            | jq -r '.[] | "\(.[0]/1000|todate) \(.[1])"' | grep -E "START|END|REPORT|ERROR|Invalid|Failed|Task timed" | cut -c1-260 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Lambdaの最終更新と実行時間の設定
         run: |
           aws lambda get-function-configuration --function-name examination-bot-prod-lineWebhook --region us-east-1 \
