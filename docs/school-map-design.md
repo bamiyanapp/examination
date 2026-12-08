@@ -34,11 +34,16 @@ flowchart TD
 ## 決めていること
 
 - 学校データには、`place_id`だけを持つ。緯度経度は、Googleの規約で、最長30日までしかキャッシュできないため、サーバーが取得して、TTL付きで保存する
-- ブラウザ用のAPIキーは、サーバー用のキーとは別である。HTTPリファラー（サイトのドメイン）とMaps JavaScript APIに制限する。ログイン済みの利用者だけが取れるAPIから渡し、リポジトリ・ビルド成果物へは埋めない
+- ブラウザ用のAPIキーは、専用のキー（`GOOGLE_MAPS_BROWSER_API_KEY`。HTTPリファラーとMaps JavaScript APIに制限）が望ましい。無ければ、サーバー用の`GOOGLE_MAPS_API_KEY`を共用する。共用のときは、キーが、ログイン済みの利用者に渡る。そのため、キーの「APIの制限」で、使うAPI（Routes・Places・Maps JavaScript）だけに絞る。`GEMINI_API_KEY`での代用は、ブラウザへ渡さない
+- キーは、ログイン済みの利用者だけが取れるAPIから渡し、リポジトリ・ビルド成果物へは埋めない
 - キーが無い、または読み込みに失敗したときは、地図の代わりに学校の一覧を出す
 - 前回の結果の上位3校は、順位つきの色で目立たせる。マーカーをタップすると、概要を出す
 
 ## 人が行う作業
+
+最小限は、次の1つである。既存の`GOOGLE_MAPS_API_KEY`のキーに、Maps JavaScript APIを許可する（Google Cloud Consoleの「APIの制限」）。そのうえでCDを再実行する。
+
+専用のキーを使う場合は、次の3つを行う。
 
 1. Google Cloud ConsoleでMaps JavaScript APIを有効にする
 2. ブラウザ用のAPIキーを作る。アプリケーションの制限はHTTPリファラー、APIの制限はMaps JavaScript APIだけにする
