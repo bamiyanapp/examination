@@ -10,7 +10,7 @@ provider:
   # Lambda@Edgeはus-east-1へのデプロイが必須（CloudFrontが各エッジへ自動複製する）
   region: us-east-1
   stage: prod
-  runtime: nodejs20.x
+  runtime: nodejs22.x
   iam:
     role:
       statements:

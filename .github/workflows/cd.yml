@@ -67,6 +67,7 @@ jobs:
             app/school-map/package-lock.json
             app/family-create/package-lock.json
             fonts/package-lock.json
+            vendor/package-lock.json
 
       # 管理用アカウントのメール（ADMIN_NOTIFY_EMAIL）は、新規家族登録の通知（examination#259）と
       # 運用監視の通知先（examination#604）に使う。Repository Variable ADMIN_NOTIFY_EMAILを優先し、
@@ -613,6 +614,16 @@ jobs:
           echo "### LINE bot Webhook URL" >> "$GITHUB_STEP_SUMMARY"
           echo "${API_URL}/webhook" >> "$GITHUB_STEP_SUMMARY"
           echo "（URLが変わった場合のみ、LINE Developers ConsoleのMessaging API設定でこのURLをWebhook URLとして再登録してください）" >> "$GITHUB_STEP_SUMMARY"
+
+      # サイト共通の外部ライブラリのCSS（Bootstrap。examination#704）。CDN（jsDelivr）から読み込むと、バージョンが
+      # HTMLに直書きされ、Renovateの更新・脆弱性スキャンの対象にならず、CDNの障害時にスタイルが当たらない。
+      # npmで管理し、サイトの /vendor/ に1つだけ置く。全アプリと404.htmlが、同じファイルを参照する
+      - name: Embed shared vendor CSS (Bootstrap)
+        working-directory: vendor
+        run: |
+          npm ci
+          mkdir -p ../site/vendor
+          cp node_modules/bootstrap/dist/css/bootstrap.min.css ../site/vendor/bootstrap.min.css
 
       # examination#72: 従来はCache-Controlを一切指定しておらず、S3オブジェクトに
       # ヘッダーが付与されないままだった。CloudFrontのDefaultCacheBehavior
