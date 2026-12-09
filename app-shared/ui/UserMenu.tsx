@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ShareButton from "./ShareButton.jsx";
 
 interface User {
@@ -34,6 +34,21 @@ interface User {
 // （examination#349）
 export default function UserMenu() {
   const [user, setUser] = useState<User | null>(null);
+  // メニューの開閉は、フォーカスに頼らず、タップで切り替える（examination#1047）。
+  // iOS Safariはボタンをタップしてもフォーカスが移らず、:focus-withinだけでは、共有ボタンを押した後に
+  // メニューが閉じ、メニュー内の共有モーダルも一緒に隠れていた。CSSの:focus-within（キーボード操作）は、そのまま残す
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // メニューの外側をタップしたら、閉じる
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event: Event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +67,9 @@ export default function UserMenu() {
 
   if (!user) {
     return (
-      <div className="position-fixed top-0 end-0 mt-2 me-2" style={{ zIndex: 1040 }}>
+      <div className="position-fixed top-0 end-0 mt-2 me-2 d-flex gap-2" style={{ zIndex: 1040 }}>
+        {/* 未ログインでも、共有できる（examination#1047） */}
+        <ShareButton label="共有" className="btn btn-light btn-sm border" />
         <a
           href={`/_login?redirect=${encodeURIComponent(window.location.pathname)}`}
           className="btn btn-primary btn-sm"
@@ -66,12 +83,16 @@ export default function UserMenu() {
   const displayName = user.name || user.email;
 
   return (
-    <div className="user-menu position-fixed top-0 end-0 mt-2 me-2" style={{ zIndex: 1040 }}>
+    <div ref={menuRef} className="user-menu position-fixed top-0 end-0 mt-2 me-2" style={{ zIndex: 1040 }}>
       <button
         type="button"
         className="btn btn-light btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center border"
         style={{ width: "2.5rem", height: "2.5rem" }}
-        onClick={(event) => event.currentTarget.focus()}
+        aria-expanded={open}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setOpen((current) => !current);
+        }}
       >
         {user.picture ? (
           <img
@@ -90,7 +111,7 @@ export default function UserMenu() {
           </span>
         )}
       </button>
-      <ul className="user-menu-dropdown list-unstyled position-absolute end-0 mt-2 bg-body rounded shadow p-2" style={{ minWidth: "13rem" }}>
+      <ul className="user-menu-dropdown list-unstyled position-absolute end-0 mt-2 bg-body rounded shadow p-2" style={{ minWidth: "13rem", display: open ? "block" : undefined }}>
         <li className="px-2 py-1 fw-bold small text-truncate">{displayName}</li>
         <li>
           <ShareButton className="btn btn-sm btn-light w-100 text-start" />
