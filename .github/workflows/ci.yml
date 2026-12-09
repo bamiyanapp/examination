@@ -84,6 +84,24 @@ jobs:
       # とは別物のため個別に有効化する。pull_requestイベント時のみbase_branchとの
       # 差分をスキャンする（gitleaks/gitleaks-action）
       enable_secret_scan: true
+      # PR差分に、実在のメールアドレスらしき文字列が入っていないかを検知する（examination#721、#724・#695の再発防止）。
+      # gitleaksはメールアドレスを検知しない。example.com・noreply等は除外される
+      enable_email_scan: true
+      # DynamoDBテーブルのデータ保護（PITR・削除保護・DeletionPolicy。examination#694）。TTLで失効する一時データのテーブルは対象外。
+      # 手元で、問題なしを確認したため、最初から failにする
+      enable_dynamodb_protection_check: true
+      dynamodb_protection_files: "infra/bot-stack/serverless.yml,infra/site-stack/serverless.yml"
+      dynamodb_protection_mode: fail
+      # 各テーブルを使うバックエンドの DynamoDBコマンドに対応するIAM Actionが、serverless.ymlにあるか。
+      # 検査は1つのserverless.ymlが対象のため、bot-stackだけを検査する（site-stackは、手元で問題なしを確認した）
+      enable_iam_actions_check: true
+      iam_actions_serverless_file: infra/bot-stack/serverless.yml
+      iam_actions_source_dirs: infra/bot-stack/functions
+      iam_actions_mode: fail
+      # CloudFrontの全ビヘイビアに、セキュリティヘッダーのポリシーが関連付いているか（examination#719 段階1）
+      enable_security_headers_check: true
+      security_headers_files: infra/site-stack/serverless.yml
+      security_headers_mode: fail
       # 依存更新PR（Renovate等）へ適用リスク・維持リスク判定（Risk Summary）・
       # SBOM（CycloneDX）を投稿する（examination#602）。gating・auto_closeは
       # 本Issueのスコープ外（別途要否を判断する）
