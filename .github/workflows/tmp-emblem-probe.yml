@@ -1,0 +1,16 @@
+name: tmp-emblem-probe
+on:
+  push:
+    branches: [claude/emblem-probe]
+    paths: [".github/workflows/tmp-emblem-probe.yml", "tmp-emblem-probe/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tmp-emblem-probe/probe.mjs
