@@ -1,3 +1,16 @@
+# [1.122.0](https://github.com/bamiyanapp/examination/compare/v1.121.2...v1.122.0) (2026-12-09)
+
+
+### Bug Fixes
+
+* **dynamodb:** follow LastEvaluatedKey on Query/Scan ([#1056](https://github.com/bamiyanapp/examination/issues/1056)) ([a88d5bb](https://github.com/bamiyanapp/examination/commit/a88d5bb4cf430b7287e1490c469946a163d12431)), closes [#699](https://github.com/bamiyanapp/examination/issues/699)
+
+
+### Features
+
+* **gemini:** add request timeout and one retry on 429/5xx ([#1057](https://github.com/bamiyanapp/examination/issues/1057)) ([7ae6bde](https://github.com/bamiyanapp/examination/commit/7ae6bde5f17fe684160990c1ddafa2f86e16cd0b)), closes [#697](https://github.com/bamiyanapp/examination/issues/697)
+* **infra:** protect user-data tables and add restore/backup workflows ([#1052](https://github.com/bamiyanapp/examination/issues/1052)) ([6889a0b](https://github.com/bamiyanapp/examination/commit/6889a0b80f49e1864b628fb063139e71abf2bb64)), closes [#694](https://github.com/bamiyanapp/examination/issues/694)
+
 ## [1.121.2](https://github.com/bamiyanapp/examination/compare/v1.121.1...v1.121.2) (2026-12-09)
 
 
