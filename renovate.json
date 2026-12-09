@@ -1,27 +1,41 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "git-submodules": {
-    "enabled": true
+  "extends": [
+    "github>bamiyanapp/dev-standards"
+  ],
+  "description": "共有プリセット（dev-standardsのdefault.json。minimumReleaseAge・lockFileMaintenance・rebaseWhen・stylelintのグループ化・git-submodules）を継承する（examination#703）。lockFileMaintenanceだけは、lockfileが13個以上あり、スマートフォンだけで運用するため、週次ではPRが多すぎるので、月次に上書きしている。osls・joseの上限固定と、self_refの更新は、このリポジトリ固有の設定",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "before 5am on the first day of the month"
+    ]
   },
   "customManagers": [
     {
       "customType": "regex",
       "description": "reusable workflow呼び出しのself_refを、usesと同じdev-standardsのタグとして更新する（examination#753）。usesの更新（github-actionsマネージャー）と同じブランチ・PRにまとまり、standards-checkのuses/self_ref一致確認が通る",
-      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
-      "matchStrings": ["self_ref:\\s*[\"']?(?<currentValue>v\\d+\\.\\d+\\.\\d+)[\"']?"],
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "self_ref:\\s*[\"']?(?<currentValue>v\\d+\\.\\d+\\.\\d+)[\"']?"
+      ],
       "depNameTemplate": "bamiyanapp/dev-standards",
       "datasourceTemplate": "github-tags"
     }
   ],
   "packageRules": [
     {
-      "matchPackageNames": ["osls"],
+      "matchPackageNames": [
+        "osls"
+      ],
       "allowedVersions": "<4.0.0",
       "description": "infra/配下のserverless.ymlはframeworkVersion: \"3\"（v3スキーマ）で記述している。osls v4はこのframeworkVersionと互換性が無く「The osls version (4.x) does not satisfy the \"frameworkVersion\" (3)」でデプロイが即座に失敗する（examination#439、PR #441で実際に本番デプロイが失敗し発覚）。v4へ上げる場合はserverless.yml側のframeworkVersionも合わせて更新する必要があるため、機械的な自動更新の対象外とし手動での計画的な移行に限定する"
     },
     {
-      "matchPackageNames": ["jose"],
+      "matchPackageNames": [
+        "jose"
+      ],
       "allowedVersions": "<6.0.0",
       "description": "jose v6はESM専用パッケージ（package.jsonがtype: module、exportsにrequire条件が無い）となり、infra/site-stack/functions/checkAuth.jsのrequire(\"jose\")がLambda@Edge(nodejs20.x)でERR_REQUIRE_ESMとなり本番503を引き起こしたため（Issue #33）、CommonJS requireが可能なv5系までに制限する"
     }
