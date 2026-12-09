@@ -1,6 +1,7 @@
 "use strict";
 
 const https = require("https");
+const { withRetry } = require("./httpRetry");
 // deploy時に`npm run generate-config`が生成する（gitには含めない。.gitignore参照）
 const config = require("./configuration.json");
 // docs/interview-*.mdから生成した面接ノウハウ（話者別）。再生成: npm run generate-knowledge（examination#814）
@@ -31,7 +32,8 @@ function sanitizeFreeText(value, fallback) {
   return trimmed || fallback;
 }
 
-function postJson(hostname, path, headers, bodyObj) {
+// timeoutMs: 応答が無いまま、この時間が経ったら、失敗にする（examination#697）。0以下・未指定は、制限なし
+function postJson(hostname, path, headers, bodyObj, { timeoutMs = 0 } = {}) {
   const body = JSON.stringify(bodyObj);
   return new Promise((resolve, reject) => {
     const req = https.request(
@@ -61,12 +63,14 @@ function postJson(hostname, path, headers, bodyObj) {
               reject(new Error(`invalid JSON response: ${data}`));
             }
           } else {
-            reject(new Error(`request to ${hostname}${path} returned ${res.statusCode}: ${data}`));
+            // statusCode を持たせ、呼び出し側が、リトライできるか（429・5xx）を判断できるようにする
+            reject(Object.assign(new Error(`request to ${hostname}${path} returned ${res.statusCode}: ${data}`), { statusCode: res.statusCode }));
           }
         });
       }
     );
     req.on("error", reject);
+    if (timeoutMs > 0) req.setTimeout(timeoutMs, () => req.destroy(Object.assign(new Error(`request to ${hostname} timed out after ${timeoutMs}ms`), { code: "ETIMEDOUT" })));
     req.end(body);
   });
 }
@@ -219,14 +223,13 @@ async function callGemini(messages) {
   if (contents.length === 0) {
     contents.push({ role: "user", parts: [{ text: "面接を始めてください。最初の質問をお願いします。" }] });
   }
-  const response = await postJson(
-    "generativelanguage.googleapis.com",
-    `/v1beta/models/${GEMINI_MODEL}:generateContent?key=${config.geminiApiKey}`,
-    {},
-    {
-      systemInstruction: systemMessage ? { parts: [{ text: systemMessage.content }] } : undefined,
-      contents,
-    }
+  const requestBody = {
+    systemInstruction: systemMessage ? { parts: [{ text: systemMessage.content }] } : undefined,
+    contents,
+  };
+  // タイムアウトと、一時的な過負荷（429・5xx）への、1回のリトライ（examination#697）
+  const response = await withRetry((timeoutMs) =>
+    postJson("generativelanguage.googleapis.com", `/v1beta/models/${GEMINI_MODEL}:generateContent?key=${config.geminiApiKey}`, {}, requestBody, { timeoutMs })
   );
   const text = response.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) {
