@@ -28,6 +28,28 @@ Issue #6（AWS配信基盤: S3 + CloudFront + Cognito Google認証）のイン�
 
 `site-stack`の`checkAuth`（Lambda@Edge）は対象外。メトリクスが実行先リージョンごとに分散するため、同じ構成で単純にAlarmを張れない（フォローアップとして別途検討）。
 
+## データの保護と復旧（[Issue #694](https://github.com/bamiyanapp/examination/issues/694)）
+
+利用者が入力したデータを持つDynamoDBのテーブル（想定問答・模擬面接記録・家族プロフィール・LINE連携・小学校選び・入出力の履歴・許可メール・家族登録簿の8つ）には、次の3つを設定している。
+
+- ポイントインタイムリカバリ（PITR）: 過去35日の、任意の時点へ復元できる
+- 削除保護（`DeletionProtectionEnabled`）: コンソール・CLIからの誤削除を防ぐ
+- `DeletionPolicy: Retain`・`UpdateReplacePolicy: Retain`: スタックの削除・テーブルの置換でも、テーブルを残す
+
+TTLで自動失効する一時データ（セッション・ワンタイムコード・トークン・nonce・AI利用回数）は、対象外。
+
+### 復旧の手順（スマートフォンから）
+
+1. GitHubのActionsタブ → 「Restore DynamoDB (point in time)」→ Run workflow
+2. テーブルと、復元する時点（`latest`か、UTCのISO 8601）を選んで実行する
+3. 復元先は、`<元の名前>-restore-<日時>`という別の新しいテーブル。元のテーブルは、変更しない。実行後のJob Summaryに、復元先の名前と件数が出る
+4. 内容を元のテーブルへ戻す場合は、Claudeへ依頼する（上書きになるため、内容を確認してから行う）
+5. 復元先のテーブルは、不要になったら削除する（料金がかかる）
+
+### 明示的なバックアップ
+
+構成変更・一括更新・移行の前は、「Backup DynamoDB (on demand)」を手動で実行し、その時点の状態を残す。dev-standardsの`reusable-backup-dynamodb.yml`を使う。定期の自動バックアップは、PITRで足りるため、導入しない。
+
 ## なぜ2つのスタックに分けているか
 
 CloudFrontのドメイン名（`*.cloudfront.net`）はディストリビューション作成後は不変だが、作成前には分からない。一方Cognito User Pool ClientのCallback URL / Logout URLには実際のCloudFrontドメインを含める必要がある（一致しないとCognitoが認可リクエストを拒否する）。この循環依存を解消するため、`cd.yml`は以下の順序でデプロイする。

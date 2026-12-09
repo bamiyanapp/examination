@@ -297,6 +297,8 @@ resources:
     # 見据えたキー設計だが、v1では常に"chofu-suzuki"固定で扱う
     InterviewQuestionsTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
       Properties:
         TableName: examination-interview-questions
         AttributeDefinitions:
@@ -310,6 +312,9 @@ resources:
           - AttributeName: questionId
             KeyType: RANGE
         BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
 
     # LINEユーザーごとの会話状態（面接練習中/登録確認待ち等）。放置されたセッションを
     # 自動的に片付けるためTTLを設定する
@@ -332,6 +337,8 @@ resources:
     # サイト側で発行したワンタイムコードの検証に成功した時点で書き込む
     LineLinksTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
       Properties:
         TableName: examination-line-links
         AttributeDefinitions:
@@ -341,12 +348,17 @@ resources:
           - AttributeName: lineUserId
             KeyType: HASH
         BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
 
     # 模擬面接記録（examination#93）。練習セッション終了時にAIが会話を振り返って
     # 生成するサマリーを保存する。familySlugは他テーブルと同じキー設計（複数家族対応
     # examination#44を見据える）
     MockInterviewsTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
       Properties:
         TableName: examination-mock-interviews
         AttributeDefinitions:
@@ -360,12 +372,17 @@ resources:
           - AttributeName: sessionId
             KeyType: RANGE
         BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
 
     # プロフィール（志望先の特色・その他前提情報）。家族単位で1件のみ保持する
     # （examination#125）。以前は面接練習のたびに毎回自由入力していたが、
     # プロフィール編集画面で編集・保存し、面接練習側は参照するのみにする
     FamilyProfileTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
       Properties:
         TableName: examination-family-profile
         AttributeDefinitions:
@@ -375,6 +392,9 @@ resources:
           - AttributeName: familySlug
             KeyType: HASH
         BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
 
     # 小学校選びサポート（examination#825・#832）の、家庭ごとの条件・最寄駅（駅名のみ）・
     # 通学時間。家族単位で1件のみ保持する。利用者が入力したデータで、唯一の正本のため、

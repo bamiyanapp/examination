@@ -88,6 +88,8 @@ resources:
     # ユーザーが/_admin/emailsで登録・削除できる（初期値はcd.ymlのシード処理で投入）
     AllowedEmailsTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
       Properties:
         TableName: examination-allowed-emails
         AttributeDefinitions:
@@ -97,6 +99,9 @@ resources:
           - AttributeName: email
             KeyType: HASH
         BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
 
     # 複数家族対応（examination#44）の家族登録簿。PKはランダム短縮ID（examination#242）。
     # 家族の表示名・シチュエーションはこのテーブルには持たせず、正本を
@@ -106,6 +111,8 @@ resources:
     # 新規作成できる
     FamiliesTable:
       Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
       Properties:
         TableName: examination-families
         AttributeDefinitions:
@@ -115,6 +122,9 @@ resources:
           - AttributeName: slug
             KeyType: HASH
         BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        DeletionProtectionEnabled: true
 
     # LINE bot（examination#43、examination-bot-stack）とGoogleアカウントを紐付けるための
     # ワンタイムコード。checkAuth.jsが発行し、bot-stackのlineWebhook.jsがクロススタックで
