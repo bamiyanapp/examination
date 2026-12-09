@@ -1,3 +1,10 @@
+# [1.121.0](https://github.com/bamiyanapp/examination/compare/v1.120.0...v1.121.0) (2026-12-09)
+
+
+### Features
+
+* **school-list:** use school emblems as list thumbnails ([#1044](https://github.com/bamiyanapp/examination/issues/1044)) ([2d03355](https://github.com/bamiyanapp/examination/commit/2d0335506e9cf764b4145fa65bd12b912775f20b)), closes [#1041](https://github.com/bamiyanapp/examination/issues/1041)
+
 # [1.120.0](https://github.com/bamiyanapp/examination/compare/v1.119.0...v1.120.0) (2026-12-09)
 
 
