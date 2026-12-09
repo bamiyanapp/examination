@@ -1,0 +1,27 @@
+name: tmp-share-probe
+on:
+  push:
+    branches: [claude/share-probe]
+    paths: [".github/workflows/tmp-share-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      SECRETS_JSON: ${{ secrets.E2E_SECRETS_JSON }}
+    steps:
+      - name: probe shared-link targets
+        run: |
+          BASE=$(echo "$SECRETS_JSON" | jq -r .E2E_BASE_URL)
+          UA="examination-share-probe (+https://github.com/bamiyanapp/examination)"
+          LINEUA="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari Line/14.0.0"
+          for p in / /education/school-list/ /education/school-list /education/school-results/ /education/school-map/ /settings/school-conditions/; do
+            for ua in "$UA" "$LINEUA"; do
+              echo "== $p ($(echo "$ua" | cut -c1-20))"
+              curl -s -o /tmp/body -D /tmp/head -A "$ua" "$BASE$p" || echo curl-failed
+              head -1 /tmp/head | tr -d '\r'
+              grep -iE '^(content-type|content-length|location|x-cache|set-cookie)' /tmp/head | sed -E 's#(https?://)[^/ ]+#\1HOST#' | tr -d '\r' | cut -c1-200
+              head -c 400 /tmp/body | tr '\n' ' ' | sed -E 's#https?://[^/" ]+#HOST#g'; echo
+            done
+          done
