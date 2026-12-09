@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { type FormEvent, useEffect, useId, useState } from "react";
 
 // checkAuth.jsのcreateFamilyが返す文言と一致させる。既に所属済みという応答は、
 // 失敗ではなく「反映待ちで表示だけがこのページのまま」という状態を示すサインとして
@@ -39,6 +39,7 @@ async function createFamily(situation: string): Promise<CreatedFamily> {
 // 未ログイン時に403（プレーンテキストボディ）を返すため、フォーム送信に
 // 任せるとres.json()が失敗し分かりにくいエラーになってしまう）
 export default function FamilyCreate() {
+  const formId = useId();
   const [situation, setSituation] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -130,8 +131,9 @@ export default function FamilyCreate() {
         <form onSubmit={handleSubmit} className="card mt-4">
           <div className="card-body d-flex flex-column gap-3">
             <div>
-              <label className="form-label fw-medium">シチュエーション:</label>
+              <label htmlFor={`${formId}-situation`} className="form-label fw-medium">シチュエーション:</label>
               <input
+                id={`${formId}-situation`}
                 type="text"
                 value={situation}
                 onChange={(event) => setSituation(event.target.value)}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition.js";
 
 // bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
@@ -47,6 +47,7 @@ function speak(text: string, voices: SpeechSynthesisVoice[] | undefined) {
 // 追加ダウンロードがgzip後20MBを超え同種の問題を再発するリスクが高いと判断し、
 // 追加ダウンロード無しで実現できる音声選択の改善（pickJapaneseVoice）にとどめた
 export default function VoicePractice() {
+  const formId = useId();
   const [role, setRole] = useState("本人");
   const [profileStatus, setProfileStatus] = useState("loading");
   const [situation, setSituation] = useState(DEFAULT_SITUATION);
@@ -253,8 +254,9 @@ export default function VoicePractice() {
         <div className="card mt-4">
           <div className="card-body d-flex flex-column gap-3">
             <div>
-              <label className="form-label fw-medium">ロール:</label>
-              <select value={role} onChange={(event) => setRole(event.target.value)} className="form-select">
+              <label htmlFor={`${formId}-role`} className="form-label fw-medium">ロール:</label>
+              <select
+                id={`${formId}-role`} value={role} onChange={(event) => setRole(event.target.value)} className="form-select">
                 <option value="本人">本人</option>
                 <option value="父">父</option>
                 <option value="母">母</option>
