@@ -1,6 +1,6 @@
 {
-  "name": "学校情報一覧 | おうち受験ラボ",
-  "short_name": "学校情報一覧",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/education/school-list/",
   "scope": "/education/school-list/",
   "display": "standalone",

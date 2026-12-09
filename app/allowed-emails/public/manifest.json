@@ -1,6 +1,6 @@
 {
-  "name": "閲覧許可メールアドレス管理 | おうち受験ラボ",
-  "short_name": "許可メール管理",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/settings/allowed-emails/",
   "scope": "/settings/allowed-emails/",
   "display": "standalone",

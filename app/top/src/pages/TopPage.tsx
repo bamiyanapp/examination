@@ -1,16 +1,3 @@
-import { useEffect, useState } from "react";
-
-// bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
-// 変わった場合は他のページ（app/profile-edit/等）とあわせてここも更新する
-const FAMILY_PROFILE_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/family-profile";
-
-async function issueVoiceToken(): Promise<string | null> {
-  const res = await fetch("/_voice-token", { method: "POST" });
-  if (!res.ok) return null;
-  const data = await res.json();
-  return data.token;
-}
-
 // 新トップページ（examination#82）。画面遷移の再設計として、MkDocs Materialの
 // サイドバーナビゲーションに代わる、カテゴリ別のリンク一覧をReactで提供する。
 // 段階移行中のため、既存ページ（React化済み・MkDocs双方）へのリンクをそのまま束ねる形とし、
@@ -84,44 +71,15 @@ function formatBuildInfo() {
   return `${version}（${sha}, ${formattedTime}更新）`;
 }
 
-const DEFAULT_TITLE = "おうち受験ラボ";
+// 見出し・タブタイトル・アプリ名は、すべて「おうち受験ラボ」に固定する（シチュエーション名には切り替えない）
+const TITLE = "おうち受験ラボ";
 
 export default function TopPage() {
-  const [title, setTitle] = useState(DEFAULT_TITLE);
-
-  // ログイン中の家族が設定しているシチュエーション（examination#125・#135、
-  // /settings/profile-edit/で編集）を使って見出しを「{シチュエーション}の対策」に
-  // する（examination#305、以前の家族名とシチュエーションを統合した）。取得
-  // できない場合（読み込み中・失敗時）は既定の見出しのまま表示する
-  // （UserMenu.jsxと同じく、失敗を握りつぶす方針）
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const token = await issueVoiceToken();
-        if (!token) return;
-        const res = await fetch(FAMILY_PROFILE_API_URL, { headers: { Authorization: `Bearer ${token}` } });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!cancelled && data?.situation) {
-          const situationTitle = `${data.situation}の対策`;
-          setTitle(situationTitle);
-          document.title = situationTitle;
-        }
-      } catch {
-        // 取得失敗時は既定の見出しのまま表示する（致命的ではないため無視する）
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   return (
     <main className="container py-5" style={{ maxWidth: "42rem" }}>
       <div className="mb-5 text-center">
         <img src="/favicon.png" alt="" className="mx-auto d-block" style={{ width: "10rem" }} />
-        <h1 className="fw-bold">{title}</h1>
+        <h1 className="fw-bold">{TITLE}</h1>
         <p className="mt-2 text-muted">家族向けナレッジベースです。カテゴリからページを選んでください。</p>
       </div>
       <div className="d-flex flex-column gap-4">

@@ -1,6 +1,6 @@
 {
-  "name": "学校の地図 | おうち受験ラボ",
-  "short_name": "学校の地図",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/education/school-map/",
   "scope": "/education/school-map/",
   "display": "standalone",

@@ -1,6 +1,6 @@
 {
-  "name": "小学校選びの条件 | おうち受験ラボ",
-  "short_name": "小学校選びの条件",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/settings/school-conditions/",
   "scope": "/settings/school-conditions/",
   "display": "standalone",
