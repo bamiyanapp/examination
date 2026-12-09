@@ -1,4 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { createRequire } from "node:module";
+import { EventEmitter } from "node:events";
 import {
   ROLE_DESCRIPTIONS,
   DEFAULT_SITUATION,
@@ -6,6 +8,7 @@ import {
   buildSystemPrompt,
   buildSummaryPrompt,
   parseDualReply,
+  postJson,
 } from "./geminiConversation.js";
 
 // postJson・callGemini・summarizeMockInterviewはNode組み込みのhttpsモジュールを
@@ -236,5 +239,39 @@ describe("buildSystemPrompt（面接ノウハウの組み込み、examination#81
     for (const role of ["本人", "父", "母"]) {
       expect(buildSystemPrompt({ role, situation: "小学校受験の面接" }).length).toBeLessThan(5000);
     }
+  });
+});
+
+// APIキーが、エラー文（＝ログ）に、平文で出ない（CodeQL: clear-text logging）。httpsの呼び出しは、差し替えられる
+// （geminiConversation.jsが、呼び出しのたびに https.request を参照するため）
+describe("postJson のエラー（examination#697）", () => {
+  const nodeHttps = createRequire(import.meta.url)("https");
+
+  function fakeRequest(statusCode, bodyText) {
+    return vi.spyOn(nodeHttps, "request").mockImplementation((options, callback) => {
+      const req = new EventEmitter();
+      req.setTimeout = () => {};
+      req.destroy = () => {};
+      req.end = () => {
+        const res = new EventEmitter();
+        res.statusCode = statusCode;
+        callback(res);
+        res.emit("data", Buffer.from(bodyText));
+        res.emit("end");
+      };
+      return req;
+    });
+  }
+
+  it("HTTPエラーの文に、クエリ（APIキー）を含めず、statusCode を持たせる", async () => {
+    const spy = fakeRequest(503, "overloaded");
+    await expect(postJson("example.test", "/v1/models/x:generate?key=SECRET-KEY", {}, {})).rejects.toMatchObject({ statusCode: 503, message: expect.not.stringContaining("SECRET-KEY") });
+    spy.mockRestore();
+  });
+
+  it("成功すれば、JSONを返す", async () => {
+    const spy = fakeRequest(200, '{"ok":true}');
+    expect(await postJson("example.test", "/p", {}, {})).toEqual({ ok: true });
+    spy.mockRestore();
   });
 });

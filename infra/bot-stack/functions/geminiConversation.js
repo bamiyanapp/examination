@@ -64,7 +64,7 @@ function postJson(hostname, path, headers, bodyObj, { timeoutMs = 0 } = {}) {
             }
           } else {
             // statusCode を持たせ、呼び出し側が、リトライできるか（429・5xx）を判断できるようにする
-            reject(Object.assign(new Error(`request to ${hostname}${path} returned ${res.statusCode}: ${data}`), { statusCode: res.statusCode }));
+            reject(Object.assign(new Error(`request to ${hostname}${path.split("?")[0]} returned ${res.statusCode}: ${data}`), { statusCode: res.statusCode }));
           }
         });
       }
@@ -229,7 +229,8 @@ async function callGemini(messages) {
   };
   // タイムアウトと、一時的な過負荷（429・5xx）への、1回のリトライ（examination#697）
   const response = await withRetry((timeoutMs) =>
-    postJson("generativelanguage.googleapis.com", `/v1beta/models/${GEMINI_MODEL}:generateContent?key=${config.geminiApiKey}`, {}, requestBody, { timeoutMs })
+    // APIキーは、URLのクエリではなく、ヘッダーで渡す。URLに入れると、エラー文・ログへ、キーが平文で出る
+    postJson("generativelanguage.googleapis.com", `/v1beta/models/${GEMINI_MODEL}:generateContent`, { "x-goog-api-key": config.geminiApiKey }, requestBody, { timeoutMs })
   );
   const text = response.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) {
