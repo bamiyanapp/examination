@@ -1,5 +1,6 @@
 "use strict";
 
+const { collectItems } = require("./ddbPages");
 const { DynamoDBClient, ScanCommand } = require("@aws-sdk/client-dynamodb");
 const { SCHOOL_SELECTION_TABLE, personalKey } = require("./schoolSelection");
 const { describeCondition } = require("./schoolBot");
@@ -42,22 +43,12 @@ function toSummary(item, index) {
   };
 }
 
-async function loadPersonalItems(familySlug) {
-  const items = [];
-  let startKey;
-  do {
-    const result = await ddb.send(
-      new ScanCommand({
-        TableName: SCHOOL_SELECTION_TABLE,
-        FilterExpression: "begins_with(familySlug, :prefix)",
-        ExpressionAttributeValues: { ":prefix": { S: `${familySlug}#` } },
-        ExclusiveStartKey: startKey,
-      }),
-    );
-    items.push(...(result.Items ?? []));
-    startKey = result.LastEvaluatedKey;
-  } while (startKey);
-  return items;
+function loadPersonalItems(familySlug) {
+  return collectItems(ddb, ScanCommand, {
+    TableName: SCHOOL_SELECTION_TABLE,
+    FilterExpression: "begins_with(familySlug, :prefix)",
+    ExpressionAttributeValues: { ":prefix": { S: `${familySlug}#` } },
+  });
 }
 
 // partners: 自分以外。self: 自分の要約（比較に使う。未保存なら null）

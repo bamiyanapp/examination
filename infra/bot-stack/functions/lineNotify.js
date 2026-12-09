@@ -1,5 +1,6 @@
 "use strict";
 
+const { collectItems } = require("./ddbPages");
 const { DynamoDBClient, ScanCommand } = require("@aws-sdk/client-dynamodb");
 const { postJson } = require("./geminiConversation");
 // deploy時に`npm run generate-config`が生成する（gitには含めない。.gitignore参照）
@@ -13,14 +14,12 @@ const ddb = new DynamoDBClient({ region: "us-east-1" });
 // 管理用アカウントのemailからlineUserIdを引くにはScan＋FilterExpressionを使う
 // （examination#259。テーブル規模は小さいためGSI追加は行わない）
 async function findLineUserIdByEmail(email) {
-  const result = await ddb.send(
-    new ScanCommand({
-      TableName: LINE_LINKS_TABLE,
-      FilterExpression: "email = :email",
-      ExpressionAttributeValues: { ":email": { S: email } },
-    })
-  );
-  const item = (result.Items || [])[0];
+  const items = await collectItems(ddb, ScanCommand, {
+    TableName: LINE_LINKS_TABLE,
+    FilterExpression: "email = :email",
+    ExpressionAttributeValues: { ":email": { S: email } },
+  });
+  const item = items[0];
   return (item && item.lineUserId && item.lineUserId.S) || null;
 }
 

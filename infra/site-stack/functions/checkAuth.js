@@ -14,6 +14,7 @@ const {
 const { incrementAndCheckDailyLimit } = require("./dailyRateLimit"); // symlink先: dev-standards#165
 // 認証の汎用部分。いずれもsymlink先: dev-standards#1378
 const { parseCookies, cookieString, redirectResponse, jsonResponse, normalizeUri, parseJsonBody } = require("./edgeHttp");
+const { collectItems } = require("./ddbPages");
 const { sanitizeRedirectPath } = require("./redirectPath");
 const { createCsrfNonce } = require("./csrfNonce");
 const { createCognitoTokens } = require("./cognitoTokens");
@@ -125,14 +126,12 @@ async function isAllowedEmail(email) {
 // AllowedEmailsTableのPKはemailのためQueryは使えず、Scan＋FilterExpressionで
 // 絞り込む（家族の人数規模ではこれで十分、interviewQuestionsStore.js等と同じ方針）
 async function listAllowedEmails(familySlug) {
-  const result = await ddb.send(
-    new ScanCommand({
-      TableName: ALLOWED_EMAILS_TABLE,
-      FilterExpression: "familySlug = :slug",
-      ExpressionAttributeValues: { ":slug": { S: familySlug } },
-    })
-  );
-  return (result.Items || [])
+  const items = await collectItems(ddb, ScanCommand, {
+    TableName: ALLOWED_EMAILS_TABLE,
+    FilterExpression: "familySlug = :slug",
+    ExpressionAttributeValues: { ":slug": { S: familySlug } },
+  });
+  return items
     .map((item) => ({
       email: item.email && item.email.S,
       addedBy: (item.addedBy && item.addedBy.S) || "",

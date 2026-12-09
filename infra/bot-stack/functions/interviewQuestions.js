@@ -1,5 +1,6 @@
 "use strict";
 
+const { collectItems } = require("./ddbPages");
 const { DynamoDBClient, QueryCommand } = require("@aws-sdk/client-dynamodb");
 const { verifyBearerEmail } = require("./apiAuth");
 const { createQuestion, updateQuestion } = require("./interviewQuestionsStore");
@@ -76,14 +77,12 @@ exports.handler = async (event) => {
   const { email, familySlug } = auth;
 
   if (method === "GET") {
-    const result = await ddb.send(
-      new QueryCommand({
-        TableName: INTERVIEW_QUESTIONS_TABLE,
-        KeyConditionExpression: "familySlug = :slug",
-        ExpressionAttributeValues: { ":slug": { S: familySlug } },
-      })
-    );
-    const questions = (result.Items || []).map(toQuestion);
+    const items = await collectItems(ddb, QueryCommand, {
+      TableName: INTERVIEW_QUESTIONS_TABLE,
+      KeyConditionExpression: "familySlug = :slug",
+      ExpressionAttributeValues: { ":slug": { S: familySlug } },
+    });
+    const questions = items.map(toQuestion);
     return jsonResponse(200, { questions });
   }
 
