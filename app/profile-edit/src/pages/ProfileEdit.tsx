@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import resizeToFitContent from "../components/resizeTextareaToFitContent.js"; // symlink先: dev-standards#164
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 interface Profile {
   situation?: string;
@@ -12,7 +13,7 @@ interface Profile {
 
 // bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
 // 変わった場合はここを更新する（app/voice-practice/src/pages/VoicePractice.jsxと同じAPI）
-const FAMILY_PROFILE_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/family-profile";
+const FAMILY_PROFILE_API_URL = `${API_BASE_URL}/family-profile`;
 
 async function issueVoiceToken(): Promise<string> {
   const res = await fetch("/_voice-token", { method: "POST" });

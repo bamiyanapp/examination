@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 // ユーザーの入出力の履歴（examination#930）。管理者だけが、全量を見られる。
 // 管理者でないアカウントには、API（403）が拒否するため、欄そのものを出さない。1日分ずつ、さかのぼれる
-const IO_LOG_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/io-log";
+const IO_LOG_API_URL = `${API_BASE_URL}/io-log`;
 
 interface Entry {
   at: string;

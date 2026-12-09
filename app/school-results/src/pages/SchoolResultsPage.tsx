@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import SchoolResults, { type SchoolResult } from "./SchoolResults.tsx";
 import PartnerSummary from "./PartnerSummary.tsx";
 import type { Partner } from "../lib/partner.ts";
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 // 「おすすめの学校」の画面（examination#958）。LINE botの「結果」と、この画面のボタンで、保存された履歴を見る。
 // データは、bot-stackの /school-selection（履歴は results）と /school-selection/recommend（今の条件で、おすすめを出して保存）
-const SCHOOL_SELECTION_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/school-selection";
+const SCHOOL_SELECTION_API_URL = `${API_BASE_URL}/school-selection`;
 
 async function issueVoiceToken(): Promise<string> {
   const res = await fetch("/_voice-token", { method: "POST" });

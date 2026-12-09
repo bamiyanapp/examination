@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 // 学校情報の一覧画面（examination#973）。登録済みの学校を、条件に合う順に、サムネイル付きの最小限の行で並べ、タップで詳細を開く（examination#1037）。
 // データは、bot-stackの GET /schools（短期トークンで認証）
-const SCHOOLS_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/schools";
+const SCHOOLS_API_URL = `${API_BASE_URL}/schools`;
 
 interface Station {
   station: string;

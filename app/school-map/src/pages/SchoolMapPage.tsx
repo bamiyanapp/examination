@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import SchoolMap, { type MapSchool } from "./SchoolMap.tsx";
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 // 学校の地図の画面（examination#1020）。データは、bot-stackの GET /school-map（短期トークンで認証）
-const SCHOOL_MAP_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/school-map";
+const SCHOOL_MAP_API_URL = `${API_BASE_URL}/school-map`;
 
 interface MapData {
   schools: MapSchool[];
