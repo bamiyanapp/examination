@@ -221,6 +221,30 @@ resources:
           SigningBehavior: always
           SigningProtocol: sigv4
 
+    # セキュリティヘッダー（examination#719。dev-standardsのdocs/security-headers-pattern.mdに従う）。
+    # CSP（Content-Security-Policy）は、含めない: 外部から読み込むもの（Googleフォント・Bootstrap・地図・校章の画像・インライン
+    # スクリプト）の洗い出しと、実際のブラウザでの検証が先に要り、誤ると、サイトが壊れるため。#719 の残りとして、別に扱う。
+    # X-Frame-Options は、SAMEORIGIN（このサイト自身の枠内表示は許す）。全ビヘイビア（動的エンドポイントを含む）へ、同じポリシーを付ける
+    SiteResponseHeadersPolicy:
+      Type: AWS::CloudFront::ResponseHeadersPolicy
+      Properties:
+        ResponseHeadersPolicyConfig:
+          Name: ${self:service}-${sls:stage}-security-headers
+          Comment: HSTS・nosniff・Referrer-Policy・X-Frame-Options（CSPは別途。examination#719）
+          SecurityHeadersConfig:
+            StrictTransportSecurity:
+              AccessControlMaxAgeSec: 31536000
+              IncludeSubdomains: true
+              Override: true
+            ContentTypeOptions:
+              Override: true
+            ReferrerPolicy:
+              ReferrerPolicy: strict-origin-when-cross-origin
+              Override: true
+            FrameOptions:
+              FrameOption: SAMEORIGIN
+              Override: true
+
     SiteDistribution:
       Type: AWS::CloudFront::Distribution
       Properties:
@@ -237,6 +261,7 @@ resources:
             ViewerProtocolPolicy: redirect-to-https
             # Managed-CachingOptimized（AWSマネージドポリシー、全アカウント共通の固定ID）
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
             Compress: true
             # 許可メールアドレスの登録・削除API（POST /_admin/emails）のために
             # POSTを許可する（CloudFrontはGET/HEAD以外を既定でキャッシュしないため
@@ -265,31 +290,37 @@ resources:
               TargetOriginId: s3origin
               ViewerProtocolPolicy: redirect-to-https
               CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+              ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
               AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             - PathPattern: "_logout"
               TargetOriginId: s3origin
               ViewerProtocolPolicy: redirect-to-https
               CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+              ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
               AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             - PathPattern: "_admin/emails"
               TargetOriginId: s3origin
               ViewerProtocolPolicy: redirect-to-https
               CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+              ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
               AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             - PathPattern: "_link-line"
               TargetOriginId: s3origin
               ViewerProtocolPolicy: redirect-to-https
               CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+              ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
               AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             - PathPattern: "_families"
               TargetOriginId: s3origin
               ViewerProtocolPolicy: redirect-to-https
               CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+              ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
               AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             - PathPattern: "_voice-token"
               TargetOriginId: s3origin
               ViewerProtocolPolicy: redirect-to-https
               CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+              ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
               AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
           CustomErrorResponses:
             - ErrorCode: 403
