@@ -407,16 +407,30 @@ jobs:
       # 許可メールアドレス一覧テーブルへの初期値投入。テーブルが空の場合のみ実行するため、
       # 既存ユーザーが/_admin/emailsで削除した後の再デプロイで復活することはない
       # （全件削除された場合のみ、次回デプロイで初期値に戻る＝締め出し防止の保険）
+      # 初期値は、Repository Variable（またはSecret）ALLOWED_EMAILSから読む（区切りは、カンマ・セミコロン・空白・改行）。
+      # 実在のメールアドレスを、ワークフローへ直書きしない（examination#724）。公開リポジトリのログは誰でも読めるため、
+      # 値は出力しない。未設定なら、投入せず、警告だけ出す（デプロイは止めない。メールは、管理画面からも追加できる）
       - name: Seed initial allowed emails (only if table is empty)
+        env:
+          ALLOWED_EMAILS_VAR: ${{ vars.ALLOWED_EMAILS }}
+          ALLOWED_EMAILS_SECRET: ${{ secrets.ALLOWED_EMAILS }}
         run: |
           COUNT=$(aws dynamodb scan --region us-east-1 --table-name examination-allowed-emails \
             --select COUNT --query "Count" --output text)
           if [ "$COUNT" = "0" ]; then
-            echo "Seeding initial allowed emails"
-            for EMAIL in "ttmyo135246@gmail.com" "ekusoy128@gmail.com" "s.ekusoy@gmail.com"; do
+            SEED_LIST=$(printf '%s' "${ALLOWED_EMAILS_VAR:-$ALLOWED_EMAILS_SECRET}" | tr ',;' '  ')
+            SEEDED=0
+            for EMAIL in $SEED_LIST; do
+              case "$EMAIL" in ?*@?*) ;; *) continue ;; esac
               aws dynamodb put-item --region us-east-1 --table-name examination-allowed-emails \
                 --item "{\"email\": {\"S\": \"$EMAIL\"}, \"addedBy\": {\"S\": \"seed\"}, \"addedAt\": {\"S\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}}"
+              SEEDED=$((SEEDED + 1))
             done
+            if [ "$SEEDED" = "0" ]; then
+              echo "::warning::許可メールの表が空ですが、ALLOWED_EMAILS（Variable・Secret）が未設定のため、初期値を投入しませんでした"
+            else
+              echo "Seeded $SEEDED initial allowed email(s)"
+            fi
           else
             echo "Table already has $COUNT item(s), skipping seed"
           fi
@@ -443,7 +457,7 @@ jobs:
             --filter-expression "attribute_not_exists(familySlug)" \
             --query "Items[].email.S" --output text | tr '\t' '\n' | while read -r EMAIL; do
             if [ -n "$EMAIL" ]; then
-              echo "Backfilling $EMAIL"
+              # 公開リポジトリのログへ、メールアドレスを出さない
               aws dynamodb update-item --region us-east-1 --table-name examination-allowed-emails \
                 --key "{\"email\": {\"S\": \"$EMAIL\"}}" \
                 --update-expression "SET familySlug = :slug" \
