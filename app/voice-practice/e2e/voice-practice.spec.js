@@ -30,10 +30,9 @@ test("ロールを「父」に切り替えてから会話を開始できる", as
   await page.goto("/education/voice-practice/");
   await expect(page.getByText(/シチュエーション:/)).toBeVisible();
 
-  // 「ロール:」のlabelはforいかひも付きがなく、アクセシビリティツリー上も
-  // 独立したテキストのため、getByLabelでは要素を取得できない（htmlFor未設定）。
-  // 未開始状態のselectはこの1つだけのため、roleで直接取得する
-  await page.getByRole("combobox").selectOption("父");
+  // 「ロール:」のlabelは、htmlForで関連付けた（examination#696）。E2Eは、本番（デプロイ済み）の画面に対して動くため、
+  // デプロイ前（関連付けなし）でも通るよう、roleの取得とのorにする。デプロイ後は、getByLabelだけで足りる
+  await page.getByLabel("ロール:").or(page.getByRole("combobox")).selectOption("父");
   await captureScreenshot(page, testInfo, "voice-practice-role-father", "音声で面接練習（ロールを「父」に切り替え後）");
 
   await page.getByRole("button", { name: "会話を始める" }).click();

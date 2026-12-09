@@ -125,4 +125,13 @@ describe("ProfileEdit", () => {
 
     expect(textarea.style.height).toBe("150px");
   });
+
+  it("ラベルと入力欄が、htmlForで関連付いている（ラベルでの取得・タップでのフォーカス。examination#696）", async () => {
+    mockTokenAndProfile({ situation: "就職の面接", schoolCharacteristics: "", otherContext: "" });
+    render(<ProfileEdit />);
+    for (const label of ["本人（子ども）の氏名（任意）:", "父の氏名（任意）:", "母の氏名（任意）:", "シチュエーション:", "志望先の特色（任意）:", "その他前提情報（任意）:"]) {
+      expect(await screen.findByLabelText(label)).toBeInTheDocument();
+    }
+    expect(screen.getByLabelText("シチュエーション:")).toHaveValue("就職の面接");
+  });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import resizeToFitContent from "../components/resizeTextareaToFitContent.js"; // symlink先: dev-standards#164
 
 interface Profile {
@@ -50,6 +50,7 @@ async function saveProfile(token: string, profile: Profile): Promise<Profile> {
 // 練習の度に入力し直すものではないため、この専用画面で編集・保存するように移設した。
 // 面接練習側は保存された内容を参照するのみで、その場での編集はできない
 export default function ProfileEdit() {
+  const formId = useId();
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [situation, setSituation] = useState("");
@@ -133,8 +134,9 @@ export default function ProfileEdit() {
         <form onSubmit={handleSave} className="card mt-4">
           <div className="card-body d-flex flex-column gap-3">
             <div>
-              <label className="form-label fw-medium">本人（子ども）の氏名（任意）:</label>
+              <label htmlFor={`${formId}-child`} className="form-label fw-medium">本人（子ども）の氏名（任意）:</label>
               <input
+                id={`${formId}-child`}
                 type="text"
                 value={childName}
                 onChange={(event) => setChildName(event.target.value)}
@@ -143,8 +145,9 @@ export default function ProfileEdit() {
               />
             </div>
             <div>
-              <label className="form-label fw-medium">父の氏名（任意）:</label>
+              <label htmlFor={`${formId}-father`} className="form-label fw-medium">父の氏名（任意）:</label>
               <input
+                id={`${formId}-father`}
                 type="text"
                 value={fatherName}
                 onChange={(event) => setFatherName(event.target.value)}
@@ -153,8 +156,9 @@ export default function ProfileEdit() {
               />
             </div>
             <div>
-              <label className="form-label fw-medium">母の氏名（任意）:</label>
+              <label htmlFor={`${formId}-mother`} className="form-label fw-medium">母の氏名（任意）:</label>
               <input
+                id={`${formId}-mother`}
                 type="text"
                 value={motherName}
                 onChange={(event) => setMotherName(event.target.value)}
@@ -163,8 +167,9 @@ export default function ProfileEdit() {
               />
             </div>
             <div>
-              <label className="form-label fw-medium">シチュエーション:</label>
+              <label htmlFor={`${formId}-situation`} className="form-label fw-medium">シチュエーション:</label>
               <input
+                id={`${formId}-situation`}
                 type="text"
                 value={situation}
                 onChange={(event) => setSituation(event.target.value)}
@@ -173,8 +178,9 @@ export default function ProfileEdit() {
               />
             </div>
             <div>
-              <label className="form-label fw-medium">志望先の特色（任意）:</label>
+              <label htmlFor={`${formId}-school`} className="form-label fw-medium">志望先の特色（任意）:</label>
               <textarea
+                id={`${formId}-school`}
                 value={schoolCharacteristics}
                 onChange={(event) => setSchoolCharacteristics(event.target.value)}
                 onInput={(event) => resizeToFitContent(event.target)}
@@ -185,8 +191,9 @@ export default function ProfileEdit() {
               />
             </div>
             <div>
-              <label className="form-label fw-medium">その他前提情報（任意）:</label>
+              <label htmlFor={`${formId}-other`} className="form-label fw-medium">その他前提情報（任意）:</label>
               <textarea
+                id={`${formId}-other`}
                 value={otherContext}
                 onChange={(event) => setOtherContext(event.target.value)}
                 onInput={(event) => resizeToFitContent(event.target)}

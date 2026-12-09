@@ -96,4 +96,10 @@ describe("FamilyCreate", () => {
       expect(screen.getByText("ログイン")).toBeInTheDocument();
     });
   });
+
+  it("シチュエーションのラベルと入力欄が、htmlForで関連付いている（examination#696）", async () => {
+    mockLoggedIn();
+    render(<FamilyCreate />);
+    expect(await screen.findByLabelText("シチュエーション:")).toHaveAttribute("placeholder", "例: 小学校受験の面接");
+  });
 });

@@ -283,4 +283,10 @@ describe("VoicePractice", () => {
       expect(screen.getByText("練習を終了しました。お疲れさまでした。")).toBeInTheDocument();
     });
   });
+
+  it("ロールのラベルと選択欄が、htmlForで関連付いている（examination#696）", async () => {
+    mockProfileLoad();
+    render(<VoicePractice />);
+    expect(await screen.findByLabelText("ロール:")).toHaveValue("本人");
+  });
 });
