@@ -1,0 +1,72 @@
+name: Restore DynamoDB (point in time)
+
+# ポイントインタイムリカバリ（PITR）で、テーブルの過去の状態を、新しいテーブルへ復元する（examination#694）。
+# 元のテーブルは、上書きしない・消さない。復元先は、`<元の名前>-restore-<日時>` という別のテーブル。
+# スマートフォンのGitHub（Actionsタブ → このworkflow → Run workflow）から、手動で実行する。
+# 復元したテーブルの内容を、元のテーブルへ戻す作業は、確認のうえ、別に行う（infra/README.md「データの復旧」）
+on:
+  workflow_dispatch:
+    inputs:
+      table:
+        description: "復元するテーブル"
+        type: choice
+        required: true
+        options:
+          - examination-interview-questions
+          - examination-mock-interviews
+          - examination-family-profile
+          - examination-line-links
+          - examination-school-selection
+          - examination-io-log
+          - examination-allowed-emails
+          - examination-families
+      restore_time:
+        description: "復元する時点。「latest」（直近）か、UTCのISO 8601（例: 2026-12-09T10:00:00Z）。過去35日以内"
+        type: string
+        required: false
+        default: "latest"
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Restore to a new table
+        env:
+          SOURCE_TABLE: ${{ inputs.table }}
+          RESTORE_TIME: ${{ inputs.restore_time }}
+        run: |
+          case "$RESTORE_TIME" in
+            latest|"") TIME_ARGS="--use-latest-restore-time" ;;
+            [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z) TIME_ARGS="--restore-date-time $RESTORE_TIME" ;;
+            *)
+              echo "::error::restore_time は「latest」か、UTCのISO 8601（例: 2026-12-09T10:00:00Z）で指定してください"
+              exit 1
+              ;;
+          esac
+          TARGET_TABLE="${SOURCE_TABLE}-restore-$(date -u +%Y%m%d%H%M%S)"
+          # shellcheck disable=SC2086
+          aws dynamodb restore-table-to-point-in-time \
+            --source-table-name "$SOURCE_TABLE" \
+            --target-table-name "$TARGET_TABLE" \
+            $TIME_ARGS \
+            --query "TableDescription.TableStatus" --output text
+          aws dynamodb wait table-exists --table-name "$TARGET_TABLE"
+          COUNT=$(aws dynamodb scan --table-name "$TARGET_TABLE" --select COUNT --query "Count" --output text)
+          {
+            echo "### 復元しました"
+            echo ""
+            echo "- 復元元: \`$SOURCE_TABLE\`（時点: \`${RESTORE_TIME:-latest}\`）"
+            echo "- 復元先（新しいテーブル）: \`$TARGET_TABLE\`"
+            echo "- 件数: $COUNT"
+            echo ""
+            echo "元のテーブルは、変更していません。内容を元のテーブルへ戻す場合は、Claudeへ「$TARGET_TABLE の内容を $SOURCE_TABLE へ戻して」と依頼してください。復元先のテーブルは、不要になったら、削除してください（料金がかかります）。"
+          } >> "$GITHUB_STEP_SUMMARY"

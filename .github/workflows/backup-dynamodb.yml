@@ -1,0 +1,19 @@
+name: Backup DynamoDB (on demand)
+
+# 利用者データを持つDynamoDBテーブルの、オンデマンドバックアップを取る（examination#694）。
+# 通常は、ポイントインタイムリカバリ（PITR、過去35日の任意の時点）で足りる。
+# これは、構成変更・一括更新・移行の前に、「この時点の状態」を明示的に残すための追加の保険である。
+# スマートフォンのGitHub（Actionsタブ → このworkflow → Run workflow）から、手動で実行する
+on:
+  workflow_dispatch:
+
+jobs:
+  backup:
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-backup-dynamodb.yml@v2.195.0
+    with:
+      table_names: >-
+        ["examination-interview-questions","examination-mock-interviews","examination-family-profile","examination-line-links","examination-school-selection","examination-io-log","examination-allowed-emails","examination-families"]
+      aws_region: us-east-1
+    secrets:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
