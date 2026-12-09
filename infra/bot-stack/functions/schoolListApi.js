@@ -33,8 +33,8 @@ function toListItem(school) {
     internalRate: at(school, "progression", "internalRate"),
     capacity: at(school, "admission", "capacity"),
     exams: listAt(school, "admission", "exams"),
-    // サムネイル用（examination#1037）。出典の表示（credit）とページは、詳細に出す
-    image: school.image ? { url: school.image.url, pageUrl: school.image.pageUrl, credit: school.image.credit } : null,
+    // サムネイル用の校章（examination#1041）。出典の表示（credit）とページは、詳細に出す
+    emblem: school.emblem ? { url: school.emblem.url, pageUrl: school.emblem.pageUrl, credit: school.emblem.credit } : null,
     mapUrl: at(school, "mapUrl"),
     sourceUrl: webSource?.url ?? null,
   };

@@ -70,9 +70,10 @@ describe("rankItems（条件に合う順。examination#1037）", () => {
     expect(items[2].excludedReasons.length).toBeGreaterThan(0);
   });
 
-  it("画像は、サムネイル用に、url・出典だけを返す", () => {
-    const item = toListItem({ id: "a", name: "A", image: { url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園", checkedAt: "2026-12-01" } });
-    expect(item.image).toEqual({ url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園" });
-    expect(toListItem({ id: "b", name: "B" }).image).toBeNull();
+  it("校章は、サムネイル用に、url・出典だけを返す（紹介写真のimageは、返さない）", () => {
+    const item = toListItem({ id: "a", name: "A", image: { url: "https://i.example/photo.jpg" }, emblem: { url: "https://i.example/a.png", pageUrl: "https://p.example/", credit: "A学園", checkedAt: "2026-12-09" } });
+    expect(item.emblem).toEqual({ url: "https://i.example/a.png", pageUrl: "https://p.example/", credit: "A学園" });
+    expect(item).not.toHaveProperty("image");
+    expect(toListItem({ id: "b", name: "B" }).emblem).toBeNull();
   });
 });

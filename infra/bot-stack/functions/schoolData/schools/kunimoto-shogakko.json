@@ -136,5 +136,11 @@
     "checkedAt": "2026-12-06"
   },
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%9B%BD%E6%9C%AC%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJC2hl0BTxGGARcz-ViVHgk5U",
-  "placeId": "ChIJC2hl0BTxGGARcz-ViVHgk5U"
+  "placeId": "ChIJC2hl0BTxGGARcz-ViVHgk5U",
+  "emblem": {
+    "url": "https://kunimoto.ac.jp/primary/wp-content/uploads/2022/08/cropped-siteicon-w-192x192.png",
+    "pageUrl": "https://kunimoto.ac.jp/primary/",
+    "credit": "国本小学校公式サイト",
+    "checkedAt": "2026-12-09"
+  }
 }

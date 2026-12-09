@@ -84,5 +84,11 @@
     "checkedAt": "2026-12-06"
   },
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E5%A4%A7%E5%AD%A6%E8%97%A4%E6%B2%A2%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ7_VNf6NRGGAR9nBtTz_cb1g",
-  "placeId": "ChIJ7_VNf6NRGGAR9nBtTz_cb1g"
+  "placeId": "ChIJ7_VNf6NRGGAR9nBtTz_cb1g",
+  "emblem": {
+    "url": "https://fujisawa.es.nihon-u.ac.jp/wp/wp-content/themes/fujisawa/assets/imgs/common/favicon.ico",
+    "pageUrl": "https://fujisawa.es.nihon-u.ac.jp/",
+    "credit": "日本大学藤沢小学校公式サイト",
+    "checkedAt": "2026-12-09"
+  }
 }

@@ -33,7 +33,7 @@ const school = (name: string, over = {}) => ({
   exams: ["ペーパー", "行動観察"],
   mapUrl: "https://www.google.com/maps/search/?api=1&query=x",
   sourceUrl: "https://a.example.jp/",
-  image: null,
+  emblem: null,
   score: null,
   excludedReasons: null,
   ...over,
@@ -63,7 +63,7 @@ describe("SchoolListPage", () => {
     apiResponse = ok({
       ranked: true,
       schools: [
-        school("A学校", { score: 90, image: { url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園" } }),
+        school("A学校", { score: 90, emblem: { url: "https://i.example/a.png", pageUrl: "https://p.example/", credit: "A学園公式サイト" } }),
         school("B学校", { score: null, excludedReasons: ["設置形態"] }),
       ],
     });
@@ -71,17 +71,28 @@ describe("SchoolListPage", () => {
     await waitFor(() => expect(screen.getByText("90点")).toBeInTheDocument());
     expect(screen.getByText("条件外")).toBeInTheDocument();
     expect(screen.getByText(/2校（条件に合う順）/)).toBeInTheDocument();
-    expect(container.querySelector("img")).toHaveAttribute("src", "https://i.example/a.jpg");
+    const img = container.querySelector("img");
+    expect(img).toHaveAttribute("src", "https://i.example/a.png");
+    expect(img).toHaveAttribute("referrerpolicy", "no-referrer");
     open("B学校");
     expect(screen.getByText("条件に合いません: 設置形態")).toBeInTheDocument();
   });
 
-  it("画像の出典を、詳細に出す", async () => {
-    apiResponse = ok({ ranked: false, schools: [school("A学校", { image: { url: "https://i.example/a.jpg", pageUrl: "https://p.example/", credit: "A学園" } })] });
+  it("校章の出典を、詳細に出す", async () => {
+    apiResponse = ok({ ranked: false, schools: [school("A学校", { emblem: { url: "https://i.example/a.png", pageUrl: "https://p.example/", credit: "A学園公式サイト" } })] });
     render(<SchoolListPage />);
     await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
     open("A学校");
-    expect(screen.getByRole("link", { name: "A学園" })).toHaveAttribute("href", "https://p.example/");
+    expect(screen.getByRole("link", { name: "A学園公式サイト" })).toHaveAttribute("href", "https://p.example/");
+  });
+
+  it("校章の読み込みに失敗したら、頭文字に戻す", async () => {
+    apiResponse = ok({ ranked: false, schools: [school("A学校", { emblem: { url: "https://i.example/broken.png", pageUrl: "https://p.example/", credit: "A学園公式サイト" } })] });
+    const { container } = render(<SchoolListPage />);
+    await waitFor(() => expect(container.querySelector("img")).not.toBeNull());
+    fireEvent.error(container.querySelector("img") as Element);
+    await waitFor(() => expect(container.querySelector("img")).toBeNull());
+    expect(screen.getByText("A")).toBeInTheDocument();
   });
 
   it("取得に失敗したら、エラーを表示する", async () => {

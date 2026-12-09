@@ -81,5 +81,11 @@
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%8D%9C%E7%9C%9F%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ9_wk2qdeGGARq8EGRedLgUw",
-  "placeId": "ChIJ9_wk2qdeGGARq8EGRedLgUw"
+  "placeId": "ChIJ9_wk2qdeGGARq8EGRedLgUw",
+  "emblem": {
+    "url": "https://soshin.ac.jp/rn2021/img/sg/index/img-clm-03-02.jpg",
+    "pageUrl": "https://soshin.ac.jp/",
+    "credit": "捜真小学校公式サイト",
+    "checkedAt": "2026-12-09"
+  }
 }
