@@ -1,3 +1,10 @@
+## [1.121.2](https://github.com/bamiyanapp/examination/compare/v1.121.1...v1.121.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **cd:** read initial allowed emails from variable, not hardcoded ([#1051](https://github.com/bamiyanapp/examination/issues/1051)) ([c1e147d](https://github.com/bamiyanapp/examination/commit/c1e147d2bc7e3d5731cd37c9c9056c197955dc24)), closes [#724](https://github.com/bamiyanapp/examination/issues/724)
+
 ## [1.121.1](https://github.com/bamiyanapp/examination/compare/v1.121.0...v1.121.1) (2026-12-09)
 
 
