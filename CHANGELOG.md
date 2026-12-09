@@ -1,3 +1,10 @@
+## [1.122.1](https://github.com/bamiyanapp/examination/compare/v1.122.0...v1.122.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **security:** keep Gemini API key out of URLs and error logs ([#1060](https://github.com/bamiyanapp/examination/issues/1060)) ([ed3e800](https://github.com/bamiyanapp/examination/commit/ed3e800fe16b3dc47bd5c7e7c1d2d519bf5c1dc9)), closes [#1057](https://github.com/bamiyanapp/examination/issues/1057) [#1059](https://github.com/bamiyanapp/examination/issues/1059)
+
 # [1.122.0](https://github.com/bamiyanapp/examination/compare/v1.121.2...v1.122.0) (2026-12-09)
 
 
