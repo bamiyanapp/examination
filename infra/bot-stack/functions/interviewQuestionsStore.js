@@ -1,5 +1,6 @@
 "use strict";
 
+const { collectItems } = require("./ddbPages");
 const crypto = require("crypto");
 const { DynamoDBClient, PutItemCommand, QueryCommand, GetItemCommand } = require("@aws-sdk/client-dynamodb");
 
@@ -72,18 +73,16 @@ async function saveQuestion({ familySlug, category, question, answer, createdBy 
 // 想定問答をGeminiへの候補リストとして渡すために取得する。familySlugのみが
 // キーのためQuery＋FilterExpressionで絞り込む（GSIを追加するほどの規模ではない）
 async function queryQuestionsByTargetPerson(targetPerson, familySlug) {
-  const result = await ddb.send(
-    new QueryCommand({
-      TableName: INTERVIEW_QUESTIONS_TABLE,
-      KeyConditionExpression: "familySlug = :slug",
-      FilterExpression: "targetPerson = :targetPerson",
-      ExpressionAttributeValues: {
-        ":slug": { S: familySlug },
-        ":targetPerson": { S: targetPerson },
-      },
-    })
-  );
-  return (result.Items || []).map(toQuestionItem);
+  const items = await collectItems(ddb, QueryCommand, {
+    TableName: INTERVIEW_QUESTIONS_TABLE,
+    KeyConditionExpression: "familySlug = :slug",
+    FilterExpression: "targetPerson = :targetPerson",
+    ExpressionAttributeValues: {
+      ":slug": { S: familySlug },
+      ":targetPerson": { S: targetPerson },
+    },
+  });
+  return items.map(toQuestionItem);
 }
 
 // summarizeMockInterview（geminiConversation.js）が生成したquestions配列を

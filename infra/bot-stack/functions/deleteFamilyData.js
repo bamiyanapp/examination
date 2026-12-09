@@ -1,5 +1,6 @@
 "use strict";
 
+const { collectItems } = require("./ddbPages");
 const { DynamoDBClient, DeleteItemCommand, QueryCommand, ScanCommand } = require("@aws-sdk/client-dynamodb");
 const { jsonResponse, checkInternalApiAuth } = require("./internalApi");
 // deploy時に`npm run generate-config`が生成する（gitには含めない。.gitignore参照）
@@ -15,14 +16,13 @@ const ddb = new DynamoDBClient({ region: "us-east-1" });
 
 // familySlug（PK）配下の全アイテムをQueryで取得し、1件ずつDeleteItemする
 async function deleteAllItemsByFamilySlug(tableName, sortKeyName, familySlug) {
-  const result = await ddb.send(
-    new QueryCommand({
-      TableName: tableName,
-      KeyConditionExpression: "familySlug = :slug",
-      ExpressionAttributeValues: { ":slug": { S: familySlug } },
-    })
-  );
-  for (const item of result.Items || []) {
+  // 削除の途中で結果が欠けると、データが残るため、全ページを先に取得する（examination#699）
+  const items = await collectItems(ddb, QueryCommand, {
+    TableName: tableName,
+    KeyConditionExpression: "familySlug = :slug",
+    ExpressionAttributeValues: { ":slug": { S: familySlug } },
+  });
+  for (const item of items) {
     await ddb.send(
       new DeleteItemCommand({
         TableName: tableName,
@@ -36,14 +36,12 @@ async function deleteAllItemsByFamilySlug(tableName, sortKeyName, familySlug) {
 // notifyFamilyCreated.jsのfindLineUserIdByEmailと同じくScan＋FilterExpressionで
 // 対象emailの行を探す（examination#284。テーブル規模は小さいためGSI追加は行わない）
 async function deleteLineLinkByEmail(email) {
-  const result = await ddb.send(
-    new ScanCommand({
-      TableName: LINE_LINKS_TABLE,
-      FilterExpression: "email = :email",
-      ExpressionAttributeValues: { ":email": { S: email } },
-    })
-  );
-  for (const item of result.Items || []) {
+  const items = await collectItems(ddb, ScanCommand, {
+    TableName: LINE_LINKS_TABLE,
+    FilterExpression: "email = :email",
+    ExpressionAttributeValues: { ":email": { S: email } },
+  });
+  for (const item of items) {
     await ddb.send(new DeleteItemCommand({ TableName: LINE_LINKS_TABLE, Key: { lineUserId: item.lineUserId } }));
   }
 }
@@ -54,22 +52,15 @@ async function deleteLineLinkByEmail(email) {
 // （X-Internal-Secretヘッダー）で呼び出し元を検証する。site-stack自身が所有する
 // 小学校選びの個人別の記録（キー: familySlug#ハッシュ。examination#1024）は、前方一致で探して消す
 async function deletePersonalSelections(familySlug) {
-  let startKey;
-  do {
-    const result = await ddb.send(
-      new ScanCommand({
-        TableName: SCHOOL_SELECTION_TABLE,
-        FilterExpression: "begins_with(familySlug, :prefix)",
-        ExpressionAttributeValues: { ":prefix": { S: `${familySlug}#` } },
-        ProjectionExpression: "familySlug",
-        ExclusiveStartKey: startKey,
-      }),
-    );
-    for (const item of result.Items || []) {
-      await ddb.send(new DeleteItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: item.familySlug } }));
-    }
-    startKey = result.LastEvaluatedKey;
-  } while (startKey);
+  const items = await collectItems(ddb, ScanCommand, {
+    TableName: SCHOOL_SELECTION_TABLE,
+    FilterExpression: "begins_with(familySlug, :prefix)",
+    ExpressionAttributeValues: { ":prefix": { S: `${familySlug}#` } },
+    ProjectionExpression: "familySlug",
+  });
+  for (const item of items) {
+    await ddb.send(new DeleteItemCommand({ TableName: SCHOOL_SELECTION_TABLE, Key: { familySlug: item.familySlug } }));
+  }
 }
 
 // examination-allowed-emails・examination-familiesの削除はこのAPIの責務ではなく、

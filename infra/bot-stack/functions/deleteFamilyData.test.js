@@ -108,4 +108,15 @@ describe("deleteFamilyData handler", () => {
     const deleted = ddbMock.commandCalls(DeleteItemCommand).map((c) => c.args[0].input);
     expect(deleted).toContainEqual({ TableName: "examination-school-selection", Key: { familySlug: { S: "tanaka#abc" } } });
   });
+
+  it("想定問答が複数ページにまたがっても、全件を削除する（examination#699）", async () => {
+    ddbMock
+      .on(QueryCommand, { TableName: "examination-interview-questions" })
+      .resolvesOnce({ Items: [{ familySlug: { S: "tanaka" }, questionId: { S: "q1" } }], LastEvaluatedKey: { questionId: { S: "q1" } } })
+      .resolvesOnce({ Items: [{ familySlug: { S: "tanaka" }, questionId: { S: "q2" } }] });
+    const res = await handler(event({ body: JSON.stringify({ familySlug: "tanaka" }) }));
+    expect(res.statusCode).toBe(200);
+    const deleted = ddbMock.commandCalls(DeleteItemCommand).map((c) => c.args[0].input).filter((i) => i.TableName === "examination-interview-questions");
+    expect(deleted.map((i) => i.Key.questionId.S)).toEqual(["q1", "q2"]);
+  });
 });

@@ -1,5 +1,6 @@
 "use strict";
 
+const { collectItems } = require("./ddbPages");
 const crypto = require("crypto");
 const { DynamoDBClient, PutItemCommand, QueryCommand } = require("@aws-sdk/client-dynamodb");
 
@@ -52,15 +53,13 @@ function toSummary(item) {
 // 模擬面接記録の一覧取得（examination#103）。app/mock-interviews/がブラウザから
 // 直接呼ぶ読み取り専用API。新しい記録ほど先に表示したいので降順で返す
 async function listMockInterviewSummaries(familySlug) {
-  const result = await ddb.send(
-    new QueryCommand({
-      TableName: MOCK_INTERVIEWS_TABLE,
-      KeyConditionExpression: "familySlug = :slug",
-      ExpressionAttributeValues: { ":slug": { S: familySlug } },
-      ScanIndexForward: false,
-    })
-  );
-  return (result.Items || []).map(toSummary);
+  const items = await collectItems(ddb, QueryCommand, {
+    TableName: MOCK_INTERVIEWS_TABLE,
+    KeyConditionExpression: "familySlug = :slug",
+    ExpressionAttributeValues: { ":slug": { S: familySlug } },
+    ScanIndexForward: false,
+  });
+  return items.map(toSummary);
 }
 
 module.exports = { hasMeaningfulContent, saveMockInterviewSummary, listMockInterviewSummaries };
