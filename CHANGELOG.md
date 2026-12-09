@@ -1,3 +1,11 @@
+# [1.123.0](https://github.com/bamiyanapp/examination/compare/v1.122.2...v1.123.0) (2026-12-09)
+
+
+### Features
+
+* **ops:** alarm on API 5xx and on logged LINE webhook errors ([#1064](https://github.com/bamiyanapp/examination/issues/1064)) ([29dbbcb](https://github.com/bamiyanapp/examination/commit/29dbbcb662b1ab616239aadb9ef29da7b73cc3a4)), closes [#718](https://github.com/bamiyanapp/examination/issues/718)
+* **site:** add security response headers to all CloudFront behaviors ([#1066](https://github.com/bamiyanapp/examination/issues/1066)) ([54ec709](https://github.com/bamiyanapp/examination/commit/54ec70941f44b131eabb1f3586c53c3d1b8e3b2b)), closes [#719](https://github.com/bamiyanapp/examination/issues/719)
+
 ## [1.122.2](https://github.com/bamiyanapp/examination/compare/v1.122.1...v1.122.2) (2026-12-09)
 
 
