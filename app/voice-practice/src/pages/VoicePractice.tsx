@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition.js";
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 // bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
 // 変わった場合はここを更新する（Job Summaryの「LINE bot Webhook URL」と同じAPI）
-const VOICE_CHAT_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/voice-chat";
-const FAMILY_PROFILE_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/family-profile";
+const VOICE_CHAT_API_URL = `${API_BASE_URL}/voice-chat`;
+const FAMILY_PROFILE_API_URL = `${API_BASE_URL}/family-profile`;
 
 const DEFAULT_SITUATION = "小学校受験の面接";
 

@@ -7,6 +7,7 @@ import NavigationOverlay from "./NavigationOverlay.jsx";
 import UserMenu from "./UserMenu.tsx";
 import BackToTop from "./BackToTop.jsx";
 import SharedAppShell from "./SharedAppShell.jsx"; // dev-standardsのshared/ui/AppShell.jsx（symlink）
+import { API_BASE_URL } from "./apiBase.ts";
 
 // app/配下の各アプリ（family-create/を除く）が共通で使うアプリ起動時の設定・
 // ラッパー。以前は各App.tsxへ全く同じ内容をファイルコピーしており、jscpdの
@@ -27,9 +28,9 @@ const PREFETCH_URLS = [
 // bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
 // 変わった場合は各ページのsrc/pages/*.jsxとあわせてここも更新する
 const BACKEND_LIST_ENDPOINTS = [
-  "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/interview-questions",
-  "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/mock-interviews",
-  "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/family-profile",
+  `${API_BASE_URL}/interview-questions`,
+  `${API_BASE_URL}/mock-interviews`,
+  `${API_BASE_URL}/family-profile`,
 ];
 
 async function getBackendAuthToken(): Promise<string | undefined> {

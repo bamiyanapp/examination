@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import resizeToFitContent from "../components/resizeTextareaToFitContent.js"; // symlink先: dev-standards#164
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 interface Question {
   questionId: string;
@@ -22,10 +23,10 @@ interface FormValues {
 
 // bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
 // 変わった場合はここを更新する（app/voice-practice/src/pages/VoicePractice.jsxと同じAPI）
-const INTERVIEW_QUESTIONS_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/interview-questions";
+const INTERVIEW_QUESTIONS_API_URL = `${API_BASE_URL}/interview-questions`;
 // app/profile-edit/と同じfamily-profile API（examination#431: 表示時に「本人」「父」「母」を
 // 登録済みの実際の氏名へ差し替えるために参照する。氏名自体はここでは編集しない）
-const FAMILY_PROFILE_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/family-profile";
+const FAMILY_PROFILE_API_URL = `${API_BASE_URL}/family-profile`;
 
 const TARGET_PERSONS = ["本人", "父", "母"];
 

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { API_BASE_URL } from "../components/apiBase.ts";
 
 // 小学校選びサポート（examination#825・#836）の、最寄駅・子どもの性別・条件の編集欄。
 // LINE botと同じ /school-selection API を読み書きする（保存先は1つ。二重管理にしない）
-const SCHOOL_SELECTION_API_URL = "https://0yqos9utye.execute-api.us-east-1.amazonaws.com/school-selection";
+const SCHOOL_SELECTION_API_URL = `${API_BASE_URL}/school-selection`;
 
 type Kind = "off" | "must" | "want";
 type Params = Record<string, unknown>;
