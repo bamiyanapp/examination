@@ -686,3 +686,57 @@ resources:
         TreatMissingData: notBreaching
         AlarmActions:
           - !Ref OpsAlertTopic
+
+    # examination#718。Lambdaの Errors は、ハンドラが例外を外へ投げたときしか増えない。
+    # 失敗を捕捉して、5xxの応答を返す場合（例: voiceChat が、AI応答の生成に失敗して502を返す）は、Lambdaの実行は成功扱いになり、
+    # 上のアラームは鳴らない。利用者には失敗が見えているため、API Gatewayの5xxを、件数で検知する
+    # （利用が少なく、1件で率が跳ね上がるため、率ではなく件数）。ApiId だけのディメンションで、5xx が発行されることを、
+    # 本番のCloudWatchで確認済み（ApiId + Stage の組も、別にある）
+    HttpApi5xxAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-httpapi-5xx
+        AlarmDescription: bot-stackのHTTP APIが、5xxを返した（ハンドラ内で捕捉された失敗を含む）
+        Namespace: AWS/ApiGateway
+        MetricName: 5xx
+        Dimensions:
+          - Name: ApiId
+            Value: !Ref HttpApi
+        Statistic: Sum
+        Period: 300
+        EvaluationPeriods: 1
+        Threshold: 1
+        ComparisonOperator: GreaterThanOrEqualToThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Ref OpsAlertTopic
+
+    # LINE Webhookは、失敗しても、LINEへ200を返す実装（再送を避けるため）で、5xxにも、Errors にもならない。
+    # ハンドラ内で console.error に記録した失敗（Geminiの失敗・返信の失敗など）を、ログのメトリクスフィルタで数える。
+    # Node.jsのconsole.errorは、行にERRORのレベルが付く。単発の失敗（返信トークンの期限切れなど）で鳴らないよう、15分に3件以上で通知する
+    LineWebhookLoggedErrorsFilter:
+      Type: AWS::Logs::MetricFilter
+      Properties:
+        LogGroupName: !Ref LineWebhookLogGroup
+        FilterPattern: '"ERROR"'
+        MetricTransformations:
+          - MetricNamespace: examination/bot
+            MetricName: LineWebhookLoggedErrors
+            MetricValue: "1"
+            DefaultValue: 0
+
+    LineWebhookLoggedErrorsAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-lineWebhook-logged-errors
+        AlarmDescription: LINE Webhookが、200を返しつつ、ログにエラーを3件以上（15分）記録した
+        Namespace: examination/bot
+        MetricName: LineWebhookLoggedErrors
+        Statistic: Sum
+        Period: 900
+        EvaluationPeriods: 1
+        Threshold: 3
+        ComparisonOperator: GreaterThanOrEqualToThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Ref OpsAlertTopic
