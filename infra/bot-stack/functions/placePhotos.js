@@ -18,7 +18,7 @@ function getJson(hostname, path, headers) {
       res.on("data", (chunk) => chunks.push(chunk));
       res.on("end", () => {
         const data = Buffer.concat(chunks).toString("utf-8");
-        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`request to ${hostname}${path} returned ${res.statusCode}: ${data.slice(0, 300)}`));
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`request to ${hostname}${path.split("?")[0]} returned ${res.statusCode}: ${data.slice(0, 300)}`));
         try {
           resolve(data ? JSON.parse(data) : {});
         } catch {
