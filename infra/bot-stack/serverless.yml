@@ -9,7 +9,7 @@ provider:
   # （examination#63）。bot-stack側にはリージョン制約が無いため自由に選べる
   region: us-east-1
   stage: prod
-  runtime: nodejs20.x
+  runtime: nodejs22.x
   httpApi:
     # 音声対話ページ（examination#62）はブラウザから直接このAPIをfetchするクロス
     # オリジンのHTTP APIのためCORSが必要。lineWebhookはサーバー間通信でブラウザを
