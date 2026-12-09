@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+fs.mkdirSync("tmp-emblem-probe/out", { recursive: true });
 // 一時: 各学校の公式サイトから、校章の候補を調べる（examination#1041）。結果はログへ出す。調査後に、このブランチごと捨てる
 const UA = "examination-emblem-probe (+https://github.com/bamiyanapp/examination)";
 const SITES = {
@@ -17,7 +20,7 @@ const SITES = {
   "seimei-gakuen-shotogakko": ["https://www.seimei-gakuen.ed.jp/"],
   "senzoku-gakuen-shogakko": ["https://www.senzoku.ed.jp/"],
   "shinagawa-shoei-shogakko": ["https://elementaryschool.shinagawa-shouei.ac.jp/"],
-  "showa-joshi-univ-fuzoku-showa-shogakko": ["https://es.swu.ac.jp/"],
+  "showa-joshi-univ-fuzoku-showa-shogakko": ["https://es.swu.ac.jp/", "http://es.swu.ac.jp/", "https://www.swu.ac.jp/es/"],
   "soshin-shogakko": ["https://www.soshin.ac.jp/", "https://www.soshin.ed.jp/"],
   "st-cecilia-shogakko": ["http://www.st-cecilia-e.ed.jp/"],
   "tamagawa-gakuen-shogakubu": ["https://www.tamagawa.jp/academy/elementary_d/"],
@@ -76,12 +79,23 @@ for (const [id, urls] of Object.entries(SITES)) {
       const title = (page.text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.replace(/\s+/g, " ").trim().slice(0, 60) ?? "";
       const seen = new Set();
       const checked = [];
-      for (const c of candidates(page.text, page.finalUrl)) {
+      const root = new URL(page.finalUrl).origin;
+      const extra = [{ kind: "root", url: `${root}/favicon.ico`, hint: "" }, { kind: "root", url: `${root}/apple-touch-icon.png`, hint: "" }];
+      let k = 0;
+      for (const c of [...candidates(page.text, page.finalUrl), ...extra]) {
         if (seen.has(c.url) || checked.length >= 8) continue;
         seen.add(c.url);
         try {
           const img = await get(c.url, false);
-          if (img.status === 200 && /image|svg/.test(img.type)) checked.push({ kind: c.kind, hint: c.hint, url: c.url, type: img.type, bytes: img.buf.length, size: size(img.buf, img.type) });
+          if (img.status === 200 && /image|svg|icon/.test(img.type) && img.buf.length > 0) {
+            checked.push({ kind: c.kind, hint: c.hint, url: c.url, type: img.type, bytes: img.buf.length, size: size(img.buf, img.type) });
+            if (img.buf.length <= 200000 && k < 6) {
+              const ext = /svg/.test(img.type) ? "svg" : /png/.test(img.type) ? "png" : /jpeg|jpg/.test(img.type) ? "jpg" : /gif/.test(img.type) ? "gif" : /icon/.test(img.type) ? "ico" : "bin";
+              fs.writeFileSync(path.join("tmp-emblem-probe/out", `${id}__${k}.${ext}`), img.buf);
+              fs.appendFileSync("tmp-emblem-probe/out/index.tsv", `${id}__${k}.${ext}\t${c.kind}\t${c.url}\n`);
+              k += 1;
+            }
+          }
         } catch (e) {
           checked.push({ kind: c.kind, url: c.url, error: String(e.message).slice(0, 40) });
         }

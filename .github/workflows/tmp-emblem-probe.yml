@@ -4,7 +4,7 @@ on:
     branches: [claude/emblem-probe]
     paths: [".github/workflows/tmp-emblem-probe.yml", "tmp-emblem-probe/**"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -14,3 +14,10 @@ jobs:
         with:
           node-version: 22
       - run: node tmp-emblem-probe/probe.mjs
+      - name: save candidates to the temp branch
+        run: |
+          git config user.name "emblem-probe"
+          git config user.email "emblem-probe@users.noreply.github.com"
+          git add -f tmp-emblem-probe/out
+          git commit -m "chore(tmp): emblem candidates [skip ci]" || exit 0
+          git push origin HEAD:claude/emblem-probe
