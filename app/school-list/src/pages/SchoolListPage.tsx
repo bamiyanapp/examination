@@ -29,7 +29,7 @@ interface SchoolItem {
   internalRate: number | null;
   capacity: string | null;
   exams: string[];
-  image: { url: string; pageUrl: string; credit: string } | null;
+  emblem: { url: string; pageUrl: string; credit: string } | null;
   mapUrl: string | null;
   sourceUrl: string | null;
   score?: number | null;
@@ -57,9 +57,18 @@ function stationLabel(st: Station): string {
   return `${st.station}駅${line} ${detail}`.trim();
 }
 
+// サムネイルは、校章。無い・読み込みに失敗したときは、頭文字にする（examination#1041）。
+// 公式サイトの画像を直接参照する。参照元の制限（リファラ）を避けるため、リファラは送らない
 function Thumbnail({ school }: { school: SchoolItem }) {
+  const [failed, setFailed] = useState(false);
   const box = { width: "3.5rem", height: "3.5rem", flex: "none" } as const;
-  if (school.image) return <img src={school.image.url} alt="" loading="lazy" className="rounded" style={{ ...box, objectFit: "cover" }} />;
+  if (school.emblem && !failed) {
+    return (
+      <span className="rounded border bg-white d-flex align-items-center justify-content-center p-1" style={box}>
+        <img src={school.emblem.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+      </span>
+    );
+  }
   return (
     <span className="rounded bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center fw-bold" style={box} aria-hidden="true">
       {school.name.slice(0, 1)}
@@ -99,9 +108,9 @@ function Details({ school }: { school: SchoolItem }) {
           )}
         </div>
       )}
-      {school.image && (
+      {school.emblem && (
         <div className="text-muted mt-1">
-          画像: <a href={school.image.pageUrl} target="_blank" rel="noreferrer">{school.image.credit}</a>
+          校章の出典: <a href={school.emblem.pageUrl} target="_blank" rel="noreferrer">{school.emblem.credit}</a>
         </div>
       )}
     </div>

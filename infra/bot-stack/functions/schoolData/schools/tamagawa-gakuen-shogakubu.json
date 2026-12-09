@@ -106,5 +106,11 @@
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%8E%89%E5%B7%9D%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E9%83%A8&query_place_id=ChIJuQyaGd77GGARH5pSCmElqtA",
-  "placeId": "ChIJuQyaGd77GGARH5pSCmElqtA"
+  "placeId": "ChIJuQyaGd77GGARH5pSCmElqtA",
+  "emblem": {
+    "url": "https://www.tamagawa.jp/favicon.ico",
+    "pageUrl": "https://www.tamagawa.jp/academy/elementary_d/",
+    "credit": "玉川学園小学部公式サイト",
+    "checkedAt": "2026-12-09"
+  }
 }

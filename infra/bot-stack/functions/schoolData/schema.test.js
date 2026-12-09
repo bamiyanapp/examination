@@ -202,6 +202,20 @@ describe("validateSchool: 画像（examination#922）", () => {
   });
 });
 
+describe("validateSchool: 校章（examination#1041）", () => {
+  const emblem = { url: "https://a.example.jp/favicon.ico", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-09" };
+
+  it("校章は任意。出典つきのhttpsなら、正常", () => {
+    expect(validateSchool({ ...baseSchool(), emblem: null })).toEqual([]);
+    expect(validateSchool({ ...baseSchool(), emblem })).toEqual([]);
+  });
+
+  it("httpのURL・出典の欠けは、emblem.* のエラー", () => {
+    expect(validateSchool({ ...baseSchool(), emblem: { ...emblem, url: `${"http"}://a.example.jp/e.png` } })).toContain("emblem.url: httpsのURLが必要です");
+    expect(validateSchool({ ...baseSchool(), emblem: { ...emblem, credit: "" } })).toContain("emblem.credit: 出典の名前が必要です");
+  });
+});
+
 describe("validateSchool: Googleマップのplace_id（examination#949）", () => {
   it("placeIdは任意。形式が正しければ正常、不正ならエラー", () => {
     expect(validateSchool({ ...baseSchool(), placeId: "ChIJabcdefghijklmnop" })).toEqual([]);

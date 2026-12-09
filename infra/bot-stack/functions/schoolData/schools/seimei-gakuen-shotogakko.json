@@ -76,5 +76,11 @@
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%B8%85%E6%98%8E%E5%AD%A6%E5%9C%92%E5%88%9D%E7%AD%89%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ7YeK2031GGARx4JHoYjJwPo",
-  "placeId": "ChIJ7YeK2031GGARx4JHoYjJwPo"
+  "placeId": "ChIJ7YeK2031GGARx4JHoYjJwPo",
+  "emblem": {
+    "url": "https://www.seimei-gakuen.ed.jp/wp-content/uploads/favicon.png",
+    "pageUrl": "https://www.seimei-gakuen.ed.jp/",
+    "credit": "清明学園初等学校公式サイト",
+    "checkedAt": "2026-12-09"
+  }
 }
