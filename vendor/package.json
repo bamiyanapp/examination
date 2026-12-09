@@ -1,0 +1,9 @@
+{
+  "name": "examination-vendor",
+  "private": true,
+  "version": "0.0.0",
+  "description": "サイト共通の外部ライブラリのCSS（Bootstrap）。cd.ymlが、サイトの /vendor/ へ配置する（examination#704）。全アプリと404.htmlが、同じファイルを参照する（CDNの共有キャッシュと同様、アプリ間で1回の取得で済む）。バージョンは、Renovateが更新する",
+  "dependencies": {
+    "bootstrap": "^5.3.8"
+  }
+}
