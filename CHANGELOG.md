@@ -1,3 +1,10 @@
+## [1.121.1](https://github.com/bamiyanapp/examination/compare/v1.121.0...v1.121.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **ui:** make share modal appear; allow sharing when logged out ([#1048](https://github.com/bamiyanapp/examination/issues/1048)) ([1218776](https://github.com/bamiyanapp/examination/commit/1218776c16a9ccb70d207c77a843621004577e15)), closes [#1047](https://github.com/bamiyanapp/examination/issues/1047)
+
 # [1.121.0](https://github.com/bamiyanapp/examination/compare/v1.120.0...v1.121.0) (2026-12-09)
 
 
