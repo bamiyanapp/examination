@@ -1,3 +1,10 @@
+## [1.122.2](https://github.com/bamiyanapp/examination/compare/v1.122.1...v1.122.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **a11y:** associate form labels with inputs via htmlFor/id ([#1061](https://github.com/bamiyanapp/examination/issues/1061)) ([19d2cc9](https://github.com/bamiyanapp/examination/commit/19d2cc97f54b48c255a86ae5d57f092884543e09)), closes [#696](https://github.com/bamiyanapp/examination/issues/696)
+
 ## [1.122.1](https://github.com/bamiyanapp/examination/compare/v1.122.0...v1.122.1) (2026-12-09)
 
 
