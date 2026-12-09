@@ -1,0 +1,26 @@
+name: tmp-apigw-metrics-probe
+on:
+  push:
+    branches: [claude/apigw-metrics-probe]
+    paths: [".github/workflows/tmp-apigw-metrics-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: list API Gateway 5xx metrics and log groups
+        run: |
+          echo "== 5xx metrics"
+          aws cloudwatch list-metrics --namespace AWS/ApiGateway --metric-name 5xx --query "Metrics[].Dimensions" --output json | jq -c '.[]' | sed -E 's/"Value":"[a-z0-9]{10}"/"Value":"<id>"/g'
+          echo "== Count metrics (dimension shapes)"
+          aws cloudwatch list-metrics --namespace AWS/ApiGateway --metric-name Count --query "Metrics[].Dimensions[].Name" --output json | jq -c 'unique'
+          echo "== api"
+          aws apigatewayv2 get-apis --query "Items[?contains(Name,'examination')].[Name,ProtocolType]" --output text
+          echo "== lambda log groups"
+          aws logs describe-log-groups --log-group-name-prefix /aws/lambda/examination-bot --query "logGroups[].logGroupName" --output text | tr '\t' '\n'
