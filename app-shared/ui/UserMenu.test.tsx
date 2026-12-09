@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import UserMenu from "./UserMenu.tsx";
 
@@ -73,5 +73,37 @@ describe("UserMenu", () => {
     render(<UserMenu />);
 
     await waitFor(() => expect(screen.getByText("このページを共有")).toBeInTheDocument());
+  });
+
+  it("共有ボタンを押すと、メニューが開いたままで、QRとURLコピーの画面が出る（iOSのフォーカス非移動を想定。examination#1047）", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ email: "taro@example.com", name: "山田太郎", picture: "" }) });
+    render(<UserMenu />);
+    await waitFor(() => expect(screen.getByText("山田太郎")).toBeInTheDocument());
+    const toggle = screen.getByRole("button", { expanded: false });
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { expanded: true })).toBeInTheDocument();
+    expect(screen.getByRole("list").style.display).toBe("block");
+    fireEvent.click(screen.getByRole("button", { name: "このページを共有" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "URLをコピー" })).toBeInTheDocument();
+    expect(screen.getByRole("list").style.display).toBe("block");
+  });
+
+  it("メニューの外側をタップすると、メニューが閉じる", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ email: "taro@example.com", name: "山田太郎", picture: "" }) });
+    render(<UserMenu />);
+    await waitFor(() => expect(screen.getByText("山田太郎")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    fireEvent.pointerDown(document.body);
+    expect(screen.getByRole("list").style.display).toBe("");
+  });
+
+  it("未ログインでも、共有ボタンを出し、押すとQRとURLコピーの画面が出る（examination#1047）", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 403 });
+    render(<UserMenu />);
+    await waitFor(() => expect(screen.getByText("ログイン")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "共有" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "URLをコピー" })).toBeInTheDocument();
   });
 });
