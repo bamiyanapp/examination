@@ -67,6 +67,23 @@ jobs:
       # 手元で、検知0件を確認したため、最初から failにする
       enable_cdn_fonts_check: true
       cdn_fonts_mode: fail
+      # 検査の対象は、フォントを読み込むHTMLだけに限る。app/*/src/配下には、dev-standardsのファイルへのsymlinkがあり、
+      # この検査のjobは、サブモジュールを取得しないため、リンク先が無く、ENOENTで止まる（dev-standards側の不具合として別に起票）
+      cdn_fonts_paths: |
+        404.html
+        app/allowed-emails/index.html
+        app/education-overview/index.html
+        app/family-create/index.html
+        app/interview-questions/index.html
+        app/line-link/index.html
+        app/mock-interviews/index.html
+        app/profile-edit/index.html
+        app/school-conditions/index.html
+        app/school-list/index.html
+        app/school-map/index.html
+        app/school-results/index.html
+        app/top/index.html
+        app/voice-practice/index.html
       # コード重複検知（jscpd、examination#400）。duplication-checkジョブの
       # checkoutはsubmodules:trueを指定しない（reusable-ci.yml側の既定）ため
       # dev-standards submoduleは未初期化のまま計測される。ローカルで最初に
