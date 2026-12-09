@@ -63,6 +63,10 @@ jobs:
         {"dir":"infra/bot-stack","coverage_threshold":50},
         {"dir":"infra/site-stack","coverage_threshold":75}]
       enable_standards_check: true
+      # Google FontsのCDN読み込みが、戻らないようにする（examination#739）。フォントは、サイト共通の /fonts/ に同梱している。
+      # 手元で、検知0件を確認したため、最初から failにする
+      enable_cdn_fonts_check: true
+      cdn_fonts_mode: fail
       # コード重複検知（jscpd、examination#400）。duplication-checkジョブの
       # checkoutはsubmodules:trueを指定しない（reusable-ci.yml側の既定）ため
       # dev-standards submoduleは未初期化のまま計測される。ローカルで最初に

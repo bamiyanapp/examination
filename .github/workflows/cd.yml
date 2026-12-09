@@ -66,6 +66,7 @@ jobs:
             app/school-list/package-lock.json
             app/school-map/package-lock.json
             app/family-create/package-lock.json
+            fonts/package-lock.json
 
       # 管理用アカウントのメール（ADMIN_NOTIFY_EMAIL）は、新規家族登録の通知（examination#259）と
       # 運用監視の通知先（examination#604）に使う。Repository Variable ADMIN_NOTIFY_EMAILを優先し、
