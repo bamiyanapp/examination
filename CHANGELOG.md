@@ -1,3 +1,10 @@
+# [1.120.0](https://github.com/bamiyanapp/examination/compare/v1.119.0...v1.120.0) (2026-12-09)
+
+
+### Features
+
+* **ui:** fix app name, page titles and headings to おうち受験ラボ ([#1042](https://github.com/bamiyanapp/examination/issues/1042)) ([8dacabf](https://github.com/bamiyanapp/examination/commit/8dacabf7b5a63a9b8fc1e90e32bc874470a59e05)), closes [157/#305](https://github.com/bamiyanapp/examination/issues/305) [#1040](https://github.com/bamiyanapp/examination/issues/1040)
+
 # [1.119.0](https://github.com/bamiyanapp/examination/compare/v1.118.0...v1.119.0) (2026-12-08)
 
 
