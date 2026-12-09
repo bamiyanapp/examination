@@ -1,6 +1,6 @@
 {
-  "name": "教育 | おうち受験ラボ",
-  "short_name": "教育",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/education/",
   "scope": "/education/",
   "display": "standalone",

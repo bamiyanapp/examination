@@ -1,6 +1,6 @@
 {
-  "name": "音声で面接練習 | おうち受験ラボ",
-  "short_name": "音声で面接練習",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/education/voice-practice/",
   "scope": "/education/voice-practice/",
   "display": "standalone",

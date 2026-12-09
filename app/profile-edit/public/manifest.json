@@ -1,6 +1,6 @@
 {
-  "name": "プロフィール編集 | おうち受験ラボ",
-  "short_name": "プロフィール編集",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/settings/profile-edit/",
   "scope": "/settings/profile-edit/",
   "display": "standalone",

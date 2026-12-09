@@ -1,6 +1,6 @@
 {
-  "name": "想定問答 | おうち受験ラボ",
-  "short_name": "想定問答",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/education/interview-questions/",
   "scope": "/education/interview-questions/",
   "display": "standalone",

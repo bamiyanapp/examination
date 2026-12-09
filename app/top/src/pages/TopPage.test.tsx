@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi, type Mock } from "vitest";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import TopPage from "./TopPage.tsx";
 
 let fetchMock: Mock;
@@ -10,8 +10,6 @@ function setFetchMock(mock: Mock): Mock {
 }
 
 beforeEach(() => {
-  // /_voice-tokenが失敗する既定の応答にしておく（examination#305）。個別のテストで
-  // 上書きしない限り、他の既存テストは見出しへの影響を気にせず書けるようにする
   fetchMock = setFetchMock(vi.fn().mockResolvedValue({ ok: false }));
 });
 
@@ -118,48 +116,9 @@ describe("TopPage", () => {
     expect(screen.getByText("バージョン: 開発版")).toBeInTheDocument();
   });
 
-  it("shows a heading of {シチュエーション}の対策 when the family profile returns a situation (examination#305)", async () => {
-    fetchMock = setFetchMock(
-      vi
-        .fn()
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ token: "voice-token" }) })
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ situation: "小学校受験の面接" }) }),
-    );
+  it("見出しは、家族のシチュエーションによらず、おうち受験ラボに固定する", () => {
     render(<TopPage />);
-
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("小学校受験の面接の対策");
-    });
-    expect(document.title).toBe("小学校受験の面接の対策");
-    expect(fetchMock).toHaveBeenCalledWith("/_voice-token", { method: "POST" });
-  });
-
-  it("falls back to the default heading when the family profile has no situation (examination#305)", async () => {
-    fetchMock = setFetchMock(
-      vi
-        .fn()
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ token: "voice-token" }) })
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ situation: "" }) }),
-    );
-    render(<TopPage />);
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("おうち受験ラボ");
-  });
-
-  it("falls back to the default heading when issuing the voice token fails (examination#305)", async () => {
-    fetchMock = setFetchMock(vi.fn().mockResolvedValue({ ok: false }));
-    render(<TopPage />);
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/_voice-token", { method: "POST" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("おうち受験ラボ");
-  });
-
-  it("falls back to the default heading when the network request fails (examination#305)", async () => {
-    fetchMock = setFetchMock(vi.fn().mockRejectedValue(new Error("network error")));
-    render(<TopPage />);
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/_voice-token", { method: "POST" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("おうち受験ラボ");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

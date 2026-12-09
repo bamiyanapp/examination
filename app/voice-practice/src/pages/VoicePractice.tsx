@@ -109,13 +109,6 @@ export default function VoicePractice() {
           setSchoolCharacteristics(profileData.schoolCharacteristics || "");
           setOtherContext(profileData.otherContext || "");
           setProfileStatus("loaded");
-          // タブタイトルを固定文言でなくシチュエーション名にする（examination#157）。
-          // 複数のシチュエーションを使い分ける場合や、PWAとしてホーム画面に追加した
-          // 際に、どの練習用画面かをタイトルだけで区別しやすくする。プロフィールで
-          // シチュエーションを未設定の場合も、画面表示（シチュエーション:
-          // {situation}）と一致させるためDEFAULT_SITUATIONへフォールバックする
-          // （examination#157再発: 未設定時にタイトルが更新されない不具合を修正）
-          document.title = `${resolvedSituation} | おうち受験ラボ`;
         }
       } catch {
         // プロフィールの参照表示に失敗しても、練習自体（サーバー側が別途プロフィールを
@@ -246,7 +239,7 @@ export default function VoicePractice() {
 
   return (
     <main className="container py-5" style={{ maxWidth: "42rem" }}>
-      <h1 className="h3 fw-bold">{situation}</h1>
+      <h1 className="h3 fw-bold">おうち受験ラボ</h1>
       <p className="mt-2 text-muted">
         ブラウザの音声認識・音声合成機能を使って、声に出しながら面接練習ができます。マイクとスピーカーが使えるスマートフォン・PCのブラウザで利用してください。
       </p>

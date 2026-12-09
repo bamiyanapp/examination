@@ -1,6 +1,6 @@
 {
-  "name": "LINE連携 | おうち受験ラボ",
-  "short_name": "LINE連携",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/settings/line-link/",
   "scope": "/settings/line-link/",
   "display": "standalone",

@@ -1,6 +1,6 @@
 {
-  "name": "おすすめの学校 | おうち受験ラボ",
-  "short_name": "おすすめの学校",
+  "name": "おうち受験ラボ",
+  "short_name": "おうち受験ラボ",
   "start_url": "/education/school-results/",
   "scope": "/education/school-results/",
   "display": "standalone",
