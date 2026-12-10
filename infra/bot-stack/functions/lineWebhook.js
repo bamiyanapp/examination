@@ -27,6 +27,9 @@ const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner
 const { recordIo } = require("./ioLog");
 // 受験や学校についての、自由な質問への応答（examination#1017）
 const { answerFreeQuestion } = require("./freeQuestion");
+// 結果カードの反応ボタン（postback。examination#1122）
+const { applySchoolReaction, parseReactionPostback } = require("./schoolReaction");
+const { getSchoolSelection, applyChanges, saveSchoolSelection } = require("./schoolSelection");
 const { loadSchools } = require("./schoolData");
 const { claimEvent, replyOrPush } = require("./lineReliability");
 const { MENU_KEYWORD, MENU_REPLY, PRACTICE_ROLE_CHOICES, toMessages } = require("./lineMenu");
@@ -459,9 +462,34 @@ async function handleFreeQuestion(text, email) {
   };
 }
 
-// イベント1件を処理して、返信する。テキストメッセージ以外は、何もしない
+// 結果カードの反応ボタン（postback）。形式が違う・連携していない場合は、案内を返す。戻り値が null なら、返信しない
+async function handleReactionPostback(lineUserId, data) {
+  const reaction = parseReactionPostback(data);
+  if (!reaction) return null;
+  const linkedEmail = await getLinkedEmail(lineUserId);
+  if (!linkedEmail) return handleUnlinkedMessage(lineUserId, "");
+  const allowedRecord = await getAllowedEmailRecord(linkedEmail);
+  if (!allowedRecord) return "このアカウントはサイトの閲覧許可がありません。管理者に確認してください。";
+  return applySchoolReaction(
+    { familySlug: allowedRecord.familySlug, email: linkedEmail, ...reaction },
+    { schools: loadSchools(), getSelection: getSchoolSelection, applyChanges, saveSelection: saveSchoolSelection },
+  );
+}
+
+// イベントの種類ごとに、入力と、返信を求める。反応ボタン（postback）は、データが形式どおりでなければ、返信なし（null）
+async function respondToEvent(lineEvent, lineUserId, ctx) {
+  if (lineEvent.type === "postback") {
+    const input = String(lineEvent.postback?.data ?? "");
+    return { input, replyText: await handleReactionPostback(lineUserId, input) };
+  }
+  const input = lineEvent.message.text.trim();
+  return { input, replyText: await handleTextMessage(lineUserId, input, ctx) };
+}
+
+// イベント1件を処理して、返信する。テキストメッセージと、反応ボタン（postback）以外は、何もしない
 async function processLineEvent(lineEvent) {
-  if (lineEvent.type !== "message" || lineEvent.message?.type !== "text") return;
+  const isText = lineEvent.type === "message" && lineEvent.message?.type === "text";
+  if (!isText && lineEvent.type !== "postback") return;
   const lineUserId = lineEvent.source?.userId;
   const replyToken = lineEvent.replyToken;
   if (!lineUserId || !replyToken) return;
@@ -469,9 +497,9 @@ async function processLineEvent(lineEvent) {
   if (!(await claimEvent({ ddb, table: BOT_SESSIONS_TABLE, eventId: lineEvent.webhookEventId }))) return;
 
   try {
-    const input = lineEvent.message.text.trim();
     const ctx = {};
-    const replyText = await handleTextMessage(lineUserId, input, ctx);
+    const { input, replyText } = await respondToEvent(lineEvent, lineUserId, ctx);
+    if (replyText === null) return;
     await sendReply(replyToken, lineUserId, replyText);
     // 入出力の履歴（examination#930）。失敗しても、返信は済んでいる（recordIoは例外にしない）
     await recordIo({ account: ctx.account || lineUserId, channel: "line", input, output: replyToText(replyText) });
