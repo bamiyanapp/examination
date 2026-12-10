@@ -1,0 +1,36 @@
+name: tmp-prod-verify
+on:
+  push:
+    branches: [claude/prod-verify]
+    paths: [".github/workflows/tmp-prod-verify.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SECRETS_JSON: ${{ secrets.E2E_SECRETS_JSON }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: CORS preflight and throttling (no user data)
+        run: |
+          SITE=$(echo "$SECRETS_JSON" | jq -r .E2E_BASE_URL)
+          API=$(aws apigatewayv2 get-apis --query "Items[?Name=='prod-examination-bot'].ApiId" --output text)
+          API_URL="https://${API}.execute-api.us-east-1.amazonaws.com"
+          UA="examination-prod-verify (+https://github.com/bamiyanapp/examination)"
+          echo "== preflight from the site origin"
+          curl -s -o /dev/null -D /tmp/h1 -X OPTIONS -A "$UA" -H "Origin: $SITE" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization" "$API_URL/schools"
+          head -1 /tmp/h1 | tr -d '\r'
+          grep -i '^access-control-allow-origin' /tmp/h1 | sed -E 's#https://[^ ]+#<site-origin>#' | tr -d '\r'
+          echo "== preflight from another origin"
+          curl -s -o /dev/null -D /tmp/h2 -X OPTIONS -A "$UA" -H "Origin: https://evil.example.test" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization" "$API_URL/schools"
+          head -1 /tmp/h2 | tr -d '\r'
+          grep -i '^access-control-allow-origin' /tmp/h2 | tr -d '\r' || echo "(no access-control-allow-origin header)"
+          echo "== stage throttling"
+          aws apigatewayv2 get-stage --api-id "$API" --stage-name '$default' --query "[DefaultRouteSettings,RouteSettings]" --output json | jq -c .
+          echo "== apis cors config"
+          aws apigatewayv2 get-api --api-id "$API" --query "CorsConfiguration.AllowOrigins" --output json | sed -E 's#https://[a-z0-9.]+#<site-origin>#g' | jq -c .
