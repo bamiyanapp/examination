@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: 22
       - run: which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
-      - run: node tmp-facts-probe/probe.mjs
+      - run: node tmp-facts-probe/cost.mjs
