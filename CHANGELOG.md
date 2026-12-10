@@ -1,3 +1,10 @@
+# [1.134.0](https://github.com/bamiyanapp/examination/compare/v1.133.0...v1.134.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 公式サイトで確認できた未確認項目を、10校分、補完する ([#1106](https://github.com/bamiyanapp/examination/issues/1106)) ([2bb976f](https://github.com/bamiyanapp/examination/commit/2bb976f277c0319b03d9ae054343bd38e81cd52c)), closes [#864](https://github.com/bamiyanapp/examination/issues/864)
+
 # [1.133.0](https://github.com/bamiyanapp/examination/compare/v1.132.0...v1.133.0) (2026-12-10)
 
 
