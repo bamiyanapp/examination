@@ -53,11 +53,12 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%B9%98%E5%8D%97%E7%99%BD%E7%99%BE%E5%90%88%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%B9%98%E5%8D%97%E7%99%BD%E7%99%BE%E5%90%88%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJwVU2h_5OGGARspc-F-MEtK0",
   "emblem": {
     "url": "https://syougakkou.shonan-shirayuri.ac.jp/apple-touch-icon.png?1615258182",
     "pageUrl": "https://www.shonan-shirayuri.ac.jp/syougakkou/",
     "credit": "湘南白百合学園小学校公式サイト",
     "checkedAt": "2026-12-10"
-  }
+  },
+  "placeId": "ChIJwVU2h_5OGGARspc-F-MEtK0"
 }
