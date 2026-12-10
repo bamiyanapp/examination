@@ -16,10 +16,10 @@ permissions:
 
 jobs:
   ci:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.195.0
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.197.0
     with:
       # self_ref: 上記usesのrefと同じ値を渡す必須入力（dev-standards#1071、PR #1124）
-      self_ref: v2.195.0
+      self_ref: v2.197.0
       # 音声対話・管理画面等のインタラクティブなページはapp/配下のページごとに
       # 独立したReact（Vite）アプリへ段階移行中（examination#78）。それ以外は
       # 静的コンテンツ（Markdown）のみのままのため、matrix構成でapp/配下の
@@ -156,6 +156,10 @@ jobs:
         {"dir":"app/allowed-emails","coverage_threshold":35,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/family-create","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]}]
       enable_e2e_path_selection: true
+      # E2Eは、本番のAPIを叩く。AWSアカウントのLambdaの同時実行の上限が10のため、アプリを並列に実行すると、
+      # 呼び出しが拒否され（Throttles）、5xxアラームが鳴り、E2Eが不安定になった（examination#1094）。
+      # 同時に実行するアプリを3つに絞る（dev-standards#1721）。上限を引き上げたら、外してよい
+      e2e_max_parallel: 3
       enable_e2e_test: true
       frontend_dir: app/top
       node_version: "24"
@@ -222,6 +226,6 @@ jobs:
       group: merge-queue-${{ github.repository }}
       cancel-in-progress: false
     steps:
-      - uses: bamiyanapp/dev-standards/.github/actions/merge-pr@v2.195.0
+      - uses: bamiyanapp/dev-standards/.github/actions/merge-pr@v2.197.0
         with:
           github-token: ${{ secrets.BOT_TOKEN != '' && secrets.BOT_TOKEN || secrets.GITHUB_TOKEN }}
