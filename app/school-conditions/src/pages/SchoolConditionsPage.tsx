@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import SchoolSelectionSection from "./SchoolSelectionSection.tsx";
+import ValuesDiagnosisSection from "./ValuesDiagnosisSection.tsx";
 
 // 「学校選びの条件」の画面（examination#965）。最寄駅・子どもの性別・条件を、編集・保存する。
 // プロフィール（志望先の特色・氏名など）とは別のため、独立した画面にしている。LINE botと同じ /school-selection API を読み書きする
@@ -32,6 +33,7 @@ export default function SchoolConditionsPage() {
         </ul>
       </details>
       <SchoolSelectionSection getToken={getToken} />
+      <ValuesDiagnosisSection getToken={getToken} />
     </main>
   );
 }
