@@ -36,6 +36,7 @@ const school = (name: string, over = {}) => ({
   emblem: null,
   score: null,
   excludedReasons: null,
+  matches: null,
   ...over,
 });
 const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
@@ -50,10 +51,15 @@ describe("SchoolListPage", () => {
     expect(screen.getByText(/2校（条件が未設定/)).toBeInTheDocument();
     expect(screen.queryByText(/最寄駅/)).not.toBeInTheDocument();
     open("A学校");
-    expect(screen.getByText("最寄駅: つくし野駅（東急田園都市線） 徒歩約5分")).toBeInTheDocument();
-    expect(screen.getByText(/スクールバスあり \/ 昼食: 給食 \/ 年間の学費 約118万円（2026年度） \/ 内部進学 約80% \/ 募集: 男女計約90名/)).toBeInTheDocument();
-    expect(screen.getByText("考査: ペーパー・行動観察")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "出典を見る" })).toHaveAttribute("href", "https://a.example.jp/");
+    expect(screen.getByText("🚃 最寄駅: つくし野駅（東急田園都市線） 徒歩約5分")).toBeInTheDocument();
+    expect(screen.getByText("🚌 スクールバスあり")).toBeInTheDocument();
+    expect(screen.getByText("🍱 昼食: 給食")).toBeInTheDocument();
+    expect(screen.getByText("💴 年間の学費 約118万円（2026年度）")).toBeInTheDocument();
+    expect(screen.getByText("🎓 内部進学 約80%")).toBeInTheDocument();
+    expect(screen.getByText("👥 募集: 男女計約90名")).toBeInTheDocument();
+    expect(screen.getByText("✏️ 考査: ペーパー・行動観察")).toBeInTheDocument();
+    expect(screen.queryByText(/条件との照合/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "🔗 出典を見る" })).toHaveAttribute("href", "https://a.example.jp/");
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer t");
     open("A学校");
     expect(screen.queryByText(/最寄駅/)).not.toBeInTheDocument();
@@ -75,7 +81,28 @@ describe("SchoolListPage", () => {
     expect(img).toHaveAttribute("src", "https://i.example/a.png");
     expect(img).toHaveAttribute("referrerpolicy", "no-referrer");
     open("B学校");
-    expect(screen.getByText("条件に合いません: 設置形態")).toBeInTheDocument();
+    expect(screen.getByText("🚫 条件に合いません: 設置形態")).toBeInTheDocument();
+  });
+
+  it("条件ごとの照合を、絵文字・マーク・点数つきで、詳細に出す。条件外の学校にも出す", async () => {
+    const matches = [
+      { key: "commuteTime", label: "通学時間", kind: "must", status: "met", points: 0 },
+      { key: "lunch", label: "給食", kind: "want", status: "partial", points: 4.5 },
+      { key: "annualCost", label: "年間の学費", kind: "want", status: "unknown", points: 0 },
+    ];
+    apiResponse = ok({
+      ranked: true,
+      schools: [school("A学校", { score: 80, matches }), school("B学校", { excludedReasons: ["設置形態"], matches: [{ key: "establishment", label: "設置形態", kind: "must", status: "unmet", points: 0 }] })],
+    });
+    render(<SchoolListPage />);
+    await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
+    open("A学校");
+    expect(screen.getByText("📋 条件との照合")).toBeInTheDocument();
+    expect(screen.getByText(/◎ 🚃 通学時間/)).toBeInTheDocument();
+    expect(screen.getByText(/△ 🍱 給食 4.5点/)).toBeInTheDocument();
+    expect(screen.getByText(/？ 💴 年間の学費（未確認）/)).toBeInTheDocument();
+    open("B学校");
+    expect(screen.getByText(/× 🏫 設置形態/)).toBeInTheDocument();
   });
 
   it("校章の出典を、詳細に出す", async () => {
@@ -106,6 +133,6 @@ describe("SchoolListPage", () => {
     render(<SchoolListPage />);
     await waitFor(() => expect(screen.getByText("C学校")).toBeInTheDocument());
     open("C学校");
-    expect(screen.getByText("最寄駅: 青葉台駅 バス約17分")).toBeInTheDocument();
+    expect(screen.getByText("🚃 最寄駅: 青葉台駅 バス約17分")).toBeInTheDocument();
   });
 });
