@@ -1,3 +1,10 @@
+# [1.136.0](https://github.com/bamiyanapp/examination/compare/v1.135.0...v1.136.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 3校の年間学費（cost）を、公式サイトから追加する ([#1110](https://github.com/bamiyanapp/examination/issues/1110)) ([f1e9a5e](https://github.com/bamiyanapp/examination/commit/f1e9a5e3b90ce392505279ca556306b2e3dacc4c)), closes [#989](https://github.com/bamiyanapp/examination/issues/989)
+
 # [1.135.0](https://github.com/bamiyanapp/examination/compare/v1.134.0...v1.135.0) (2026-12-10)
 
 
