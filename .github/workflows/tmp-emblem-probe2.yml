@@ -1,0 +1,22 @@
+name: tmp-emblem-probe2
+on:
+  push:
+    branches: [claude/emblem-probe-2]
+    paths: [".github/workflows/tmp-emblem-probe2.yml", "tmp-emblem-probe2/probe.mjs"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tmp-emblem-probe2/probe.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp-emblem-probe2/out
+          git commit -m "chore: 校章の候補（一時）" || true
+          git push origin HEAD:claude/emblem-probe-2
