@@ -4,6 +4,8 @@
 // 学校ごとに1枚。画像（公式サイトの紹介画像。無ければ画像なし）・順位・学校名・点数・通学時間・条件の内訳・出典へのボタン。
 // 保存した結果（schoolBot.js の buildResultSnapshot）だけを入力にする、純粋な関数
 
+const { REACTION_BUTTONS, postbackData } = require("./schoolReaction");
+
 const STATUS_MARK = { met: "◎", partial: "△", unmet: "×", unknown: "？" };
 const STATUS_COLOR = { met: "#198754", partial: "#b58105", unmet: "#dc3545", unknown: "#6c757d" };
 const MAX_BREAKDOWN_LINES = 8;
@@ -59,14 +61,29 @@ function valuesLines(values) {
   return lines;
 }
 
-function footerOf({ mapUrl, sourceUrl }) {
+// 反応のボタン（◎いい・×違う・?わからない）。押すと、postbackで、その学校への反応を記録する（examination#1122）。学校のidが無ければ出さない
+function reactionRow(schoolId) {
+  if (!schoolId) return null;
+  const contents = REACTION_BUTTONS.map(({ value, label }) => ({
+    type: "button",
+    style: "secondary",
+    height: "sm",
+    flex: 1,
+    // displayText は付けない。付けると、利用者の発言として、トークに表示され、自由な質問として、AIへ送られてしまう
+    action: { type: "postback", label, data: postbackData(value, schoolId) },
+  }));
+  return { type: "box", layout: "horizontal", spacing: "sm", contents };
+}
+
+function footerOf({ mapUrl, sourceUrl, schoolId }) {
   const links = [
     mapUrl && { label: "Googleマップ", uri: mapUrl },
     sourceUrl && { label: "出典を見る", uri: sourceUrl },
   ].filter(Boolean);
-  if (links.length === 0) return null;
+  const row = reactionRow(schoolId);
+  if (links.length === 0 && !row) return null;
   const contents = links.map(({ label, uri }) => ({ type: "button", style: "link", height: "sm", action: { type: "uri", label, uri } }));
-  return { type: "box", layout: "vertical", contents };
+  return { type: "box", layout: "vertical", spacing: "sm", contents: row ? [row, ...contents] : contents };
 }
 
 function schoolBubble(school, rank, photo) {
@@ -88,7 +105,7 @@ function schoolBubble(school, rank, photo) {
   const bubble = { type: "bubble", size: "mega", body: { type: "box", layout: "vertical", spacing: "xs", contents: body } };
   const hero = heroOf(picture);
   if (hero) bubble.hero = hero;
-  const footer = footerOf({ mapUrl: school.mapUrl, sourceUrl: picture?.pageUrl || school.sourceUrl });
+  const footer = footerOf({ mapUrl: school.mapUrl, sourceUrl: picture?.pageUrl || school.sourceUrl, schoolId: school.schoolId });
   if (footer) bubble.footer = footer;
   return bubble;
 }

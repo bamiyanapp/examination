@@ -67,4 +67,4 @@ function matchValues(school, diagnosis) {
   return { score, fits: labels(fits), conflicts: labels([...missed, ...conflicts]), unknown: labels(unknown) };
 }
 
-module.exports = { TAG_CATEGORY, matchValues };
+module.exports = { TAG_CATEGORY, matchValues, schoolCategories };

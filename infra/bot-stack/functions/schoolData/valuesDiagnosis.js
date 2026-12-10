@@ -126,7 +126,11 @@ const REACTIONS = [...Object.keys(REACTION_FACTORS), UNKNOWN];
 class DiagnosisError extends Error {}
 
 // adjust: 利用者が、要約を見て「強く／弱く」と直した量（領域ごとに -2〜2）。levels: 確定した Must / Want / Avoid
-const emptyDiagnosis = () => ({ childNote: null, answers: {}, rephrased: {}, order: [], reactions: {}, reactionOrder: [], adjust: {}, levels: {} });
+// schoolReactions: 実在の学校への反応（#1122）。学校id → { value, weights }。weights は、反応したときの、学校の特色の領域（領域 → 重み）の控え。
+// 学校データが後で変わっても、反応の意味が変わらないよう、控えを持つ
+const emptyDiagnosis = () => ({ childNote: null, answers: {}, rephrased: {}, order: [], reactions: {}, reactionOrder: [], schoolReactions: {}, adjust: {}, levels: {} });
+const MAX_SCHOOL_REACTIONS = 60;
+const MAX_SCHOOL_WEIGHT = 3;
 const MAX_ADJUST = 2;
 const ADJUST_STEP = 15;
 const LEVELS = ["must", "want", "avoid"];
@@ -159,6 +163,22 @@ function recordReaction(state, cardId, value) {
   if (!REACTIONS.includes(value)) throw new DiagnosisError(`${cardId}: 反応が不正です（${REACTIONS.join("/")}）`);
   const reactionOrder = state.reactionOrder.includes(cardId) ? state.reactionOrder : [...state.reactionOrder, cardId];
   return { ...state, reactions: { ...state.reactions, [cardId]: value }, reactionOrder };
+}
+
+// 学校（実在校）への反応を足す。同じ学校への反応は、置き換える。weights は、領域 → 重み（0〜3）。空でもよい（領域を求められない学校）
+function recordSchoolReaction(state, schoolId, value, weights = {}) {
+  if (typeof schoolId !== "string" || schoolId === "" || schoolId.length > 100) throw new DiagnosisError("学校のidが不正です");
+  if (!REACTIONS.includes(value)) throw new DiagnosisError(`${schoolId}: 反応が不正です（${REACTIONS.join("/")}）`);
+  if (!isRecord(weights)) throw new DiagnosisError(`${schoolId}: 領域の重みは、オブジェクトで渡してください`);
+  const clean = {};
+  for (const [key, weight] of Object.entries(weights)) {
+    if (!CATEGORY_KEYS.includes(key)) throw new DiagnosisError(`${schoolId}: 未知の領域です（${key}）`);
+    if (typeof weight !== "number" || !(weight >= 0 && weight <= MAX_SCHOOL_WEIGHT)) throw new DiagnosisError(`${schoolId}: 重みは、0〜${MAX_SCHOOL_WEIGHT}の数です`);
+    clean[key] = weight;
+  }
+  const existing = state.schoolReactions ?? {};
+  if (!(schoolId in existing) && Object.keys(existing).length >= MAX_SCHOOL_REACTIONS) throw new DiagnosisError(`学校への反応は、${MAX_SCHOOL_REACTIONS}校までです`);
+  return { ...state, schoolReactions: { ...existing, [schoolId]: { value, weights: clean } } };
 }
 
 function recordChildNote(state, note) {
@@ -197,12 +217,26 @@ function evidenceByCategory(state) {
     const chosen = scenario.options.find((o) => o.id === value);
     for (const key of touched) evidence[key].push(chosen.weights[key] ?? passedOver(scenario, chosen, key));
   }
+  addCardReactionEvidence(evidence, state);
+  addSchoolReactionEvidence(evidence, state);
+  return evidence;
+}
+
+// 学校像カードへの反応。「わからない」は、根拠にしない
+function addCardReactionEvidence(evidence, state) {
   for (const [id, value] of Object.entries(state.reactions)) {
     const found = cardOf(id);
     if (!found || value === UNKNOWN) continue;
     for (const [key, weight] of Object.entries(found.weights)) evidence[key].push(weight * REACTION_FACTORS[value]);
   }
-  return evidence;
+}
+
+// 実在の学校への反応（#1122）。学校の特色の領域に、反応の倍率をかける。「わからない」は、根拠にしない
+function addSchoolReactionEvidence(evidence, state) {
+  for (const { value, weights } of Object.values(state.schoolReactions ?? {})) {
+    if (value === UNKNOWN) continue;
+    for (const [key, weight] of Object.entries(weights ?? {})) if (evidence[key]) evidence[key].push(weight * REACTION_FACTORS[value]);
+  }
 }
 
 function confidenceOf(list) {
@@ -329,6 +363,15 @@ function applyReactions(state, input) {
   return next;
 }
 
+function applySchoolReactions(state, input) {
+  let next = state;
+  for (const [id, entry] of Object.entries(isRecord(input.schoolReactions) ? input.schoolReactions : {})) {
+    if (!isRecord(entry)) throw new DiagnosisError(`${id}: 反応の形が不正です`);
+    next = recordSchoolReaction(next, id, entry.value, entry.weights ?? {});
+  }
+  return next;
+}
+
 function applyAdjust(state, input) {
   let next = state;
   for (const [key, delta] of Object.entries(isRecord(input.adjust) ? input.adjust : {})) {
@@ -343,7 +386,7 @@ function buildDiagnosis(input) {
   if (!isRecord(input)) throw new DiagnosisError("diagnosis はオブジェクトで渡してください");
   let state = emptyDiagnosis();
   if (input.childNote !== undefined) state = recordChildNote(state, input.childNote);
-  state = applyAdjust(applyReactions(applyAnswers(state, input), input), input);
+  state = applyAdjust(applySchoolReactions(applyReactions(applyAnswers(state, input), input), input), input);
   if (input.levels !== undefined) state = recordLevels(state, input.levels);
   return { ...state, profile: computeProfile(state), updatedAt: new Date().toISOString() };
 }
@@ -361,6 +404,7 @@ module.exports = {
   recordAnswer,
   recordReaction,
   recordChildNote,
+  recordSchoolReaction,
   recordAdjust,
   recordLevels,
   nextCard,
