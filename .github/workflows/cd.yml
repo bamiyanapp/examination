@@ -533,6 +533,19 @@ jobs:
       - name: Export OPS_ALERT_EMAIL for serverless deploy
         run: echo "OPS_ALERT_EMAIL=${ADMIN_NOTIFY_EMAIL}" >> "$GITHUB_ENV"
 
+      # bot-stackのHTTP APIのCORSで、許可する呼び出し元を、自サイトのドメインだけに限る（examination#698）。
+      # serverless.ymlの${env:SITE_ORIGIN}として参照する。サイトのCloudFrontのドメインは、上の「Get real CloudFront domain」
+      # で取得済み（site-stackのデプロイ後）。値はブラウザが送るOriginと完全に一致する必要があるため、https://を付け、末尾の/は付けない
+      - name: Export SITE_ORIGIN for bot-stack CORS
+        run: |
+          DOMAIN="${{ steps.real-domain.outputs.domain }}"
+          # 取得できなかったときは、設定しない（serverless.ymlの既定の全許可のまま。https://だけの不正な値で、全ページが動かなくなるのを避ける）
+          if [ -n "$DOMAIN" ] && [ "$DOMAIN" != "None" ]; then
+            echo "SITE_ORIGIN=https://${DOMAIN}" >> "$GITHUB_ENV"
+          else
+            echo "::warning::サイトのドメインを取得できなかったため、CORSは全オリジン許可のままです"
+          fi
+
       # --forceが無いと、functions/configuration.json（Secretから都度生成）だけが変わった
       # ケースをServerless Frameworkの変更検知が拾えず「No changes to deploy」でスキップされ、
       # LINE_CHANNEL_SECRET等の更新がLambdaへ反映されないことがある（examination#51で実際に発生）

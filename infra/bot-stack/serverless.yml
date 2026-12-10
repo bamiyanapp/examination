@@ -13,8 +13,13 @@ provider:
   httpApi:
     # 音声対話ページ（examination#62）はブラウザから直接このAPIをfetchするクロス
     # オリジンのHTTP APIのためCORSが必要。lineWebhookはサーバー間通信でブラウザを
-    # 経由しないためCORSヘッダーの付与自体は無害（認証はBearerトークン/署名検証で行う）
-    cors: true
+    # 経由しないためCORSヘッダーの付与自体は無害（認証はBearerトークン/署名検証で行う）。
+    # 呼び出し元は、自サイトのドメインだけに限る（examination#698）。SITE_ORIGINは、cd.ymlが、
+    # デプロイ時に、サイトのCloudFrontのドメイン（https://...）として渡す。未設定のとき（ローカルのpackage等）は、
+    # 従来どおり全オリジンを許可する（渡し忘れで、全ページが動かなくなるのを避けるため）
+    cors:
+      allowedOrigins:
+        - ${env:SITE_ORIGIN, '*'}
   iam:
     role:
       statements:
@@ -276,6 +281,19 @@ functions:
           topicName: ${self:service}-${sls:stage}-ops-alert
 
 resources:
+  # HTTP APIのスロットリング（examination#698）。ステージの既定のルート設定へ、回数の上限を足す。
+  # 利用が少ない家族向けのサイトのため、通常の利用を妨げない高さにしつつ、大量の呼び出しで、Lambdaの実行・ログの費用が
+  # 増えるのを防ぐ。認証不要の /report-client-error は、特に低くする（1アプリのエラー報告は、少数のため）
+  extensions:
+    HttpApiStage:
+      Properties:
+        DefaultRouteSettings:
+          ThrottlingRateLimit: 50
+          ThrottlingBurstLimit: 100
+        RouteSettings:
+          "POST /report-client-error":
+            ThrottlingRateLimit: 2
+            ThrottlingBurstLimit: 5
   Resources:
     # Lambdaのサイレント障害検知（examination#604、dev-standards/docs/
     # ops-monitoring-pattern.md）。LINE通知用の運用監視専用チャンネルが未整備のため
