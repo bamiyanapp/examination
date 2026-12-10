@@ -1,0 +1,28 @@
+name: Dependency deprecation scan
+
+# ロックされている依存パッケージのうち、サポート終了（deprecated）になったものを、週次で検知する（examination#703）。
+# リポジトリは、アプリ・スタックごとに、19個のpackage-lock.jsonを持つ。dev-standards#1368で、複数指定に対応した。
+# 結果は、トラッキング用のIssueへ反映される（同名のopen Issueがあれば更新し、無ければ作る）。
+# スマートフォンのGitHub（Actionsタブ → このworkflow → Run workflow）からも、手動で実行できる
+on:
+  schedule:
+    # 金曜3:00 UTC（日本時間では金曜正午12:00）
+    - cron: "0 3 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-deprecation-scan.yml@v2.197.0
+    with:
+      self_ref: v2.197.0
+      lockfile_path: |
+        package-lock.json
+        app/*/package-lock.json
+        infra/*/package-lock.json
+        fonts/package-lock.json
+        vendor/package-lock.json
+      tracking_issue_labels: '["bug", "priority: low"]'
