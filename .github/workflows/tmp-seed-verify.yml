@@ -1,0 +1,36 @@
+name: tmp-seed-verify
+on:
+  push:
+    branches: [claude/seed-verify]
+    paths: [".github/workflows/tmp-seed-verify.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: 移行済みか、レコードの有無を、件数だけで確認する（内容・キーは出力しない）
+        run: |
+          IDS=$(node -e '
+            const crypto=require("crypto");
+            const slug=process.env.FAMILY_SLUG||"chofu-suzuki";
+            const id=(c,r)=>crypto.createHash("sha256").update(`${slug}::${c}::${r}`).digest("hex").slice(0,32);
+            const second=require("./infra/bot-stack/scripts/seed-mock-interview-2026-08-23.js").RECORDS.map(r=>id(r.createdAt,r.role));
+            const first=[["2026-08-01T00:00:00.000Z","父"],["2026-08-01T00:00:00.000Z","家族"]].map(([c,r])=>id(c,r));
+            console.log(JSON.stringify({first,second}));
+          ')
+          echo "expected: first=$(echo $IDS | jq '.first|length') second=$(echo $IDS | jq '.second|length')"
+          for G in first second; do
+            FOUND=0
+            for SID in $(echo $IDS | jq -r ".$G[]"); do
+              N=$(aws dynamodb scan --table-name examination-mock-interviews --filter-expression "sessionId = :s" --expression-attribute-values "{\":s\":{\"S\":\"$SID\"}}" --select COUNT --query Count --output text)
+              FOUND=$((FOUND+N))
+            done
+            echo "$G: found=$FOUND"
+          done
