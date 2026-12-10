@@ -96,6 +96,33 @@
       "fields": [
         "progression"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.sagami-wu.ac.jp/sho/education/policy/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.sagami-wu.ac.jp/sho/about/new_initiatives/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.sagami-wu.ac.jp/sho/education/policy_2/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -111,5 +138,44 @@
     "pageUrl": "https://www.sagami-wu.ac.jp/sho/",
     "credit": "相模女子大学小学部公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "「探究的な学び」を重視。プログラミングは専科教員が担当"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "外国人教師による英語指導。4年のイングリッシュキャンプ"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "朝の活動で読書・English Time、午後に漢字の習得（ベルトタイム）"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・図工は専科。学園祭で小学部の劇・合唱を披露"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "動植物と触れ合う体験を大切にする。ヤギを飼育"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "縦割り班の活動と、生き方を学ぶ「つなぐ手」の授業"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "子どもが主体の「探究的な学び」を、学びの柱に置く"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "some",
+      "evidence": "体育は専科。大グラウンド・芝生の広場・体育施設がある"
+    },
+    "safety": {
+      "level": "some",
+      "evidence": "安心して自分を表現できる学級づくりを掲げる"
+    }
   }
 }

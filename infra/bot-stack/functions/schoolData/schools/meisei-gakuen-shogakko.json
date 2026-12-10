@@ -76,6 +76,15 @@
       "fields": [
         "access"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.myojogakuen.ed.jp/about/history/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%98%8E%E6%98%9F%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ6dLN8TDuGGARcvlJgGKKjCM",
@@ -85,5 +94,26 @@
     "pageUrl": "https://www.myojogakuen.ed.jp/",
     "credit": "明星学園小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": null,
+    "english": null,
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "教科の枠を超え、興味のあるテーマを表現する「総合」に取り組む"
+    },
+    "nature": null,
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "理念「個性尊重・自主自立・自由平等」。主体的な学びを重んじる"
+    },
+    "discipline": null,
+    "sports": null,
+    "safety": {
+      "level": "strong",
+      "evidence": "理念の柱が「個性尊重」。個性を十分に伸ばすことを原則とする"
+    }
   }
 }

@@ -141,6 +141,24 @@
       "fields": [
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://toin.ac.jp/ele/system/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://toin.ac.jp/ele/system/schoollife/view/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%A1%90%E8%94%AD%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJkR0wEN75GGARujS4jF7Xwwg",
@@ -156,5 +174,35 @@
     "pageUrl": "https://toin.ac.jp/ele/",
     "credit": "桐蔭学園小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "探究学習に取り組む。理科は実験・観察を中心にする"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "全学年で週2コマ。ネイティブ教師と日本人教諭が担当"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "3年から完全な教科担任制。基礎学力の定着を図る"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "図工は「やってみたい」を大切に、表現を育てる。鼓笛隊がある"
+    },
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "「個→協働→個」のアクティブラーニング型授業"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "「自ら考え判断し行動できる子どもたち」を育てる"
+    },
+    "discipline": null,
+    "sports": null,
+    "safety": null
   }
 }
