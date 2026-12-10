@@ -70,7 +70,7 @@ jobs:
             vendor/package-lock.json
 
       # 管理用アカウントのメール（ADMIN_NOTIFY_EMAIL）は、新規家族登録の通知（examination#259）と
-      # 運用監視の通知先（examination#604）に使う。Repository Variable ADMIN_NOTIFY_EMAILを優先し、
+      # 運用監視の通知先（examination#604）に使う。Repository Variable（またはSecret）ADMIN_NOTIFY_EMAILを優先し、
       # 未設定なら、Repository Variable ALLOWED_EMAILS（区切りは、カンマ・セミコロン・空白・改行）の
       # 先頭の1件を使う。実在の値を既定値として直書きしない（examination#695）ため、どちらも
       # 未設定ならここで最初に止める。後半のbot-stack設定生成で初めて失敗すると、それより前の
@@ -79,10 +79,12 @@ jobs:
       - name: Validate required variables
         env:
           ADMIN_NOTIFY_EMAIL_VAR: ${{ vars.ADMIN_NOTIFY_EMAIL }}
+          ADMIN_NOTIFY_EMAIL_SECRET: ${{ secrets.ADMIN_NOTIFY_EMAIL }}
           ALLOWED_EMAILS_VAR: ${{ vars.ALLOWED_EMAILS }}
           ALLOWED_EMAILS_SECRET: ${{ secrets.ALLOWED_EMAILS }}
         run: |
-          ADMIN_NOTIFY_EMAIL="$ADMIN_NOTIFY_EMAIL_VAR"
+          # VariableでもSecretでもよい（Variableを優先。ALLOWED_EMAILSと同じ。examination#1086）
+          ADMIN_NOTIFY_EMAIL="${ADMIN_NOTIFY_EMAIL_VAR:-$ADMIN_NOTIFY_EMAIL_SECRET}"
           if [ -z "$ADMIN_NOTIFY_EMAIL" ]; then
             # ALLOWED_EMAILSは、VariableでもSecretでもよい（Variableを優先）
             ADMIN_NOTIFY_EMAIL=$(printf '%s' "${ALLOWED_EMAILS_VAR:-$ALLOWED_EMAILS_SECRET}" | tr ',;' '  ' | awk '{print $1}')
