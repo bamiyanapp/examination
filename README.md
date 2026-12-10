@@ -34,6 +34,59 @@
     └── interview-knowledge-sources.md  # Web記事の出典一覧
 ```
 
+## ドキュメント目次
+
+このリポジトリの文書は、すべて、ここからたどれる。文書を足したときは、この目次にも足す。
+
+### 設計・運用（docs/）
+
+| 文書 | 内容 |
+| --- | --- |
+| [エラーメッセージ一覧](docs/error-messages.md) | 画面・API・LINE・運用アラームの文言と、原因・対応 |
+| [価値観診断の設計](docs/values-diagnosis-design.md) | 診断の流れ・領域・データ・段階 |
+| [自由な質問の設計](docs/free-question-design.md) | LINEの雑談・質問に答える機能 |
+| [学校の地図の設計](docs/school-map-design.md) | 学校のプロットと、地図から選ぶ画面 |
+| [CI/CD仕様](docs/cicd-pipeline-specification.md) | dev-standards共通規約に沿ったCI/CD |
+
+### 面接ノウハウ（docs/）
+
+| 文書 | 内容 |
+| --- | --- |
+| [概要と索引](docs/interview-knowledge.md) | 面接ノウハウの入口 |
+| [評価の観点](docs/interview-evaluation-criteria.md) | 面接の評価の観点 |
+| [質問の分類](docs/interview-question-taxonomy.md) | 質問の種類 |
+| [回答の型](docs/interview-answer-patterns.md) | 回答のパターン |
+| [NG例](docs/interview-ng-examples.md) | 避けたい受け答え |
+| [フィードバックの観点](docs/interview-feedback-guidelines.md) | 振り返りの書き方 |
+| [出典一覧](docs/interview-knowledge-sources.md) | Web記事の出典 |
+
+### 各アプリ（app/）
+
+| アプリ | 内容 |
+| --- | --- |
+| [トップ](app/top/README.md) | トップページ |
+| [教育の概要](app/education-overview/README.md) | 受験の面接対策の入口 |
+| [想定問答](app/interview-questions/README.md) | 想定問答の閲覧・編集 |
+| [音声で面接練習](app/voice-practice/README.md) | 声に出す練習 |
+| [模擬面接記録](app/mock-interviews/README.md) | 練習の記録 |
+| [プロフィール編集](app/profile-edit/README.md) | 家族のプロフィール |
+| [学校選びの条件](app/school-conditions/README.md) | 条件と価値観診断の結果 |
+| [おすすめの学校](app/school-results/README.md) | 条件に合う学校の結果 |
+| [学校情報一覧](app/school-list/README.md) | 登録した学校の一覧 |
+| [学校の地図](app/school-map/README.md) | 地図で学校を見る |
+| [LINE連携](app/line-link/README.md) | LINEとの連携 |
+| [家族の作成](app/family-create/README.md) | 新しい家族の登録 |
+| [閲覧許可メール](app/allowed-emails/README.md) | 閲覧できるメールの管理 |
+
+### インフラ・変更履歴・共通規約
+
+| 文書 | 内容 |
+| --- | --- |
+| [infra/README.md](infra/README.md) | AWS配信基盤とデプロイ手順 |
+| [CHANGELOG.md](CHANGELOG.md) | リリースごとの変更履歴 |
+| [CLAUDE.md](CLAUDE.md) | Claudeが守るルール（共通規約を含む） |
+| [dev-standards](https://github.com/bamiyanapp/dev-standards) | 共通規約・共通部品のリポジトリ |
+
 ## Reactアプリ（app/配下）のローカル確認
 
 ```
