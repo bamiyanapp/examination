@@ -1,3 +1,10 @@
+# [1.133.0](https://github.com/bamiyanapp/examination/compare/v1.132.0...v1.133.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 追加した都内・首都圏の小学校18校に、Googleマップのplace_idを足す ([#1104](https://github.com/bamiyanapp/examination/issues/1104)) ([5048872](https://github.com/bamiyanapp/examination/commit/5048872ca1cfbded0a5f270a15363e6649cbf4c4)), closes [#1080](https://github.com/bamiyanapp/examination/issues/1080)
+
 # [1.132.0](https://github.com/bamiyanapp/examination/compare/v1.131.0...v1.132.0) (2026-12-10)
 
 

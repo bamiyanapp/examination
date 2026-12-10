@@ -49,8 +49,11 @@
     "year": null,
     "capacity": null,
     "fee": null,
-    "exams": null,
-    "parentInterview": null,
+    "exams": [
+      "面接",
+      "行動観察"
+    ],
+    "parentInterview": true,
     "competition": null,
     "schedule": null,
     "note": null
@@ -74,6 +77,15 @@
       "status": "公式で確認",
       "fields": [
         "access"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.sagami-wu.ac.jp/sho/admission/requirements/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

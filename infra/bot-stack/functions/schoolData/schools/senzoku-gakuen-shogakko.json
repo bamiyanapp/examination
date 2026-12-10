@@ -53,7 +53,10 @@
     "year": "2027年度入学（2026年実施）",
     "capacity": "男女約80名（内部進学者を含む）",
     "fee": 28000,
-    "exams": null,
+    "exams": [
+      "運動",
+      "行動観察"
+    ],
     "parentInterview": null,
     "competition": null,
     "schedule": "出願 9月2〜25日（インターネット出願）・1次 10月20〜22日（生まれ月で指定）・2次 10月24日・合格発表 10月24日・入学手続 10月26・27日",
@@ -88,6 +91,15 @@
       "status": "聞き取り",
       "fields": [
         "life"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.senzoku.ed.jp/admissions/requirements/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

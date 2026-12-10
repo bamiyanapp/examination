@@ -53,11 +53,12 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E5%87%BA%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E5%87%BA%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJJ6MDX76GGGARZXZfOTSl1Nk",
   "emblem": {
     "url": "https://www.hinode.ed.jp/wp/wp-content/themes/hinode/images/favicon/apple-touch-icon.png",
     "pageUrl": "https://www.hinode.ed.jp/elementary/",
     "credit": "日出学園小学校公式サイト",
     "checkedAt": "2026-12-10"
-  }
+  },
+  "placeId": "ChIJJ6MDX76GGGARZXZfOTSl1Nk"
 }

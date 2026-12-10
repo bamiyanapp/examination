@@ -53,11 +53,12 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%B7%9D%E6%9D%91%E5%B0%8F%E5%AD%A6%E6%A0%A1",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%B7%9D%E6%9D%91%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJLzcHoEGNGGARg3UPaK-QaQk",
   "emblem": {
     "url": "https://www.kawamura.ac.jp/img/apple-touch-icon.png",
     "pageUrl": "https://www.kawamura.ac.jp/syougaku/",
     "credit": "川村小学校公式サイト",
     "checkedAt": "2026-12-10"
-  }
+  },
+  "placeId": "ChIJLzcHoEGNGGARg3UPaK-QaQk"
 }
