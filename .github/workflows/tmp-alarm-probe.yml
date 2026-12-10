@@ -1,0 +1,34 @@
+name: tmp-alarm-probe
+on:
+  push:
+    branches: [claude/alarm-probe]
+    paths: [".github/workflows/tmp-alarm-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: メトリクスの件数だけを見る（ログの本文は見ない）
+        run: |
+          API=$(aws apigatewayv2 get-apis --query "Items[?contains(Name,'examination-bot-prod')].ApiId | [0]" --output text)
+          START=$(date -u -d '14 hours ago' +%Y-%m-%dT%H:%M:00Z); END=$(date -u +%Y-%m-%dT%H:%M:00Z)
+          echo "== 5xx / Count / 4xx per 10min (UTC)"
+          for M in 5xx 4xx Count; do
+            echo "-- $M"
+            aws cloudwatch get-metric-statistics --namespace AWS/ApiGateway --metric-name $M --dimensions Name=ApiId,Value=$API --start-time $START --end-time $END --period 600 --statistics Sum --query "sort_by(Datapoints,&Timestamp)[?Sum>\`0\`].[Timestamp,Sum]" --output text
+          done
+          echo "== alarm history"
+          aws cloudwatch describe-alarm-history --alarm-name examination-bot-prod-httpapi-5xx --history-item-type StateUpdate --start-date $START --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text | head -30
+          echo "== lambda Errors/Throttles sum (14h) by function"
+          for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
+            E=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Errors --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 50400 --statistics Sum --query "Datapoints[0].Sum" --output text)
+            T=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Duration --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 50400 --statistics Maximum --query "Datapoints[0].Maximum" --output text)
+            [ "$E" != "None" ] && [ "$E" != "0.0" ] && echo "$F errors=$E maxDurationMs=$T"
+          done
+          echo done
