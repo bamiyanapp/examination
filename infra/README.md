@@ -5,7 +5,7 @@ Issue #6（AWS配信基盤: S3 + CloudFront + Cognito Google認証）のイン�
 ## 構成
 
 - `auth-stack/`: Amazon Cognito（User Pool・Google Identity Provider・User Pool Client・Cognitoドメイン）
-- `site-stack/`: S3バケット（MkDocsビルド成果物の格納先）・CloudFrontディストリビューション（Origin Access Control経由でS3へアクセス）・Lambda@Edge（`functions/checkAuth.js`、CloudFrontの`viewer-request`イベントで全リクエストの認証チェックを行う）・DynamoDBテーブル（`examination-allowed-emails`＝閲覧許可メールアドレス一覧、`examination-families`＝家族登録簿。複数家族対応は下記「複数家族対応」参照）
+- `site-stack/`: S3バケット（各Reactアプリのビルド成果物の格納先）・CloudFrontディストリビューション（Origin Access Control経由でS3へアクセス）・Lambda@Edge（`functions/checkAuth.js`、CloudFrontの`viewer-request`イベントで全リクエストの認証チェックを行う）・DynamoDBテーブル（`examination-allowed-emails`＝閲覧許可メールアドレス一覧、`examination-families`＝家族登録簿。複数家族対応は下記「複数家族対応」参照）
 - `bot-stack/`: LINE bot（面接練習・想定問答の登録。[Issue #43](https://github.com/bamiyanapp/examination/issues/43)）。Lambda（`functions/lineWebhook.js`）をLambda Function URLで公開し、LINE Messaging APIのWebhookを受ける。DynamoDBテーブル（`examination-interview-questions`・`examination-bot-sessions`）を持つ
 
 デプロイは`.github/workflows/cd.yml`の`deploy`ジョブが`main`へのpush時に自動実行する。`deploy`ジョブは同じワークフロー内の`release`ジョブ（semantic-release、[Issue #137](https://github.com/bamiyanapp/examination/issues/137)。詳細は`docs/cicd-pipeline-specification.md`参照）に依存（`needs: release`）しており、`release`ジョブが確定させた`package.json`のバージョンを読み取ってから実行される。
@@ -66,7 +66,7 @@ CloudFrontのドメイン名（`*.cloudfront.net`）はディストリビュー�
 
 `.github/workflows/cd.yml`の「Sync site to S3」ステップは、`aws s3 sync`を2回に分けて実行し、ファイル種別ごとに異なる`Cache-Control`ヘッダーを明示的に付与する（静的サイト配信の標準的な戦略）。
 
-- `*assets/*`配下（各Reactアプリ・MkDocs Materialテーマのハッシュ付きJS/CSS。ただし`favicon`は除く）: `public, max-age=31536000, immutable`。内容が変わればファイル名（コンテンツハッシュ）自体が変わるため、長期不変キャッシュにしてよい
+- `*assets/*`配下（各Reactアプリのハッシュ付きJS/CSS。ただし`favicon`は除く）: `public, max-age=31536000, immutable`。内容が変わればファイル名（コンテンツハッシュ）自体が変わるため、長期不変キャッシュにしてよい
 - それ以外（`index.html`・`search/search_index.json`・`favicon.svg`等）: `no-cache`。内容が変わってもファイル名が変わらないため、CloudFront・ブラウザともに使用前に必ずオリジンへ再検証（条件付きGET）させる
 
 **このヘッダーを明示的に指定していなかったこと自体が、PWAとして開いた際にサイト更新が反映されない不具合の根本原因だった**（[Issue #72](https://github.com/bamiyanapp/examination/issues/72)）。S3はデフォルトで`Cache-Control`を付与せず、CloudFrontの`DefaultCacheBehavior`（`Managed-CachingOptimized`）はオリジンがヘッダーを返さない場合`DefaultTTL`（1日）でエッジキャッシュする。デプロイ時の`aws cloudfront create-invalidation --paths "/*"`はCloudFrontのエッジキャッシュのみを無効化し、ユーザーのブラウザ本体のキャッシュ（ホーム画面に追加した状態では通常のリロード操作が効きにくい）までは無効化しない。この問題はこの時点ではService Worker等を新設せず、キャッシュヘッダーの是正のみで解消する方針とした。
@@ -134,10 +134,10 @@ CloudFrontの`viewer-request`イベント（キャッシュヒット時も含め
 - 再発行に成功したら、新しい`id_token`Cookieを設定した上で元のURIへリダイレクトする（1往復のみで、外部のCognito Hosted UI・Googleへは遷移しない）
 - `refresh_token`自体が失効・無効な場合（30日超過、Cognito側での失効等）は再発行を諦め、無駄な再試行を避けるため`refresh_token`Cookie自体を失効させた上で、通常のログインフロー（Cognito Hosted UI経由）へフォールバックする
 
-### ログイン中のユーザー表示・ログアウト（`/_me`、`UserMenu.jsx`、Issue #150）
+### ログイン中のユーザー表示・ログアウト（`/_me`、`UserMenu.tsx`、Issue #150）
 
 - `checkAuth.js`が`GET /_me`として、ログイン中のユーザーの`email`・`name`・`picture`（Googleアカウントのプロフィール画像URL）をJSONで返す。`name`・`picture`は`auth-stack`のGoogleIdentityProvider `AttributeMapping`で追加した属性で、Googleログイン時にCognitoのユーザー属性へ反映されたものがid_tokenのクレームとして返る（未設定の場合は空文字）
-- 各アプリ共通のReactコンポーネント`UserMenu.jsx`（`NavigationOverlay`等と同様、ファイルコピーで複製）が`/_me`を取得し、画面右上にアイコン・名前を表示するドロップダウンメニューを出す。`picture`が無い場合は名前・emailの頭文字にフォールバックする
+- 各アプリ共通のReactコンポーネント`UserMenu.tsx`（`app-shared/ui/`から、各アプリへsymlinkで共有）が`/_me`を取得し、画面右上にアイコン・名前を表示するドロップダウンメニューを出す。`picture`が無い場合は名前・emailの頭文字にフォールバックする
 - メニューの「ログアウト」は既存の`/_logout`（Cognito自体のセッションも切る）へのリンク
 
 ## 閲覧許可メールアドレスの管理（DynamoDB + `/_admin/emails`）
@@ -156,7 +156,7 @@ CloudFrontの`viewer-request`イベント（キャッシュヒット時も含め
 
 複数家族対応。当初は「不特定多数向けの公開サービスは目指さない」という前提で招待制にしていたが（[Issue #242](https://github.com/bamiyanapp/examination/issues/242)）、ユーザーの方針転換により**公開登録制**へ変更した（[Issue #258](https://github.com/bamiyanapp/examination/issues/258)）。Googleアカウントでログインし、まだどの家族にも所属していなければ誰でも新しい家族を作成できる。
 
-- **URLは変更しない**: 8つの独立ビルドReactアプリ・MkDocs・Service Worker・PWA manifestがすべて固定パスを前提に実装済みのため、URLに家族を埋め込む設計（`/families/<slug>/...`）は採らない。v1では「1メール=1家族」に限定されるため、**ログインすること自体が実質的な家族選択**になる
+- **URLは変更しない**: 独立ビルドの各Reactアプリ・Service Worker・PWA manifestがすべて固定パスを前提に実装済みのため、URLに家族を埋め込む設計（`/families/<slug>/...`）は採らない。v1では「1メール=1家族」に限定されるため、**ログインすること自体が実質的な家族選択**になる
 - **データモデル**:
   - `examination-families`（パーティションキー: `slug`＝作成時にランダム生成する短縮ID）: 家族の登録簿。属性`createdBy`・`createdAt`のみで、表示名・シチュエーションは持たない（[Issue #305](https://github.com/bamiyanapp/examination/issues/305)で家族名とシチュエーションを`examination-family-profile`へ統合）
   - `examination-allowed-emails`の`familySlug`属性: そのメールアドレスがどの家族に所属するか
@@ -190,7 +190,7 @@ CloudFrontの`viewer-request`イベント（キャッシュヒット時も含め
 
 LINE botはLINEアカウント自体に閲覧許可の概念を持たない（誰でもLINE公式アカウントを友だち追加できてしまう）ため、botの機能（練習・登録）を使う前にサイトの閲覧許可（Google/Cognitoログイン）済みアカウントとの紐付けを必須とする。ワンタイムコード方式で、既存のCognito認証をそのまま流用する。
 
-1. サイトの「設定 → LINE連携」ページ（Reactアプリ`app/src/pages/LineLink.jsx`。旧`knowledge/settings/line-link.md`の埋め込みJSから移植、[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）で「コードを発行」を押すと、`site-stack`（`checkAuth.js`）の`POST /_link-line` APIが呼ばれる。ログイン中のメールアドレスと紐付けた6桁のワンタイムコードを発行し、DynamoDBテーブル`examination-line-link-codes`（パーティションキー: `code`、TTL 10分）へ保存する
+1. サイトの「設定 → LINE連携」ページ（Reactアプリ`app/line-link/src/pages/LineLink.tsx`。[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）で「コードを発行」を押すと、`site-stack`（`checkAuth.js`）の`POST /_link-line` APIが呼ばれる。ログイン中のメールアドレスと紐付けた6桁のワンタイムコードを発行し、DynamoDBテーブル`examination-line-link-codes`（パーティションキー: `code`、TTL 10分）へ保存する
 2. 発行されたコードをLINE公式アカウントのトークへ送信すると、`bot-stack`（`lineWebhook.js`）が`examination-line-link-codes`をクロススタックで検証し、有効であれば消費（削除）した上で、そのメールアドレスが`examination-allowed-emails`に存在するかを確認する。許可されていれば`examination-line-links`（パーティションキー: `lineUserId`）へLINEユーザーIDとメールアドレスの紐付けを保存する
 3. 以降、そのLINEアカウントからのメッセージは`examination-line-links`で紐付け先メールアドレスを引き、`examination-allowed-emails`での許可を都度確認した上で練習・登録機能を提供する。未連携のアカウント、コードが無効/期限切れの場合、紐付け先メールアドレスの許可が取り消された場合は、それぞれ案内メッセージを返して機能を提供しない
 4. `bot-stack`のLambda実行ロールには、`site-stack`が所有する`examination-line-link-codes`・`examination-allowed-emails`への最小権限（コード側はGetItem/DeleteItem、許可メール側はGetItemのみ）を、別Serverless serviceへのARNを`Fn::Sub`で直接組み立てて付与している（同一CloudFormationスタックでないためExportsは使えない。`bot-stack`を`site-stack`と同じ`us-east-1`に統一済み（Issue #63）のため、クロススタックではあるがクロスリージョンではない）
@@ -219,7 +219,7 @@ LINE botはLINEアカウント自体に閲覧許可の概念を持たない（�
 
 ## 模擬面接記録の閲覧（[Issue #103](https://github.com/bamiyanapp/examination/issues/103)）
 
-サイトのページ（Reactアプリ`app/mock-interviews/src/pages/MockInterviews.jsx`）から、蓄積された模擬面接記録（AIサマリー）を作成日時の降順で一覧閲覧できる。旧: `knowledge/education/mock-interviews.md`への手書き記録をMkDocsで表示していたのをやめ、DynamoDB（`examination-mock-interviews`）を唯一の正本とする画面へ置き換えた。
+サイトのページ（Reactアプリ`app/mock-interviews/src/pages/MockInterviews.tsx`）から、蓄積された模擬面接記録（AIサマリー）を作成日時の降順で一覧閲覧できる。旧: `knowledge/education/mock-interviews.md`への手書き記録をMkDocsで表示していたのをやめ、DynamoDB（`examination-mock-interviews`）を唯一の正本とする画面へ置き換えた。
 
 - API: `bot-stack`の`GET /mock-interviews`（`functions/mockInterviewsApi.js`、`mockInterviews.js`の`listMockInterviewSummaries`）が familySlug配下の全件を`ScanIndexForward: false`で新しい順に返す。認証は想定問答の閲覧画面と同じ短期トークン方式（`/_voice-token`）
 - 画面: 役割・状況（シチュエーション）・志望先の特色・記録日時・サマリー本文をカード形式で表示する。記録が0件の場合は空状態メッセージを表示する
