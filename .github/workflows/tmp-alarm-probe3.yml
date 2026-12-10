@@ -16,7 +16,7 @@ jobs:
           aws-region: us-east-1
       - name: ステージの設定（アクセスログ・詳細メトリクス）と、スロットル・同時実行
         run: |
-          API=$(aws apigatewayv2 get-apis --query "Items[?contains(Name,'examination-bot-prod')].ApiId | [0]" --output text)
+          API=$(aws cloudwatch describe-alarms --alarm-names examination-bot-prod-httpapi-5xx --query "MetricAlarms[0].Dimensions[?Name=='ApiId'].Value | [0]" --output text)
           aws apigatewayv2 get-stages --api-id $API --query "Items[].[StageName,AccessLogSettings!=null,DefaultRouteSettings.DetailedMetricsEnabled,DefaultRouteSettings.ThrottlingRateLimit]" --output text
           START=$(date -u -d '5 hours ago' +%Y-%m-%dT%H:%M:00Z); END=$(date -u +%Y-%m-%dT%H:%M:00Z)
           for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
