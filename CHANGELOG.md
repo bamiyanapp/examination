@@ -1,3 +1,10 @@
+## [1.129.3](https://github.com/bamiyanapp/examination/compare/v1.129.2...v1.129.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ops-alert:** ADMIN_NOTIFY_EMAILは、VariableでもSecretでもよくする ([#1090](https://github.com/bamiyanapp/examination/issues/1090)) ([be0ca7e](https://github.com/bamiyanapp/examination/commit/be0ca7ed32f85013f12d29b6fbbf68ea92b7d3dd)), closes [#1086](https://github.com/bamiyanapp/examination/issues/1086)
+
 ## [1.129.2](https://github.com/bamiyanapp/examination/compare/v1.129.1...v1.129.2) (2026-12-10)
 
 
