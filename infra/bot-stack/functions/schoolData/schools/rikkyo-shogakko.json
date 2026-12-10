@@ -58,5 +58,11 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%AB%8B%E6%95%99%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%AB%8B%E6%95%99%E5%B0%8F%E5%AD%A6%E6%A0%A1",
+  "emblem": {
+    "url": "https://prim.rikkyo.ac.jp/assets/images/common/favicon.ico",
+    "pageUrl": "https://prim.rikkyo.ac.jp/",
+    "credit": "立教小学校公式サイト",
+    "checkedAt": "2026-12-10"
+  }
 }
