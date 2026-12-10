@@ -45,7 +45,7 @@ jobs:
           RESTORE_TIME: ${{ inputs.restore_time }}
         run: |
           case "$RESTORE_TIME" in
-            latest|"") TIME_ARGS="--use-latest-restore-time" ;;
+            latest|"") TIME_ARGS="--use-latest-restorable-time" ;;
             [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z) TIME_ARGS="--restore-date-time $RESTORE_TIME" ;;
             *)
               echo "::error::restore_time は「latest」か、UTCのISO 8601（例: 2026-12-09T10:00:00Z）で指定してください"
