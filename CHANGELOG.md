@@ -1,3 +1,10 @@
+# [1.127.0](https://github.com/bamiyanapp/examination/compare/v1.126.0...v1.127.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 5校の年間学費（cost）を公式の募集要項から追加 ([#1078](https://github.com/bamiyanapp/examination/issues/1078)) ([ff54cbc](https://github.com/bamiyanapp/examination/commit/ff54cbc694961dea20a4dab182bffec73be33424)), closes [#989](https://github.com/bamiyanapp/examination/issues/989)
+
 # [1.126.0](https://github.com/bamiyanapp/examination/compare/v1.125.0...v1.126.0) (2026-12-10)
 
 
