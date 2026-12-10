@@ -1,3 +1,10 @@
+# [1.125.0](https://github.com/bamiyanapp/examination/compare/v1.124.0...v1.125.0) (2026-12-10)
+
+
+### Features
+
+* **fonts:** M PLUS Rounded 1cを、Google FontsのCDNではなく、サイトに同梱する（[#739](https://github.com/bamiyanapp/examination/issues/739)） ([#1071](https://github.com/bamiyanapp/examination/issues/1071)) ([5249ca6](https://github.com/bamiyanapp/examination/commit/5249ca6e2aab84e392ca485dbd2955fca52712a4))
+
 # [1.124.0](https://github.com/bamiyanapp/examination/compare/v1.123.0...v1.124.0) (2026-12-10)
 
 
