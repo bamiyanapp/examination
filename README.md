@@ -24,6 +24,7 @@
 │   └── mock-interviews/                 # 模擬面接記録（/education/mock-interviews/、Issue #103）
 └── docs/
     ├── cicd-pipeline-specification.md  # CI/CD仕様（dev-standards共通規約）
+    ├── error-messages.md               # エラーメッセージ一覧（原因・対応、Issue #1129）
     ├── interview-knowledge.md          # 面接ノウハウの概要と索引（Issue #811）
     ├── interview-evaluation-criteria.md # 評価の観点
     ├── interview-question-taxonomy.md  # 質問の分類
