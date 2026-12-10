@@ -1,3 +1,10 @@
+# [1.124.0](https://github.com/bamiyanapp/examination/compare/v1.123.0...v1.124.0) (2026-12-10)
+
+
+### Features
+
+* **vendor:** serve Bootstrap CSS from the site instead of jsDelivr CDN ([#1072](https://github.com/bamiyanapp/examination/issues/1072)) ([93ca89a](https://github.com/bamiyanapp/examination/commit/93ca89a8600263693a3ad93510ad55db00c06d45)), closes [#704](https://github.com/bamiyanapp/examination/issues/704)
+
 # [1.123.0](https://github.com/bamiyanapp/examination/compare/v1.122.2...v1.123.0) (2026-12-09)
 
 
