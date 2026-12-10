@@ -18,7 +18,7 @@ function isAdmin(email) {
 
 // ユーザーの入出力の履歴の閲覧API（examination#930）。管理者だけ。1日分ずつ、新しい順に返す
 exports.handler = async (event) => {
-  if (event.requestContext?.http?.method !== "GET") return jsonResponse(405, { error: "method not allowed" });
+  if (event.requestContext?.http?.method !== "GET") return jsonResponse(405, { error: "このメソッドは使えません" });
   const auth = await verifyBearerEmail(event);
   if (!auth || !isAdmin(auth.email)) return jsonResponse(403, { error: "アクセスが許可されていません" });
 

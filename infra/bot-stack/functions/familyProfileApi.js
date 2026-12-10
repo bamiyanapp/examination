@@ -32,7 +32,7 @@ exports.handler = async (event) => {
     try {
       payload = JSON.parse(event.body || "{}");
     } catch {
-      return jsonResponse(400, { error: "invalid JSON" });
+      return jsonResponse(400, { error: "リクエストの形式（JSON）が正しくありません" });
     }
     const situation = sanitizeField(payload.situation) || DEFAULT_SITUATION;
     const schoolCharacteristics = sanitizeField(payload.schoolCharacteristics);
@@ -53,5 +53,5 @@ exports.handler = async (event) => {
     return jsonResponse(200, { situation, schoolCharacteristics, otherContext, childName, fatherName, motherName });
   }
 
-  return jsonResponse(405, { error: "method not allowed" });
+  return jsonResponse(405, { error: "このメソッドは使えません" });
 };

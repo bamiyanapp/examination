@@ -17,7 +17,7 @@ function parsePayload(body) {
   try {
     payload = JSON.parse(body || "{}");
   } catch {
-    return { error: "invalid JSON" };
+    return { error: "リクエストの形式（JSON）が正しくありません" };
   }
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return { error: "JSONオブジェクトで渡してください" };
   const { schoolIds } = payload;
@@ -33,7 +33,7 @@ function parsePayload(body) {
 // 呼び出し側が、続けて呼ぶ。AIの呼び出しは、会話と同じ1日の上限（aiApiLimit）に数える
 function createHandler({ callModel = (prompt) => callGemini([{ role: "user", content: prompt }]) } = {}) {
   return async (event) => {
-    if (event.requestContext?.http?.method !== "POST") return jsonResponse(405, { error: "method not allowed" });
+    if (event.requestContext?.http?.method !== "POST") return jsonResponse(405, { error: "このメソッドは使えません" });
     const auth = await verifyBearerEmail(event);
     if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
     const { email, familySlug } = auth;

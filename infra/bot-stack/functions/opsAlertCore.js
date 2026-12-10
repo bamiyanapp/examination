@@ -3,6 +3,8 @@
 // 運用アラート（CloudWatchアラーム → SNS）を、管理者のLINEへ通知する（examination#866）。
 // 設定（config）に依存しない部分だけを置く。送信・検索は、opsAlertToLine.jsが渡す
 
+const { guideFor, translateReason } = require("./opsAlertGuide");
+
 const MAX_REASON_LENGTH = 300;
 
 const clip = (text, max) => (text.length > max ? `${text.slice(0, max)}…` : text);
@@ -35,9 +37,11 @@ function formatAlarmMessage(rawMessage) {
   }
   if (!alarm || typeof alarm !== "object" || !alarm.AlarmName) return null;
   if (alarm.NewStateValue !== "ALARM") return null;
-  const lines = [`【エラー通知】${alarm.AlarmName}`];
-  if (alarm.NewStateReason) lines.push(`理由: ${clip(String(alarm.NewStateReason), MAX_REASON_LENGTH)}`);
-  if (alarm.StateChangeTime) lines.push(`時刻: ${formatJst(alarm.StateChangeTime)}（日本時間）`);
+  const guide = guideFor(String(alarm.AlarmName));
+  const lines = [`【エラー通知】${guide.title}`];
+  if (alarm.StateChangeTime) lines.push(`発生: ${formatJst(alarm.StateChangeTime)}（日本時間）`);
+  if (alarm.NewStateReason) lines.push(`内容: ${clip(translateReason(alarm.NewStateReason), MAX_REASON_LENGTH)}`);
+  lines.push("", "■原因", guide.cause, "", "■影響", guide.impact, "", "■対応", guide.action, "", `アラーム名: ${alarm.AlarmName}`);
   return lines.join("\n");
 }
 

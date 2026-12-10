@@ -24,7 +24,7 @@ function jsonResponse(statusCode, body) {
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   if (method !== "POST") {
-    return jsonResponse(405, { error: "method not allowed" });
+    return jsonResponse(405, { error: "このメソッドは使えません" });
   }
 
   const auth = await verifyBearerEmail(event);
@@ -38,7 +38,7 @@ exports.handler = async (event) => {
   try {
     payload = JSON.parse(event.body || "{}");
   } catch {
-    return jsonResponse(400, { error: "invalid JSON" });
+    return jsonResponse(400, { error: "リクエストの形式（JSON）が正しくありません" });
   }
 
   const role = payload.role;

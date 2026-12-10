@@ -12,7 +12,7 @@ function jsonResponse(statusCode, body) {
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   if (method !== "GET") {
-    return jsonResponse(405, { error: "method not allowed" });
+    return jsonResponse(405, { error: "このメソッドは使えません" });
   }
 
   const auth = await verifyBearerEmail(event);

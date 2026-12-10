@@ -73,7 +73,7 @@ exports.handler = async (event) => {
   try {
     payload = JSON.parse(event.body || "{}");
   } catch {
-    return jsonResponse(400, { error: "invalid JSON" });
+    return jsonResponse(400, { error: "リクエストの形式（JSON）が正しくありません" });
   }
   const familySlug = typeof payload.familySlug === "string" ? payload.familySlug : "";
   const email = typeof payload.email === "string" ? payload.email : "";

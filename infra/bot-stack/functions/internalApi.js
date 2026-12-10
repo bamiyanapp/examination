@@ -11,12 +11,12 @@ const { isSameSecret } = require("./sharedSecret.js");
 // 問題があればそのまま返すべきjsonResponseを返す。問題無ければnullを返す
 function checkInternalApiAuth(event, config) {
   if (event.requestContext?.http?.method !== "POST") {
-    return jsonResponse(405, { error: "method not allowed" });
+    return jsonResponse(405, { error: "このメソッドは使えません" });
   }
   const providedSecret = event.headers?.["x-internal-secret"];
   // 定数時間比較（examination#711）。未設定・空のシークレットは常に不一致になる
   if (!isSameSecret(providedSecret, config.internalApiSecret)) {
-    return jsonResponse(403, { error: "forbidden" });
+    return jsonResponse(403, { error: "アクセスが許可されていません" });
   }
   return null;
 }

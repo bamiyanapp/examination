@@ -33,7 +33,7 @@ async function save({ familySlug, email, body }) {
   try {
     payload = JSON.parse(body || "{}");
   } catch {
-    return jsonResponse(400, { error: "invalid JSON" });
+    return jsonResponse(400, { error: "リクエストの形式（JSON）が正しくありません" });
   }
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
     return jsonResponse(400, { error: "JSONオブジェクトで渡してください" });
@@ -64,7 +64,7 @@ exports.handler = async (event) => {
 
   if (method === "POST") return save({ familySlug, email, body: event.body });
 
-  return jsonResponse(405, { error: "method not allowed" });
+  return jsonResponse(405, { error: "このメソッドは使えません" });
 };
 
 exports.recommend = recommend;
