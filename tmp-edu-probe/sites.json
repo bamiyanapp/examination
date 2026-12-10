@@ -1,8 +1,10 @@
 {
- "keio-yochisha": "https://www.yochisha.keio.ac.jp/",
- "aoyama-gakuin-shotobu": "https://www.age.aoyama.ed.jp/",
- "gakushuin-shotoka": "https://www.gakushuin.ac.jp/prim/",
- "rikkyo-shogakko": "https://prim.rikkyo.ac.jp/",
- "seikei-shogakko": "https://www.seikei.ac.jp/elementary/",
- "seishin-joshigakuin-shotoka": "https://www.tky-sacred-heart.ed.jp/"
+ "seijo-gakuen-shotogakko": "https://www.seijogakuen.ed.jp/",
+ "tamagawa-gakuen-shogakubu": "https://www.tamagawa.jp/academy/elementary/",
+ "morimura-gakuen-shotobu": "https://www.morimura.ac.jp/",
+ "sagami-joshi-univ-shogakubu": "https://www.sagami-wu.ac.jp/sho/",
+ "meisei-gakuen-shogakko": "https://www.myojogakuen.ed.jp/",
+ "toin-gakuen-shogakko": "https://toin.ac.jp/ele/",
+ "rikkyo-jogakuin-shogakko": "https://www.rikkyojogakuin.ed.jp/",
+ "gyosei-shogakko": "https://www.gyosei-sho.ed.jp/"
 }
