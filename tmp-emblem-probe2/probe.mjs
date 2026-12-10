@@ -4,16 +4,14 @@ fs.mkdirSync("tmp-emblem-probe2/out", { recursive: true });
 // 一時: 各学校の公式サイトから、校章の候補を調べる（examination#1041）。結果はログへ出す。調査後に、このブランチごと捨てる
 const UA = "examination-emblem-probe (+https://github.com/bamiyanapp/examination)";
 const SITES = {
-  "keio-yochisha": ["https://www.yochisha.keio.ac.jp/"],
-  "aoyama-gakuin-shotobu": ["https://www.age.aoyama.ed.jp/"],
-  "gakushuin-shotoka": ["https://www.gakushuin.ac.jp/prim/"],
-  "seishin-joshigakuin-shotoka": ["https://www.tky-sacred-heart.ed.jp/"],
-  "rikkyo-shogakko": ["https://prim.rikkyo.ac.jp/"],
-  "seikei-shogakko": ["https://www.seikei.ac.jp/elementary/"],
-  "gyosei-shogakko": ["https://www.gyosei-e.ed.jp/"],
-  "tokyo-jogakkan-shogakko": ["https://tjk.jp/p/"],
-  "rikkyo-jogakuin-shogakko": ["https://es.rikkyojogakuin.ac.jp/"],
-  "waseda-jitsugyo-shotobu": ["https://www.wasedajg.ed.jp/"],
+  "koen-joshigakuin-shotoka": ["https://shotouka.koen-ejh.ed.jp/"],
+  "kawamura-shogakko": ["https://www.kawamura.ac.jp/syougaku/"],
+  "nihon-joshi-univ-toyoake-shogakko": ["https://www.jwu.ac.jp/elm/"],
+  "hosen-gakuen-shogakko": ["https://www.hosen.ac.jp/", "https://kg.hosen.ac.jp/"],
+  "seigakuin-shogakko": ["https://primary.seigakuin.ed.jp/"],
+  "kunitachi-gakuen-shogakko": ["https://www.kunigaku.ac.jp/elementary/index.php"],
+  "shonan-shirayuri-shogakko": ["https://www.shonan-shirayuri.ac.jp/syougakkou/"],
+  "hinode-gakuen-shogakko": ["https://www.hinode.ed.jp/elementary/"],
 };
 
 async function get(url, asText) {
