@@ -14,7 +14,7 @@ export default defineConfig({
   resolve: {
     preserveSymlinks: true,
   },
-  // MkDocs静的サイトの/education/配下（教育セクションの概要ページ）へビルド成果物を
+  // サイトの/education/配下（教育セクションの概要ページ）へビルド成果物を
   // 上書き配置する（cd.yml、examination#92）ため、サイトルートではなく
   // このサブパスを基準にする
   base: '/education/',

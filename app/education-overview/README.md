@@ -2,7 +2,7 @@
 
 教育セクションの概要ページ（`/education/`）を表示するReact（Vite）アプリ（[Issue #92](https://github.com/bamiyanapp/examination/issues/92)）。
 
-MkDocs静的サイトの`/education/`パスへビルド成果物を上書き配置する。実装本体は`src/pages/EducationOverview.jsx`。
+サイトの`/education/`パスへビルド成果物を配置する。実装本体は`src/pages/EducationOverview.jsx`。
 
 見た目はBootstrap 5.3（[Issue #114](https://github.com/bamiyanapp/examination/issues/114)、examination#308でdaisyUIから移行済み）で整えている。
 

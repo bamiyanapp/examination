@@ -131,8 +131,7 @@ jobs:
           cp node_modules/@fontsource/m-plus-rounded-1c/files/*-400-normal.woff2 node_modules/@fontsource/m-plus-rounded-1c/files/*-500-normal.woff2 node_modules/@fontsource/m-plus-rounded-1c/files/*-700-normal.woff2 ../site/fonts/files/
           cat node_modules/@fontsource/m-plus-rounded-1c/400.css node_modules/@fontsource/m-plus-rounded-1c/500.css node_modules/@fontsource/m-plus-rounded-1c/700.css > ../site/fonts/m-plus-rounded-1c.css
 
-      # LINE連携ページ（examination#78、React段階移行 Phase 1）。MkDocsが生成した
-      # 同名パスのページを、app/line-link/でビルドしたReactアプリの静的アセットで上書きする
+      # LINE連携ページ（examination#78）。app/line-link/でビルドしたReactアプリの静的アセットを配置する
       - name: Build and embed the React app (LINE連携)
         working-directory: app/line-link
         run: |
@@ -239,8 +238,8 @@ jobs:
 
       # 家族の新規作成ページ（招待制、examination#44・#242）。招待されたメール
       # アドレスでログイン直後にアクセスする一度きりの入口であり、他の設定ページとは
-      # 異なり通常のサイトナビゲーションから到達させる対象ではないため、mkdocsの
-      # nav・knowledge/配下には追加せず、このディレクトリを直接作成するのみにする
+      # 異なり通常のサイトナビゲーションから到達させる対象ではないため、
+      # このディレクトリを直接作成するのみにする
       - name: Build and embed the React app (家族の新規作成)
         working-directory: app/family-create
         run: |
@@ -252,8 +251,7 @@ jobs:
 
       # 教育セクションの概要ページ（examination#92）。特定の家族固有の情報（家族名入りの
       # チェックリスト等）を排除し、汎用的な方法論のみを残した。site/education/配下には
-      # mkdocsが生成したmock-interviews/等の他ページや、既にビルド済みのinterview-questions/・
-      # voice-practice/が既に存在するため、他ページのようなrm -rfは行わずcp -rのみで
+      # 他のページ（mock-interviews/・interview-questions/・voice-practice/等）が既に存在するため、他ページのようなrm -rfは行わずcp -rのみで
       # index.htmlとアセットを上書きする
       - name: Build and embed the React app (教育概要)
         working-directory: app/education-overview
@@ -262,8 +260,8 @@ jobs:
           npm run build
           cp -r dist/. ../../site/education/
 
-      # トップページ（examination#82）。/top/でのプレビュー確認を経て、MkDocsが生成した
-      # サイトルート（/、knowledge/index.md）を正式に上書きする。site/配下の他のファイルは
+      # トップページ（examination#82）。/top/でのプレビュー確認を経て、
+      # サイトルート（/）へ配置する。site/配下の他のファイルは
       # そのまま残すため、他ページのようなrm -rfは行わずcp -rのみで上書きする。
       # 旧プレビューパス（/top/）はローカルsite/に生成されなくなるため、後段の
       # 「aws s3 sync --delete」でS3からも自動的に削除される
@@ -630,7 +628,7 @@ jobs:
       # 尽きるまで古いindex.htmlが使われ続け、結果的にアプリの削除・再インストール
       # でしか更新が反映されない状態になっていた。
       # 静的サイト配信の標準的な戦略として、ファイル名にコンテンツハッシュを含む
-      # *assets/*配下（各Reactアプリ・MkDocs Materialテーマ）は内容が変われば
+      # *assets/*配下（各Reactアプリ）は内容が変われば
       # ファイル名自体が変わるため安全に長期不変キャッシュとし、それ以外
       # （index.html・search_index.json等、内容が変わってもファイル名が変わらない
       # もの）は毎回オリジンへ再検証させるno-cacheとする。ただしfaviconは
