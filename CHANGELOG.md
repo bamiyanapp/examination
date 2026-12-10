@@ -1,3 +1,10 @@
+# [1.131.0](https://github.com/bamiyanapp/examination/compare/v1.130.1...v1.131.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 都内・首都圏の小学校8校を追加（第2弾） ([#1100](https://github.com/bamiyanapp/examination/issues/1100)) ([7170d12](https://github.com/bamiyanapp/examination/commit/7170d121eb23fd41877d3b7d1b52b43d956028af)), closes [#1080](https://github.com/bamiyanapp/examination/issues/1080)
+
 ## [1.130.1](https://github.com/bamiyanapp/examination/compare/v1.130.0...v1.130.1) (2026-12-10)
 
 
