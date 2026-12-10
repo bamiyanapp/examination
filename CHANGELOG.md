@@ -1,3 +1,10 @@
+# [1.126.0](https://github.com/bamiyanapp/examination/compare/v1.125.0...v1.126.0) (2026-12-10)
+
+
+### Features
+
+* **api:** restrict CORS to the site origin and add HTTP API throttling ([#1076](https://github.com/bamiyanapp/examination/issues/1076)) ([dc72664](https://github.com/bamiyanapp/examination/commit/dc72664876e616e61ccc849aaa723fa2aa318312)), closes [#698](https://github.com/bamiyanapp/examination/issues/698)
+
 # [1.125.0](https://github.com/bamiyanapp/examination/compare/v1.124.0...v1.125.0) (2026-12-10)
 
 
