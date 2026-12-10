@@ -1,14 +1,10 @@
 {
- "senzoku-gakuen-shogakko": "https://www.senzoku-gakuen.ed.jp/",
- "seika-shogakko": "https://www.seika-es.ed.jp/",
- "soshin-shogakko": "https://www.soshin.ac.jp/elementary/",
- "st-cecilia-shogakko": "https://www.st-cecilia.ed.jp/",
- "shonan-shirayuri-shogakko": "https://www.shonan-shirayuri.ac.jp/",
- "nihon-univ-fujisawa-shogakko": "https://www.fujisawa-elementary.nihon-u.ed.jp/",
- "nihon-joshi-univ-toyoake-shogakko": "https://www.toyoake.jwu.ac.jp/",
- "kunitachi-gakuen-shogakko": "https://www.kunitachigakuen.ed.jp/",
- "teikyo-univ-shogakko": "https://www.teikyo.ed.jp/elementary/",
- "seido-dominico-gakuen-shogakko": "https://www.dominico.ac.jp/",
- "tokyo-jogakkan-shogakko": "https://www.tjk.jp/",
- "bunkyo-univ-fuzoku-shogakko": "https://www.bunkyo.ed.jp/"
+ "senzoku-gakuen-shogakko": "http://www.senzoku.ed.jp/",
+ "tokyo-jogakkan-shogakko": "https://tjk.jp/p/",
+ "bunkyo-univ-fuzoku-shogakko": "https://www.bunkyo.ac.jp/ps/",
+ "shonan-shirayuri-shogakko": "https://syougakkou.shonan-shirayuri.ac.jp/",
+ "st-cecilia-shogakko": "http://www.st-cecilia-e.ed.jp/",
+ "nihon-univ-fujisawa-shogakko": "https://fujisawa.es.nihon-u.ac.jp/",
+ "kunitachi-gakuen-shogakko": "https://www.kunigaku.ac.jp/elementary/",
+ "nihon-joshi-univ-toyoake-shogakko": "https://www.jwu.ac.jp/elm/"
 }
