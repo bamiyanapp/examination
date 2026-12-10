@@ -1,3 +1,10 @@
+# [1.138.0](https://github.com/bamiyanapp/examination/compare/v1.137.0...v1.138.0) (2026-12-10)
+
+
+### Features
+
+* **ops-alert:** エラーの表示を日本語にし、通知を「原因・影響・対応」に分ける ([#1116](https://github.com/bamiyanapp/examination/issues/1116)) ([6b5453c](https://github.com/bamiyanapp/examination/commit/6b5453ce65bf3cc64638810504c13a2491c70743)), closes [#1115](https://github.com/bamiyanapp/examination/issues/1115)
+
 # [1.137.0](https://github.com/bamiyanapp/examination/compare/v1.136.0...v1.137.0) (2026-12-10)
 
 
