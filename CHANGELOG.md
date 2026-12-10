@@ -1,3 +1,10 @@
+# [1.137.0](https://github.com/bamiyanapp/examination/compare/v1.136.0...v1.137.0) (2026-12-10)
+
+
+### Features
+
+* **line-bot:** 受験や学校についての自由な質問に、答えられるようにする（段階1） ([#1111](https://github.com/bamiyanapp/examination/issues/1111)) ([ce587d0](https://github.com/bamiyanapp/examination/commit/ce587d0b8196b290de1b5224377cb42d1eae61ba)), closes [#1017](https://github.com/bamiyanapp/examination/issues/1017)
+
 # [1.136.0](https://github.com/bamiyanapp/examination/compare/v1.135.0...v1.136.0) (2026-12-10)
 
 
