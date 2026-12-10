@@ -14,9 +14,18 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: クォータの現状と、引き上げの申請の可否
+      - name: 新しい並列設定のE2E（06:57 UTC以降）の、拒否と5xxの件数
         run: |
-          aws service-quotas get-service-quota --service-code lambda --quota-code L-B99A9384 --query "Quota.[Value,Adjustable]" --output text 2>&1 | head -3
-          aws service-quotas list-requested-service-quota-change-history-by-quota --service-code lambda --quota-code L-B99A9384 --query "RequestedQuotas[].[Status,DesiredValue,Created]" --output text 2>&1 | head -5
-          aws service-quotas get-aws-default-service-quota --service-code lambda --quota-code L-B99A9384 --query "Quota.Value" --output text 2>&1 | head -2
+          START=2026-12-10T06:57:00Z; END=$(date -u +%Y-%m-%dT%H:%M:00Z)
+          API=$(aws cloudwatch describe-alarms --alarm-names examination-bot-prod-httpapi-5xx --query "MetricAlarms[0].Dimensions[?Name=='ApiId'].Value | [0]" --output text)
+          echo "== window $START - $END"
+          echo "-- 5xx / Count per 5min (nonzero)"
+          for M in 5xx Count; do echo $M; aws cloudwatch get-metric-statistics --namespace AWS/ApiGateway --metric-name $M --dimensions Name=ApiId,Value=$API --start-time $START --end-time $END --period 300 --statistics Sum --query "sort_by(Datapoints,&Timestamp)[?Sum>\`0\`].[Timestamp,Sum]" --output text; done
+          echo "-- Lambda Throttles total in window"
+          for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
+            T=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Throttles --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 7200 --statistics Sum --query "Datapoints[0].Sum" --output text)
+            [ "$T" != "None" ] && [ "$T" != "0.0" ] && echo "${F#examination-bot-prod-} throttles=$T"
+          done
+          echo "-- alarm"
+          aws cloudwatch describe-alarm-history --alarm-name examination-bot-prod-httpapi-5xx --history-item-type StateUpdate --start-date $START --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text | head -5
           echo done
