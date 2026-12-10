@@ -1,3 +1,10 @@
+## [1.129.1](https://github.com/bamiyanapp/examination/compare/v1.129.0...v1.129.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ops-alert:** 管理者メール未設定でフォールバックしたとき、デプロイに警告を出す ([#1087](https://github.com/bamiyanapp/examination/issues/1087)) ([9e669c5](https://github.com/bamiyanapp/examination/commit/9e669c5c05f2524d4355349b15429f868cd2f860)), closes [#1086](https://github.com/bamiyanapp/examination/issues/1086)
+
 # [1.129.0](https://github.com/bamiyanapp/examination/compare/v1.128.0...v1.129.0) (2026-12-10)
 
 
