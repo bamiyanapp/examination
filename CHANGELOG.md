@@ -1,3 +1,10 @@
+# [1.132.0](https://github.com/bamiyanapp/examination/compare/v1.131.0...v1.132.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 第2弾で追加した小学校のうち7校に、校章（サムネイル）を足す ([#1102](https://github.com/bamiyanapp/examination/issues/1102)) ([2ef2954](https://github.com/bamiyanapp/examination/commit/2ef2954610257f2dd0fd29673766cdfe4377f01e)), closes [#1080](https://github.com/bamiyanapp/examination/issues/1080)
+
 # [1.131.0](https://github.com/bamiyanapp/examination/compare/v1.130.1...v1.131.0) (2026-12-10)
 
 
