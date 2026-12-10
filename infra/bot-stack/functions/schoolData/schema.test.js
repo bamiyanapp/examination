@@ -272,3 +272,32 @@ describe("validateSchool: 年間の学費の出典（examination#986）", () => 
     expect(validateSchool(covered)).toEqual([]);
   });
 });
+
+describe("validateSchool: 教育内容（education。examination#1121）", () => {
+  const withEducation = (education, extraSource = true) => {
+    const school = baseSchool();
+    school.education = education;
+    if (extraSource) school.sources.push({ type: "web", url: "https://example.jp/e", retrievedOn: "2026-12-10", status: "公式で確認", fields: ["education"] });
+    return school;
+  };
+
+  it("無くてもよい（任意）。全て null でもよい", () => {
+    expect(validateSchool(baseSchool())).toEqual([]);
+    expect(validateSchool(withEducation({ stem: null, sports: null }, false))).toEqual([]);
+  });
+
+  it("領域ごとに、level と、確認できた内容（evidence）を持てる。出典が要る", () => {
+    const ok = withEducation({ stem: { level: "strong", evidence: "理科の実験が週3時間ある" }, sports: { level: "none", evidence: "体育の特色は、確認できない" }, nature: null });
+    expect(validateSchool(ok)).toEqual([]);
+    const noSource = withEducation({ stem: { level: "strong", evidence: "理科の実験が週3時間ある" } }, false);
+    expect(validateSchool(noSource).join("\n")).toContain("education: 値があるのに、裏付ける出典");
+  });
+
+  it("未知の領域・不正な level・evidence の欠落・長すぎる evidence は、エラー", () => {
+    expect(validateSchool(withEducation({ ghost: null })).join("\n")).toContain("education.ghost: 未知の領域です");
+    expect(validateSchool(withEducation({ stem: { level: "huge", evidence: "x" } })).join("\n")).toContain("education.stem.level");
+    expect(validateSchool(withEducation({ stem: { level: "strong" } })).join("\n")).toContain("education.stem.evidence: level があるときは");
+    expect(validateSchool(withEducation({ stem: { level: "strong", evidence: "あ".repeat(81) } })).join("\n")).toContain("education.stem.evidence");
+    expect(validateSchool(withEducation([])).join("\n")).toContain("education: オブジェクトまたはnull");
+  });
+});

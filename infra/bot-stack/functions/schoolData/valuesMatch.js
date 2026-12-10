@@ -28,6 +28,16 @@ function schoolCategories(school) {
   return tags === null ? null : new Set(tags.map((tag) => TAG_CATEGORY[tag]).filter(Boolean));
 }
 
+// 学校が、この領域に特色を持つか。教育内容のデータ（education。段階4）があれば、それを優先し、
+// 無ければ、教育理念のタグで、対応づけられる領域だけを評価する。has=特色あり／absent=確認できる範囲では、特色なし／unknown=確認できない
+function categoryState(school, key, tagCategories) {
+  const level = school.education?.[key]?.level ?? null;
+  if (level === "strong" || level === "some") return "has";
+  if (level === "none") return "absent";
+  if (tagCategories === null || !EVALUABLE.has(key)) return "unknown";
+  return tagCategories.has(key) ? "has" : "absent";
+}
+
 const labels = (keys) => keys.map((key) => LABEL_OF[key]);
 
 // 領域を、「大切にしたい」「避けたい」に分ける。確信度が足りない領域は、使わない。Must・Avoidは、確定したレベルを優先する
@@ -56,15 +66,15 @@ function matchValues(school, diagnosis) {
   const missed = [];
   const unknown = [];
   for (const key of wants) {
-    if (!EVALUABLE.has(key) || known === null) unknown.push(key);
-    else if (known.has(key)) fits.push(key);
-    else if (levels[key] === "must") missed.push(key);
+    const state = categoryState(school, key, known);
+    if (state === "has") fits.push(key);
+    else if (state === "absent" && levels[key] === "must") missed.push(key);
     else unknown.push(key);
   }
-  const conflicts = known === null ? [] : avoids.filter((key) => known.has(key));
+  const conflicts = avoids.filter((key) => categoryState(school, key, known) === "has");
   const evaluated = fits.length + missed.length + conflicts.length;
   const score = evaluated === 0 ? null : Math.round((fits.length / evaluated) * 100);
   return { score, fits: labels(fits), conflicts: labels([...missed, ...conflicts]), unknown: labels(unknown) };
 }
 
-module.exports = { TAG_CATEGORY, matchValues, schoolCategories };
+module.exports = { TAG_CATEGORY, matchValues, schoolCategories, categoryState };
