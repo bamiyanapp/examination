@@ -3,8 +3,8 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 const UA = "examination-facts-probe (+https://github.com/bamiyanapp/examination)";
 const SITES = JSON.parse(fs.readFileSync("tmp-facts-probe/sites.json", "utf8"));
-const LINK_KW = /(学費|納付金|費用|募集|入試|入学|受験|admission|exam|guide|youkou|yoko|fee|nyushi|nyugaku|pamphlet|パンフ|案内)/i;
-const TEXT_KW = /(スクールバス|通学|最寄|徒歩|駅|男女共学|共学|男子校|女子校|男子のみ|女子のみ|保護者面接|親子面接|保護者同伴|面接|考査|行動観察|ペーパー|運動|制作|口頭試問|内部進学|付属|附属|進学|中学受験|受験対策)/;
+const LINK_KW = /(アクセス|access|交通|通学|map|地図|学校案内|about|school)/i;
+const TEXT_KW = /(駅|徒歩|スクールバス)/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(url) {
   const res = await fetch(url, { headers: { "User-Agent": UA }, redirect: "follow", signal: AbortSignal.timeout(20000) });
@@ -25,7 +25,7 @@ function textOf(doc) {
 function hits(text) {
   const lines = text.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l.length > 3 && l.length < 200);
   const out = [];
-  for (let i = 0; i < lines.length && out.length < 40; i++) if (TEXT_KW.test(lines[i]) && true) out.push(lines[i].slice(0, 130));
+  for (let i = 0; i < lines.length && out.length < 12; i++) if (TEXT_KW.test(lines[i]) && true) out.push(lines[i].slice(0, 130));
   return out;
 }
 for (const [id, base] of Object.entries(SITES)) {
@@ -38,7 +38,7 @@ for (const [id, base] of Object.entries(SITES)) {
     seen.add(top.url);
     const level1 = links(top.buf.toString("utf-8"), top.url).filter((l) => LINK_KW.test(l.text + l.url)).slice(0, 25);
     for (const l of level1) queue.push({ ...l, depth: 1 });
-    while (queue.length && fetched < 15) {
+    while (queue.length && fetched < 10) {
       const item = queue.shift();
       if (seen.has(item.url)) continue;
       seen.add(item.url);
