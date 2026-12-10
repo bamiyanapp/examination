@@ -1,0 +1,18 @@
+name: tmp-tuition-probe
+on:
+  push:
+    branches: [claude/tuition-probe]
+    paths: [".github/workflows/tmp-tuition-probe.yml", "tmp-tuition-probe/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get install -y poppler-utils >/dev/null
+      - run: node tmp-tuition-probe/probe.mjs
