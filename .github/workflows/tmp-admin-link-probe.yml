@@ -1,0 +1,29 @@
+name: tmp-admin-link-probe
+on:
+  push:
+    branches: [claude/admin-link-probe]
+    paths: [".github/workflows/tmp-admin-link-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: 管理者のメールが、LINEと連携済みかを、件数だけで確認する（メール・LINEのIDは出力しない）
+        env:
+          V: ${{ vars.ADMIN_NOTIFY_EMAIL }}
+          S: ${{ secrets.ADMIN_NOTIFY_EMAIL }}
+        run: |
+          EMAIL="${V:-$S}"
+          [ -z "$EMAIL" ] && { echo "admin-email: unset"; exit 0; }
+          echo "::add-mask::${EMAIL}"
+          if [ -n "$V" ]; then echo "admin-email: set (variable)"; else echo "admin-email: set (secret)"; fi
+          N=$(aws dynamodb scan --table-name examination-line-links --filter-expression "email = :e" --expression-attribute-values "{\":e\":{\"S\":\"$EMAIL\"}}" --select COUNT --query Count --output text)
+          echo "line-links rows for admin email: $N"
+          T=$(aws dynamodb scan --table-name examination-line-links --select COUNT --query Count --output text)
+          echo "line-links total rows: $T"
