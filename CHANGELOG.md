@@ -1,3 +1,10 @@
+# [1.135.0](https://github.com/bamiyanapp/examination/compare/v1.134.0...v1.135.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 公式サイトで確認できた最寄駅・中学受験・内部進学を、5校分、補完する ([#1108](https://github.com/bamiyanapp/examination/issues/1108)) ([b950994](https://github.com/bamiyanapp/examination/commit/b950994d70c510ec692831b6bf729445fd9c0ed8)), closes [#864](https://github.com/bamiyanapp/examination/issues/864)
+
 # [1.134.0](https://github.com/bamiyanapp/examination/compare/v1.133.0...v1.134.0) (2026-12-10)
 
 
