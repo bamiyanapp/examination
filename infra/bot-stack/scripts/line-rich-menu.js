@@ -52,8 +52,6 @@ async function call(token, method, url, { json, body, contentType } = {}) {
   const headers = { Authorization: `Bearer ${token}` };
   if (json !== undefined) headers["Content-Type"] = "application/json";
   if (contentType) headers["Content-Type"] = contentType;
-  // 実行は、GitHub Actions（Node 24）のみ。eslintの対応範囲（Node 20以上）では、fetchが実験扱いになる
-  // eslint-disable-next-line n/no-unsupported-features/node-builtins
   const res = await fetch(url, { method, headers, body: json !== undefined ? JSON.stringify(json) : body });
   const text = await res.text();
   if (!res.ok) throw new Error(`${method} ${url} が失敗しました（${res.status}）: ${text}`);
