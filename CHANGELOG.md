@@ -1,3 +1,10 @@
+# [1.129.0](https://github.com/bamiyanapp/examination/compare/v1.128.0...v1.129.0) (2026-12-10)
+
+
+### Features
+
+* **school-list:** 詳細に条件ごとの照合を出し、各項目の頭に絵文字を付ける ([#1084](https://github.com/bamiyanapp/examination/issues/1084)) ([012d425](https://github.com/bamiyanapp/examination/commit/012d4250f3fed8cc678505ca0fc771c313842aa4)), closes [#1083](https://github.com/bamiyanapp/examination/issues/1083)
+
 # [1.128.0](https://github.com/bamiyanapp/examination/compare/v1.127.0...v1.128.0) (2026-12-10)
 
 
