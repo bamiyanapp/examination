@@ -16,26 +16,23 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: response headers and basic behavior
+      - name: investigate 5xx alarm (metrics and counts only; no log message bodies)
         run: |
-          BASE=$(echo "$SECRETS_JSON" | jq -r .E2E_BASE_URL)
-          UA="examination-prod-verify (+https://github.com/bamiyanapp/examination)"
-          for p in / /education/school-list/ /_me /_login /no-such-page-xyz; do
-            echo "== $p"
-            curl -s -o /dev/null -D /tmp/h -A "$UA" --max-time 20 "$BASE$p" || echo curl-failed
-            head -1 /tmp/h | tr -d '\r'
-            grep -iE '^(strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|content-security-policy|location)' /tmp/h | sed -E 's#(https?://)[^/ ?]+#\1HOST#' | tr -d '\r' | cut -c1-160
+          echo "== alarm"
+          aws cloudwatch describe-alarms --alarm-names examination-bot-prod-httpapi-5xx --query "MetricAlarms[0].[StateValue,StateReason,StateUpdatedTimestamp]" --output text | cut -c1-400
+          echo "== alarm history"
+          aws cloudwatch describe-alarm-history --alarm-name examination-bot-prod-httpapi-5xx --history-item-type StateUpdate --max-items 5 --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text | cut -c1-200
+          API=$(aws apigatewayv2 get-apis --query "Items[?Name=='prod-examination-bot'].ApiId" --output text)
+          echo "== 5xx per 5min (last 3h)"
+          aws cloudwatch get-metric-statistics --namespace AWS/ApiGateway --metric-name 5xx --dimensions Name=ApiId,Value=$API --start-time $(date -u -d '3 hours ago' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 300 --statistics Sum --query "sort_by(Datapoints,&Timestamp)[].[Timestamp,Sum]" --output text
+          echo "== Lambda Errors metric per function (last 3h)"
+          for f in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod-')].FunctionName" --output text); do
+            n=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Errors --dimensions Name=FunctionName,Value=$f --start-time $(date -u -d '3 hours ago' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 10800 --statistics Sum --query "Datapoints[0].Sum" --output text)
+            [ "$n" != "None" ] && echo "$f errors=$n"
           done
-          echo "== fonts and vendor (only if deployed)"
-          for p in /fonts/m-plus-rounded-1c.css /vendor/bootstrap.min.css; do curl -s -o /dev/null -w "$p %{http_code}\n" -A "$UA" "$BASE$p"; done
-      - name: lambda runtimes and alarms
-        run: |
-          echo "== runtimes"
-          aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-')].[FunctionName,Runtime]" --output text | sort | awk '{print $2}' | uniq -c
-          aws lambda get-function-configuration --function-name examination-site-prod-checkAuth --query "[Runtime,LastUpdateStatus]" --output text || true
-          echo "== alarms"
-          aws cloudwatch describe-alarms --alarm-name-prefix examination-bot-prod --query "MetricAlarms[?contains(AlarmName,'5xx') || contains(AlarmName,'logged-errors')].[AlarmName,StateValue]" --output text
-          echo "== dynamodb protection"
-          for t in examination-interview-questions examination-mock-interviews examination-family-profile examination-line-links examination-school-selection examination-allowed-emails examination-families; do
-            echo "$t deletionProtection=$(aws dynamodb describe-table --table-name $t --query 'Table.DeletionProtectionEnabled' --output text) pitr=$(aws dynamodb describe-continuous-backups --table-name $t --query 'ContinuousBackupsDescription.PointInTimeRecoveryDescription.PointInTimeRecoveryStatus' --output text)"
+          echo "== ERROR line counts per log group (counts only)"
+          for g in $(aws logs describe-log-groups --log-group-name-prefix /aws/lambda/examination-bot-prod --query "logGroups[].logGroupName" --output text); do
+            c=$(aws logs filter-log-events --log-group-name $g --start-time $(( ($(date +%s) - 10800) * 1000 )) --filter-pattern '"ERROR"' --query "length(events)" --output text 2>/dev/null)
+            [ "$c" != "0" ] && [ -n "$c" ] && echo "$g $c"
           done
+          echo done
