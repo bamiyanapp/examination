@@ -17,6 +17,6 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tmp-emblem-probe2/out
+          git add -f tmp-emblem-probe2/out
           git commit -m "chore: 校章の候補（一時）" || true
           git push origin HEAD:claude/emblem-probe-2
