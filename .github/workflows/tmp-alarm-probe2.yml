@@ -1,0 +1,34 @@
+name: tmp-alarm-probe2
+on:
+  push:
+    branches: [claude/alarm-probe2]
+    paths: [".github/workflows/tmp-alarm-probe2.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: メトリクスの件数だけを見る（ログの本文は見ない）
+        run: |
+          API=$(aws cloudwatch describe-alarms --alarm-names examination-bot-prod-httpapi-5xx --query "MetricAlarms[0].Dimensions[?Name=='ApiId'].Value | [0]" --output text)
+          echo "api-dimension-found: $([ -n "$API" ] && [ "$API" != None ] && echo yes || echo no)"
+          START=$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:00Z); END=$(date -u +%Y-%m-%dT%H:%M:00Z)
+          for M in 5xx 4xx Count; do
+            echo "-- $M (UTC, 5min, nonzero)"
+            aws cloudwatch get-metric-statistics --namespace AWS/ApiGateway --metric-name $M --dimensions Name=ApiId,Value=$API --start-time $START --end-time $END --period 300 --statistics Sum --query "sort_by(Datapoints,&Timestamp)[?Sum>\`0\`].[Timestamp,Sum]" --output text
+          done
+          echo "== alarm state / history"
+          aws cloudwatch describe-alarms --alarm-names examination-bot-prod-httpapi-5xx --query "MetricAlarms[0].[StateValue,EvaluationPeriods,DatapointsToAlarm]" --output text
+          aws cloudwatch describe-alarm-history --alarm-name examination-bot-prod-httpapi-5xx --history-item-type StateUpdate --start-date $START --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text | head
+          echo "== lambda errors (4h)"
+          for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
+            E=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Errors --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 14400 --statistics Sum --query "Datapoints[0].Sum" --output text)
+            [ "$E" != "None" ] && [ "$E" != "0.0" ] && echo "$F errors=$E"
+          done
+          echo done
