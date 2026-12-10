@@ -88,6 +88,33 @@
       "fields": [
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://fujisawa.es.nihon-u.ac.jp/education/index",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://fujisawa.es.nihon-u.ac.jp/education/fundamental",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://fujisawa.es.nihon-u.ac.jp/about/educational_policy",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -103,5 +130,41 @@
     "pageUrl": "https://fujisawa.es.nihon-u.ac.jp/",
     "credit": "日本大学藤沢小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "ICT教育に取り組む。大学教員らによる特別授業"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "発音を重視した実践的な英語授業"
+    },
+    "academics": {
+      "level": "strong",
+      "evidence": "国語・算数・体育の3教科に、特に力を入れる"
+    },
+    "arts": null,
+    "nature": {
+      "level": "some",
+      "evidence": "広大な自然環境。5年は農場実習で小松菜・大根を収穫"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "運動会・林間学校では縦割りで異学年交流を行う"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "理念は「自主性、創造性の芽を育む」こと"
+    },
+    "discipline": {
+      "level": "some",
+      "evidence": "気持ちよく挨拶ができる子を育む"
+    },
+    "sports": {
+      "level": "strong",
+      "evidence": "体育を国語・算数と並ぶ重点3教科の一つに置く"
+    },
+    "safety": null
   }
 }

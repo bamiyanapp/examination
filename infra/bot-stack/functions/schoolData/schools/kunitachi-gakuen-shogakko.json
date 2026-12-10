@@ -51,6 +51,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.kunigaku.ac.jp/elementary/about/index.php",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.kunigaku.ac.jp/elementary/education/teacher.php",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%9B%BD%E7%AB%8B%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJtcGYzPvjGGAR2S11hVL8MMw",
@@ -60,5 +78,35 @@
     "credit": "国立学園小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJtcGYzPvjGGAR2S11hVL8MMw"
+  "placeId": "ChIJtcGYzPvjGGAR2S11hVL8MMw",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "教員が自分の専門教科で教科を探究する教科担任制"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "英語で、自己表現・他者理解の面白さを体感する"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "歌心を育てる音楽。器楽は、教え合いながら創る"
+    },
+    "nature": null,
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "自ら問題を見つけ、考え、判断し、行動できる子を育てる"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "strong",
+      "evidence": "体育の授業は週3回。仲間と関わり、体を動かす"
+    },
+    "safety": {
+      "level": "some",
+      "evidence": "いじめ防止に取り組み、一人ひとりを見守る"
+    }
+  }
 }

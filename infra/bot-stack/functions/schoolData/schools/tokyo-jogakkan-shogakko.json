@@ -51,6 +51,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://ps.tjk.ed.jp/education/feature/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://ps.tjk.ed.jp/education/keeplearning/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E5%A5%B3%E5%AD%A6%E9%A4%A8%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJYz7-yGiLGGARtfNuR5_HoYc",
@@ -60,5 +78,35 @@
     "credit": "東京女学館小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJYz7-yGiLGGARtfNuR5_HoYc"
+  "placeId": "ChIJYz7-yGiLGGARtfNuR5_HoYc",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "習得・活用・探究を「世界標準の学び」と位置づける"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "教育の柱の一つが「国際」。英語キャンプがある"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "基礎的・基本的な内容の確実な習得に重点を置く"
+    },
+    "arts": null,
+    "nature": {
+      "level": "some",
+      "evidence": "3年は館山、4年は奥日光で2泊3日の校外学習"
+    },
+    "social": null,
+    "autonomy": {
+      "level": "some",
+      "evidence": "自主性と積極性を育てるため、校外学習を行う"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "低学年は生活指導に力を入れ、挨拶・返事を重んじる"
+    },
+    "sports": null,
+    "safety": null
+  }
 }
