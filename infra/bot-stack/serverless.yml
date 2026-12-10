@@ -714,7 +714,7 @@ resources:
       Type: AWS::CloudWatch::Alarm
       Properties:
         AlarmName: ${self:service}-${sls:stage}-httpapi-5xx
-        AlarmDescription: bot-stackのHTTP APIが、5xxを返した（ハンドラ内で捕捉された失敗を含む）
+        AlarmDescription: bot-stackのHTTP APIが、5xxを、2期間（10分）続けて返した（ハンドラ内で捕捉された失敗を含む）
         Namespace: AWS/ApiGateway
         MetricName: 5xx
         Dimensions:
@@ -722,7 +722,11 @@ resources:
             Value: !Ref HttpApi
         Statistic: Sum
         Period: 300
-        EvaluationPeriods: 1
+        # デプロイ中の一時的な5xx（examination#1074）で鳴らないよう、2期間続けて出たときだけ発報する。
+        # デプロイは、1期間（5分）で収まることが多く、続けて5xxが出るときは、本当の障害の可能性が高い。
+        # 1件だけの5xxは、発報されない（Lambdaの Errors のアラームと、ログのアラームは、別に残る）
+        EvaluationPeriods: 2
+        DatapointsToAlarm: 2
         Threshold: 1
         ComparisonOperator: GreaterThanOrEqualToThreshold
         TreatMissingData: notBreaching
