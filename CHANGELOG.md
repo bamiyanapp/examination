@@ -1,3 +1,10 @@
+# [1.144.0](https://github.com/bamiyanapp/examination/compare/v1.143.0...v1.144.0) (2026-12-10)
+
+
+### Features
+
+* **school-selection:** LINEの結果カードに、年間の学費を出す ([#1142](https://github.com/bamiyanapp/examination/issues/1142)) ([8886912](https://github.com/bamiyanapp/examination/commit/888691202417d5dc62dd16334fe7af8b82eedbcb)), closes [#986](https://github.com/bamiyanapp/examination/issues/986) [#986](https://github.com/bamiyanapp/examination/issues/986)
+
 # [1.143.0](https://github.com/bamiyanapp/examination/compare/v1.142.0...v1.143.0) (2026-12-10)
 
 
