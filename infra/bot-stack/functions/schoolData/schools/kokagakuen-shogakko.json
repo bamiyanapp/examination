@@ -117,6 +117,15 @@
       "fields": [
         "access"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.kokagakuen.ac.jp/koka/guideline",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "image": {
@@ -132,5 +141,11 @@
     "pageUrl": "https://es.kokagakuen.ac.jp/",
     "credit": "晃華学園小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "cost": {
+    "annualTotal": 710000,
+    "year": "2026年度の公式記載額（2027年度入学の確定額は未確認）",
+    "items": "授業料 年468,000円・維持費 年96,000円・施設費 年54,000円・冷暖房費 年22,000円・教材費（加算費用）年50,000円・愛晃会費（1家庭）年20,000円",
+    "note": "入学金300,000円・給食費・制服などは含めない。年度により改定されることがある。"
   }
 }

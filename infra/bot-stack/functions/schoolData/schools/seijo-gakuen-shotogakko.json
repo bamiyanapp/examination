@@ -107,6 +107,15 @@
         "life",
         "progression"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seijogakuen.ed.jp/shoto/admissions/dl/krvrc80000005oiz-att/svvs690000002d53.pdf",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%88%90%E5%9F%8E%E5%AD%A6%E5%9C%92%E5%88%9D%E7%AD%89%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ7Qe79GTxGGARk-gBBmJVJis",
@@ -116,5 +125,11 @@
     "pageUrl": "https://www.seijogakuen.ed.jp/shoto/",
     "credit": "成城学園初等学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "cost": {
+    "annualTotal": 1194000,
+    "year": "2027年度入学（1年次）",
+    "items": "授業料 年830,000円・施設維持費 年300,000円・空調費 年10,000円・父母の会費 年6,000円・クラス費 年10,000円・教材費 年38,000円",
+    "note": "入学金250,000円（入学年次のみ）・給食費・制服などは含めない。クラス費・教材費は、2年次以降、学年により変わる。"
   }
 }

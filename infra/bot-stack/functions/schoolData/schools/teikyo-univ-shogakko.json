@@ -114,6 +114,15 @@
       "fields": [
         "access"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://teikyo-sho.ed.jp/files/files/%E5%87%BA%E9%A1%98%E3%81%AE%E3%81%94%E6%A1%88%E5%86%85%E3%80%90%E4%B8%80%E8%88%AC%E3%80%912027.pdf",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%B8%9D%E4%BA%AC%E5%A4%A7%E5%AD%A6%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJF_YB_xDjGGARZ3N7o1KK3As",
@@ -123,5 +132,11 @@
     "pageUrl": "https://teikyo-sho.ed.jp/",
     "credit": "帝京大学小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "cost": {
+    "annualTotal": 1032000,
+    "year": "2027年度入学（出願のご案内）",
+    "items": "授業料 年624,000円・施設拡充費 年230,000円・学級費 年130,000円・保険料 年4,000円・旅行積立金 年20,000円・後援会年会費 年24,000円",
+    "note": "入学金200,000円・給食費（約83,000円。食数により前後）・スクールバス代（月4,000円。乗降駅による）・制服などは含めない。"
   }
 }
