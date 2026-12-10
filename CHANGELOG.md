@@ -1,3 +1,10 @@
+# [1.139.0](https://github.com/bamiyanapp/examination/compare/v1.138.0...v1.139.0) (2026-12-10)
+
+
+### Features
+
+* **line-bot:** 結果カードに、学校への反応ボタン（◎いい・×違う・?わからない）を付け、診断の傾向を更新する ([#1123](https://github.com/bamiyanapp/examination/issues/1123)) ([d949032](https://github.com/bamiyanapp/examination/commit/d949032cd5d03b90fc6d23bfeba090aee1076d9a)), closes [#1122](https://github.com/bamiyanapp/examination/issues/1122)
+
 # [1.138.0](https://github.com/bamiyanapp/examination/compare/v1.137.0...v1.138.0) (2026-12-10)
 
 
