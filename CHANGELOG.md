@@ -1,3 +1,10 @@
+## [1.129.2](https://github.com/bamiyanapp/examination/compare/v1.129.1...v1.129.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ops-alert:** 5xxアラームを、2期間続けて出たときだけ発報する ([#1089](https://github.com/bamiyanapp/examination/issues/1089)) ([36d8cca](https://github.com/bamiyanapp/examination/commit/36d8cca02c0453b68b28fd21d674a5a58f7478d2)), closes [#1074](https://github.com/bamiyanapp/examination/issues/1074)
+
 ## [1.129.1](https://github.com/bamiyanapp/examination/compare/v1.129.0...v1.129.1) (2026-12-10)
 
 
