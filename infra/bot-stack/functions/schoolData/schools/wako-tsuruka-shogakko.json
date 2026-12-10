@@ -39,7 +39,7 @@
   "progression": {
     "internalRate": null,
     "internalRateScope": null,
-    "attitude": null,
+    "attitude": "多くの卒業生が、和光中学校へ内部進学する。和光小学校からの優先的な入学制度がある（公式サイトの記載）",
     "juniorHighExamSupport": null,
     "note": null
   },
@@ -99,6 +99,15 @@
       "status": "公式で確認",
       "fields": [
         "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://wakoe2.wako.ed.jp/admission/faq",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "progression"
       ]
     }
   ],

@@ -42,8 +42,8 @@
     "internalRate": null,
     "internalRateScope": null,
     "attitude": "男子の内部進学率は非公表",
-    "juniorHighExamSupport": null,
-    "note": "内部進学率は未確認"
+    "juniorHighExamSupport": true,
+    "note": "内部進学率は未確認／公式サイトに、男子はほぼ全員が中学受験をし、校内に塾の機能を持つアフタースクール「放課後クラブ」（希望者）がある、とある"
   },
   "admission": {
     "year": null,
@@ -86,6 +86,15 @@
       "status": "公式で確認",
       "fields": [
         "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.sagami-wu.ac.jp/sho/admission/qa/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "progression"
       ]
     }
   ],
