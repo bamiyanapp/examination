@@ -54,7 +54,7 @@
   "progression": {
     "internalRate": null,
     "internalRateScope": null,
-    "attitude": "中学受験が盛ん",
+    "attitude": "希望者には、内部進学の制度がある。学習面や学校生活の状況などを、総合的に考慮して判断する（公式サイトの記載）",
     "juniorHighExamSupport": null,
     "note": "系列の品川翔英中へは基準ありの内部推薦（併願可）。内部進学率は未確認"
   },
@@ -112,6 +112,15 @@
       "status": "公式で確認",
       "fields": [
         "access"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://elementaryschool.shinagawa-shouei.ac.jp/entrance/faq/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "progression"
       ]
     }
   ],

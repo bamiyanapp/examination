@@ -43,7 +43,7 @@
     "internalRateScope": null,
     "attitude": "男子は中学受験も",
     "juniorHighExamSupport": true,
-    "note": "6年生は冬前に6年間のカリキュラムを終え、中学受験対策に入る。内部進学率は未確認"
+    "note": "6年生は冬前に6年間のカリキュラムを終え、中学受験対策に入る。内部進学率は未確認／公式サイトに、子どもたちのほとんどが中学受験をする、とある"
   },
   "admission": {
     "year": "2027年度入学（2026年実施）",
@@ -87,6 +87,15 @@
       "fields": [
         "philosophy",
         "life",
+        "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seika-net.ed.jp/pdf/pamphlet.pdf",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
         "progression"
       ]
     }
