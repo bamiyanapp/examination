@@ -417,3 +417,17 @@ describe("結果に、価値観との相性を載せる（examination#944）", (
     expect(make(sel).top3[0].values).toBeNull();
   });
 });
+
+describe("結果に、年間の学費を載せる（examination#986）", () => {
+  it("上位校に cost（年額・年度）が付く。分からない学校は null", () => {
+    const sel = selection({ conditions: [cond("establishment", { anyOf: ["私立"] })] });
+    const schools = [
+      { ...school("A", { basic: { establishment: "私立" } }), cost: { annualTotal: 824000, year: "2026年度" } },
+      school("B", { basic: { establishment: "私立" } }),
+    ];
+    const snapshot = buildResultSnapshot({ result: computeResults({ selection: sel, schools }), selection: sel, schools });
+    const byId = Object.fromEntries(snapshot.top3.map((e) => [e.schoolId, e]));
+    expect(byId.A.cost).toEqual({ annualTotal: 824000, year: "2026年度" });
+    expect(byId.B.cost).toBeNull();
+  });
+});

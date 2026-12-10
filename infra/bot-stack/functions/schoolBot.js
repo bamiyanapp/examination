@@ -254,6 +254,10 @@ function buildResultSnapshot({ result, selection, schools = [] }) {
   const sourceUrlOf = (id) => byId.get(id)?.sources?.find((src) => src.type === "web" && /^https:\/\//.test(src.url ?? ""))?.url ?? null;
   const labelOf = (key) => LABELS[key] ?? key;
   const stationsOf = (id) => (byId.get(id)?.access?.stations ?? []).slice(0, 3).map((st) => ({ station: st.station, line: st.line ?? null, walkMinutes: st.walkMinutes ?? null, note: st.note ?? null }));
+  const costOf = (id) => {
+    const cost = byId.get(id)?.cost;
+    return cost && typeof cost.annualTotal === "number" ? { annualTotal: cost.annualTotal, year: cost.year ?? null } : null;
+  };
   const commuteOf = (id) => {
     const entry = selection.commute?.[id];
     return entry && entry.minutes !== null && entry.minutes !== undefined ? { minutes: entry.minutes, status: entry.status } : null;
@@ -273,6 +277,8 @@ function buildResultSnapshot({ result, selection, schools = [] }) {
       placeId: byId.get(e.schoolId)?.placeId ?? null,
       mapUrl: byId.get(e.schoolId)?.mapUrl ?? null,
       sourceUrl: sourceUrlOf(e.schoolId),
+      // 年間の学費（examination#986）。分からない学校は null
+      cost: costOf(e.schoolId),
       // 価値観診断（examination#944）との相性。診断をしていなければ null
       values: byId.has(e.schoolId) ? matchValues(byId.get(e.schoolId), selection.values?.diagnosis) : null,
       breakdown: e.breakdown.map((b) => ({ label: b.label, kind: b.kind, status: b.status, points: b.points ?? null })),
