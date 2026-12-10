@@ -76,6 +76,24 @@
       "fields": [
         "basic"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.age.aoyama.ed.jp/education/index.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.age.aoyama.ed.jp/education/subjects/index.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E9%9D%92%E5%B1%B1%E5%AD%A6%E9%99%A2%E5%88%9D%E7%AD%89%E9%83%A8&query_place_id=ChIJrZq_9F2LGGAR3b4xItz5Kvk",
@@ -85,5 +103,47 @@
     "credit": "青山学院初等部公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJrZq_9F2LGGAR3b4xItz5Kvk"
+  "placeId": "ChIJrZq_9F2LGGAR3b4xItz5Kvk",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科・コンピュータは専科教員。ICTを授業で活用"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "英語は1年から専科教員。国際交流・国内短期留学がある"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "基礎・基本の習得を重視し、専科制を採用"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・図工は1年から専科教員が担当"
+    },
+    "nature": {
+      "level": "some",
+      "evidence": "館山の農漁村生活、山の生活、平戸の海の生活など宿泊行事"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "1・2年のペア活動、3〜6年合同の縦割り行事「雪の学校」"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "自主性を重視した行事。5・6年の総合活動（希望登録制）"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "毎朝の礼拝・宗教の授業・宗教行事を大切にする"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "体育は1年から専科教員。5年で2kmの遠泳に挑戦"
+    },
+    "safety": {
+      "level": "some",
+      "evidence": "「一人ひとりに合わせた個別学習指導」を掲げる"
+    }
+  }
 }

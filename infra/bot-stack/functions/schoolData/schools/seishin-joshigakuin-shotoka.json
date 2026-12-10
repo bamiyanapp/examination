@@ -66,8 +66,50 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.tky-sacred-heart.ed.jp/07_kyoiku.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%81%96%E5%BF%83%E5%A5%B3%E5%AD%90%E5%AD%A6%E9%99%A2%E5%88%9D%E7%AD%89%E7%A7%91&query_place_id=ChIJHZHE8AWLGGARKlz3AXYpJZg",
-  "placeId": "ChIJHZHE8AWLGGARKlz3AXYpJZg"
+  "placeId": "ChIJHZHE8AWLGGARKlz3AXYpJZg",
+  "education": {
+    "stem": null,
+    "english": {
+      "level": "some",
+      "evidence": "学院として、英語教育・留学・海外体験学習に取り組む"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "初等科は芸術鑑賞や音楽会を行う"
+    },
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "国内外の奉仕活動・ボランティアを重視（学院全体）"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "知的価値を重んじ、自ら学ぶ力を育てる"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "宗教教育を重視。朝礼・終礼でクラスで祈る"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "初等科は「健全な身体」を目指して運動会を行う"
+    },
+    "safety": {
+      "level": "some",
+      "evidence": "スクールカウンセラーの「こころの相談室」がある"
+    }
+  }
 }

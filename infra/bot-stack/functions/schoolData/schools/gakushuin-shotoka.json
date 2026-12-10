@@ -62,6 +62,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.gakushuin.ac.jp/prim/education/index.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.gakushuin.ac.jp/prim/education/mind/field-trip.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%AD%A6%E7%BF%92%E9%99%A2%E5%88%9D%E7%AD%89%E7%A7%91&query_place_id=ChIJafxGNomMGGAReW-2LiSEutA",
@@ -71,5 +89,47 @@
     "credit": "学習院初等科公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJafxGNomMGGAReW-2LiSEutA"
+  "placeId": "ChIJafxGNomMGGAReW-2LiSEutA",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科は専科教員。「プログラミング的思考を育てる」を重視"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "3年生以上に英語科を設置"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "5・6年は完全専科制。大学までの一貫した指導体系"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "管弦楽部・合唱部の特別クラブ（4年生以上）"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "館山・秩父・湯の丸・沼津など、学年ごとの宿泊の校外学習"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "豊かな人間性や社会性を育む心の教育を推進"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "児童自らの意思でクラブ・委員会に参加。主体的・対話的な学び"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "日常生活のしつけを重んじ、規範意識の向上に努める"
+    },
+    "sports": {
+      "level": "strong",
+      "evidence": "沼津での4泊5日の游泳訓練、湯の丸でのスキーなど"
+    },
+    "safety": {
+      "level": "some",
+      "evidence": "児童理解に努め、教員と児童の信頼関係を確立する"
+    }
+  }
 }
