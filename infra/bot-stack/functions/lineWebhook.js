@@ -25,6 +25,9 @@ const { saveQuestion, queryQuestionsByTargetPerson, applyReconciliationResults }
 const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner");
 // 「メニュー」のボタン（examination#860）
 const { recordIo } = require("./ioLog");
+// 受験や学校についての、自由な質問への応答（examination#1017）
+const { answerFreeQuestion } = require("./freeQuestion");
+const { loadSchools } = require("./schoolData");
 const { claimEvent, replyOrPush } = require("./lineReliability");
 const { MENU_KEYWORD, MENU_REPLY, PRACTICE_ROLE_CHOICES, toMessages } = require("./lineMenu");
 
@@ -432,6 +435,19 @@ async function handleTextMessage(lineUserId, text, ctx = {}) {
   }
   if (session.mode === "register_confirm") {
     return handleRegisterConfirm(lineUserId, session, text);
+  }
+  return handleFreeQuestion(text, linkedEmail);
+}
+
+// どのコマンド・会話中の状態にも当てはまらない発言は、受験や学校についての自由な質問として扱う（examination#1017）。
+// コマンド・会話中の動作は、変えない。AIの1日の上限の対象。入力が空のときだけ、使い方の案内を返す
+async function handleFreeQuestion(text, email) {
+  const answer = await answerFreeQuestion(
+    { text, email },
+    { schools: loadSchools(), callGemini, checkLimit: incrementAndCheckAiApiUsage, dailyLimit: AI_API_DAILY_LIMIT },
+  );
+  if (answer) {
+    return { text: answer, menu: true };
   }
   return {
     text:
