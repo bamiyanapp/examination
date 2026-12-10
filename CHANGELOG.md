@@ -1,3 +1,10 @@
+## [1.130.1](https://github.com/bamiyanapp/examination/compare/v1.130.0...v1.130.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **restore:** 直近の時点への復元のオプション名を直す ([#1093](https://github.com/bamiyanapp/examination/issues/1093)) ([66fadfd](https://github.com/bamiyanapp/examination/commit/66fadfddf567b8041821264290ddab91bdcc8d03)), closes [#694](https://github.com/bamiyanapp/examination/issues/694)
+
 # [1.130.0](https://github.com/bamiyanapp/examination/compare/v1.129.3...v1.130.0) (2026-12-10)
 
 
