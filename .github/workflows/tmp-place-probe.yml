@@ -1,0 +1,23 @@
+name: tmp-place-probe
+on:
+  push:
+    branches: [claude/place-probe]
+    paths: [".github/workflows/tmp-place-probe.yml", "tmp-place-probe/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Places API (New) のText Searchで、学校の候補を求める（公開情報のみ。キーは出力しない）
+        env:
+          KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || secrets.GEMINI_API_KEY }}
+        run: |
+          echo "::add-mask::$KEY"
+          jq -c '.[]' tmp-place-probe/schools.json | while read -r row; do
+            ID=$(echo "$row" | jq -r .id); Q=$(echo "$row" | jq -r .q)
+            RES=$(curl -s -X POST "https://places.googleapis.com/v1/places:searchText" -H "Content-Type: application/json" -H "X-Goog-Api-Key: $KEY" -H "X-Goog-FieldMask: places.id,places.displayName,places.formattedAddress" -d "$(jq -nc --arg q "$Q" '{textQuery:$q,languageCode:"ja",regionCode:"JP",maxResultCount:2}')")
+            echo "$RES" | jq -c --arg id "$ID" '{id:$id, places:[.places[]? | {pid:.id, name:.displayName.text, addr:.formattedAddress}], error:(.error.status // null)}'
+            sleep 1
+          done
