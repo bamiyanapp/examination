@@ -53,5 +53,11 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%9B%BD%E7%AB%8B%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%9B%BD%E7%AB%8B%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1",
+  "emblem": {
+    "url": "https://www.kunigaku.ac.jp/elementary/img/logo.png",
+    "pageUrl": "https://www.kunigaku.ac.jp/elementary/index.php",
+    "credit": "国立学園小学校公式サイト",
+    "checkedAt": "2026-12-10"
+  }
 }
