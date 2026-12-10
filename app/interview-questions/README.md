@@ -2,7 +2,7 @@
 
 小学校受験の想定問答を1画面で閲覧できるReact（Vite）アプリ（[Issue #77](https://github.com/bamiyanapp/examination/issues/77)）。
 
-MkDocs静的サイトの`/education/interview-questions/`パスへビルド成果物を上書き配置する。実装本体は`src/pages/InterviewQuestions.jsx`。
+サイトの`/education/interview-questions/`パスへビルド成果物を配置する。実装本体は`src/pages/InterviewQuestions.jsx`。
 
 見た目はBootstrap 5.3（[Issue #114](https://github.com/bamiyanapp/examination/issues/114)、examination#308でdaisyUIから移行済み）で整えている。
 

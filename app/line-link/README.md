@@ -2,7 +2,7 @@
 
 音声対話・管理画面等のインタラクティブなページを実装するReact（Vite）アプリ（[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）。
 
-MkDocs静的サイト（リポジトリルート）から段階的に移行中。ビルド成果物は`cd.yml`でMkDocsサイトの同一URLパスへ上書き配置される。
+ビルド成果物は、`cd.yml`で、サイトの同一URLパスへ配置される。
 
 見た目はBootstrap 5.3（[Issue #114](https://github.com/bamiyanapp/examination/issues/114)、examination#308でdaisyUIから移行済み）で整えている。
 

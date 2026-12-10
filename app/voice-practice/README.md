@@ -2,7 +2,7 @@
 
 声に出しながら面接練習ができるReact（Vite）アプリ（[Issue #62](https://github.com/bamiyanapp/examination/issues/62)、[Issue #76](https://github.com/bamiyanapp/examination/issues/76)、[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）。
 
-MkDocs静的サイトの`/education/voice-practice/`パスへビルド成果物を上書き配置する。実装本体は`src/pages/VoicePractice.jsx`。
+サイトの`/education/voice-practice/`パスへビルド成果物を配置する。実装本体は`src/pages/VoicePractice.jsx`。
 
 見た目はBootstrap 5.3（[Issue #114](https://github.com/bamiyanapp/examination/issues/114)、examination#308でdaisyUIから移行済み）で整えている。チャットUIはBootstrapのユーティリティクラスで独自に組んでいる（BootstrapにはdaisyUIのchatコンポーネントに相当するものが無いため）。
 

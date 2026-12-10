@@ -14,7 +14,7 @@ export default defineConfig({
   resolve: {
     preserveSymlinks: true,
   },
-  // MkDocs静的サイトの/settings/allowed-emails/配下へビルド成果物を上書き配置する
+  // サイトの/settings/allowed-emails/配下へビルド成果物を上書き配置する
   // （cd.yml、examination#78）ため、サイトルートではなくこのサブパスを基準にする
   base: '/settings/allowed-emails/',
   build: {

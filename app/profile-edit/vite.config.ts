@@ -14,7 +14,7 @@ export default defineConfig({
   resolve: {
     preserveSymlinks: true,
   },
-  // MkDocs静的サイトの/settings/profile-edit/配下へビルド成果物を上書き配置する
+  // サイトの/settings/profile-edit/配下へビルド成果物を上書き配置する
   // （cd.yml、examination#125）ため、サイトルートではなくこのサブパスを基準にする
   base: '/settings/profile-edit/',
   test: {
