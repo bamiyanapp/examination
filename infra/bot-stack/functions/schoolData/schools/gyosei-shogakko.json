@@ -1,0 +1,56 @@
+{
+  "id": "gyosei-shogakko",
+  "name": "暁星小学校",
+  "area": "東京都千代田区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "男子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "男子120名（うち約40名は内部進学）",
+    "fee": 25500,
+    "exams": [
+      "知能テスト",
+      "運動"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "出願は2026年10月1日〜2日（Web）。一次は11月2日、二次は11月4日",
+    "note": "一次は知能試験と運動テスト。二次は生活力テストと保護者面接"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32130878?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9A%81%E6%98%9F%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}
