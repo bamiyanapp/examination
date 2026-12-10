@@ -1,0 +1,41 @@
+name: tmp-prod-verify
+on:
+  push:
+    branches: [claude/prod-verify]
+    paths: [".github/workflows/tmp-prod-verify.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SECRETS_JSON: ${{ secrets.E2E_SECRETS_JSON }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: response headers and basic behavior
+        run: |
+          BASE=$(echo "$SECRETS_JSON" | jq -r .E2E_BASE_URL)
+          UA="examination-prod-verify (+https://github.com/bamiyanapp/examination)"
+          for p in / /education/school-list/ /_me /_login /no-such-page-xyz; do
+            echo "== $p"
+            curl -s -o /dev/null -D /tmp/h -A "$UA" --max-time 20 "$BASE$p" || echo curl-failed
+            head -1 /tmp/h | tr -d '\r'
+            grep -iE '^(strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|content-security-policy|location)' /tmp/h | sed -E 's#(https?://)[^/ ?]+#\1HOST#' | tr -d '\r' | cut -c1-160
+          done
+          echo "== fonts and vendor (only if deployed)"
+          for p in /fonts/m-plus-rounded-1c.css /vendor/bootstrap.min.css; do curl -s -o /dev/null -w "$p %{http_code}\n" -A "$UA" "$BASE$p"; done
+      - name: lambda runtimes and alarms
+        run: |
+          echo "== runtimes"
+          aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-')].[FunctionName,Runtime]" --output text | sort | awk '{print $2}' | uniq -c
+          aws lambda get-function-configuration --function-name examination-site-prod-checkAuth --query "[Runtime,LastUpdateStatus]" --output text || true
+          echo "== alarms"
+          aws cloudwatch describe-alarms --alarm-name-prefix examination-bot-prod --query "MetricAlarms[?contains(AlarmName,'5xx') || contains(AlarmName,'logged-errors')].[AlarmName,StateValue]" --output text
+          echo "== dynamodb protection"
+          for t in examination-interview-questions examination-mock-interviews examination-family-profile examination-line-links examination-school-selection examination-allowed-emails examination-families; do
+            echo "$t deletionProtection=$(aws dynamodb describe-table --table-name $t --query 'Table.DeletionProtectionEnabled' --output text) pitr=$(aws dynamodb describe-continuous-backups --table-name $t --query 'ContinuousBackupsDescription.PointInTimeRecoveryDescription.PointInTimeRecoveryStatus' --output text)"
+          done
