@@ -27,7 +27,9 @@
         "walkMinutes": 10
       }
     ],
-    "schoolBus": null
+    "schoolBus": {
+      "available": false
+    }
   },
   "life": {
     "afterSchool": {
@@ -52,7 +54,13 @@
     "year": "2026年度入学（2025年実施）",
     "capacity": "男女それぞれ約34名",
     "fee": 30000,
-    "exams": null,
+    "exams": [
+      "口頭試問",
+      "ペーパー",
+      "面接",
+      "行動観察",
+      "運動"
+    ],
     "parentInterview": true,
     "competition": null,
     "schedule": "2025年11月7日〜10日（男女で日程が分かれる）",
@@ -115,6 +123,24 @@
       "status": "公式で確認",
       "fields": [
         "cost"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seijogakuen.ed.jp/shoto/admissions/faq/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "access"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seijogakuen.ed.jp/shoto/admissions/faq/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

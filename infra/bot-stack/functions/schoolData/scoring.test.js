@@ -288,8 +288,8 @@ describe("実データ（最初の3校）", () => {
     });
     expect(r.top3[0].name).toBe("聖ドミニコ学園小学校");
     expect(r.top3[0].breakdown.map((b) => b.key)).toEqual(["religion", "schoolBus"]);
-    // バスが未確認の学校（成城・国本）は、宗教も未確認のため、点数が出ない
-    expect(r.ranked.slice(1).every((x) => x.score === null)).toBe(true);
+    // バスも宗教も未確認の学校（国本）は、点数が出ない。成城は、バスが「なし」と確認できたため（examination#864）、点数が出る
+    expect(r.ranked.find((x) => x.name === "国本小学校").score).toBeNull();
   });
 
   it("通学時間を必須にすると、家庭の入力値で足切りされる", () => {

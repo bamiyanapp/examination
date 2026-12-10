@@ -49,8 +49,12 @@
     "year": null,
     "capacity": null,
     "fee": null,
-    "exams": null,
-    "parentInterview": null,
+    "exams": [
+      "ペーパー",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": true,
     "competition": null,
     "schedule": null,
     "note": null
@@ -74,6 +78,15 @@
       "status": "二次情報で確認",
       "fields": [
         "access"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://fujisawa.es.nihon-u.ac.jp/admission/transfer",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

@@ -54,8 +54,13 @@
     "year": "2026年度入学（2025年実施）",
     "capacity": "男女各36名（内部進学者を含む）",
     "fee": 20000,
-    "exams": null,
-    "parentInterview": null,
+    "exams": [
+      "知能テスト",
+      "絵画・制作",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": true,
     "competition": null,
     "schedule": "試験日は10月21日（掲載資料の年度は要確認）。出願は9月1日〜10月1日（インターネット）",
     "note": "送迎バスは1〜3年生が利用できる。考査の内容・面接・倍率は未確認"
@@ -80,6 +85,15 @@
         "philosophy",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://netty01.lekumo.biz/tokoes/exam/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

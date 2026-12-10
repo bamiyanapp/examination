@@ -41,7 +41,10 @@
     "year": null,
     "capacity": null,
     "fee": null,
-    "exams": null,
+    "exams": [
+      "ペーパー",
+      "行動観察"
+    ],
     "parentInterview": null,
     "competition": null,
     "schedule": null,
@@ -56,6 +59,15 @@
         "basic",
         "philosophy",
         "life"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.meguroseibisho.ed.jp/exam/qa.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

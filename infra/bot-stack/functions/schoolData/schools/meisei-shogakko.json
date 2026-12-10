@@ -52,9 +52,10 @@
     "exams": [
       "ペーパー",
       "行動観察",
-      "運動"
+      "運動",
+      "面接"
     ],
-    "parentInterview": null,
+    "parentInterview": true,
     "competition": null,
     "schedule": "第一志望11月1日・一般11月2日〜4日と15日",
     "note": "すべての考査に行動観察を含む。親子面接は、一般入試のみ。倍率は未確認"
@@ -87,6 +88,15 @@
         "philosophy",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.meisei.ac.jp/es/admission/faq/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],
