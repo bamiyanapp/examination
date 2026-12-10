@@ -17,6 +17,10 @@ export function buildPlaywrightConfig({ defineConfig, devices, reportName, baseP
     testDir: "./e2e",
     fullyParallel: true,
     retries: process.env.CI ? 1 : 0,
+    // CIでは、1ジョブ内のテストも直列にする。E2Eは本番のAPIを叩き、AWSアカウントのLambdaの同時実行の上限（10）を、
+    // アプリの並列実行（ci.ymlのe2e_max_parallel）とテストの並列実行の掛け算で超えて、呼び出しが拒否され、
+    // 5xxが出てE2Eが不安定になった（examination#1094）。ローカルは、既定（CPUに応じた並列）のまま
+    workers: process.env.CI ? 1 : undefined,
     reporter: [
       ["html"],
       // 失敗したテストの理由を、Job SummaryとPRコメントへ出すために必要

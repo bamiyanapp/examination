@@ -158,8 +158,8 @@ jobs:
       enable_e2e_path_selection: true
       # E2Eは、本番のAPIを叩く。AWSアカウントのLambdaの同時実行の上限が10のため、アプリを並列に実行すると、
       # 呼び出しが拒否され（Throttles）、5xxアラームが鳴り、E2Eが不安定になった（examination#1094）。
-      # 同時に実行するアプリを5つに絞る（dev-standards#1721）。上限を引き上げたら、外してよい
-      e2e_max_parallel: 5
+      # 同時に実行するアプリを2つに絞る（あわせて、1アプリ内のテストも直列。app-shared/e2e/playwright.config.base.js）（dev-standards#1721）。上限を引き上げたら、外してよい
+      e2e_max_parallel: 2
       enable_e2e_test: true
       frontend_dir: app/top
       node_version: "24"
