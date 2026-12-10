@@ -51,6 +51,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://syougakkou.shonan-shirayuri.ac.jp/education/curriculum",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://syougakkou.shonan-shirayuri.ac.jp/education/motto2",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%B9%98%E5%8D%97%E7%99%BD%E7%99%BE%E5%90%88%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJwVU2h_5OGGARspc-F-MEtK0",
@@ -60,5 +78,38 @@
     "credit": "湘南白百合学園小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJwVU2h_5OGGARspc-F-MEtK0"
+  "placeId": "ChIJwVU2h_5OGGARspc-F-MEtK0",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "探究学習に取り組む。理科室2つで、実験・観察の時間を確保"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "授業は週2時間、基本的に英語で行う。ネイティブと日本人教師"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・図工で、感性と表現力を養う"
+    },
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "1〜6年の縦割り班で、全校清掃を行う"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "高学年は、長期休暇の課題の計画を自分で立てる"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "カトリックの学校。宗教の授業・行事、愛徳の教育"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "体育は6年間を系統立てて指導。体育館は冷暖房完備"
+    },
+    "safety": null
+  }
 }

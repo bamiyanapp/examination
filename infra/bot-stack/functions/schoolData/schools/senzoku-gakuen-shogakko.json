@@ -101,6 +101,24 @@
       "fields": [
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.senzoku.ed.jp/school-introduction/goals/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.senzoku.ed.jp/school-introduction/learning/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -116,5 +134,35 @@
     "pageUrl": "https://www.senzoku.ed.jp/",
     "credit": "洗足学園小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "探究を重視。理科は専科教員が担当"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "英語は専科教員。海外の学校との交流を実施"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "問いを立て、考え、表現する学びを重ねる。音楽・図工は専科"
+    },
+    "nature": null,
+    "social": {
+      "level": "strong",
+      "evidence": "1〜6年が同じ班で活動する縦割り。クラスをこえた協働"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "目指す人材は「自立・挑戦・奉仕」の社会のリーダー"
+    },
+    "discipline": null,
+    "sports": null,
+    "safety": {
+      "level": "some",
+      "evidence": "一人ひとりの「好き」を大切にし、「得意」へ育てる"
+    }
   }
 }

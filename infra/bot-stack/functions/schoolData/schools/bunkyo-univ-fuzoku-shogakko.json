@@ -96,6 +96,33 @@
       "fields": [
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.bunkyo.ac.jp/ps/features/steam.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.bunkyo.ac.jp/ps/features/global.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.bunkyo.ac.jp/ps/features/experience.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%96%87%E6%95%99%E5%A4%A7%E5%AD%A6%E4%BB%98%E5%B1%9E%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJv71zHUr1GGAR0o6GnzPq0dw",
@@ -111,5 +138,35 @@
     "year": "2027年度入学（募集要項）",
     "items": "授業料 年564,000円（月額47,000円）・維持費 年140,000円（毎年納入）",
     "note": "入学金200,000円・考査料・教材費・給食費・制服などは含めない。ほかの毎年の費用があるかは、未確認"
+  },
+  "education": {
+    "stem": {
+      "level": "strong",
+      "evidence": "STEAM教育（STEAM-B）を年間で実施し、探究学習に取り組む"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "英語専科とネイティブ教員の連携。4〜6年の希望者はオーストラリア短期留学"
+    },
+    "academics": null,
+    "arts": null,
+    "nature": {
+      "level": "strong",
+      "evidence": "地引網・酪農・田植えの体験学習。縦割り班の自然学校"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "縦割り班での自然学校や行事で、上級生から学ぶ"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "五感で感じる体験で、主体性と感性を育てる"
+    },
+    "discipline": {
+      "level": "some",
+      "evidence": "「人間愛」に基づく情操教育。挨拶を大切にする"
+    },
+    "sports": null,
+    "safety": null
   }
 }

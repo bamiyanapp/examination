@@ -52,6 +52,15 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.jwu.ac.jp/elm/school-life/curriculum/index.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E5%A5%B3%E5%AD%90%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E8%B1%8A%E6%98%8E%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJc8nyDBGNGGAR2_XQkHvE1Yo",
@@ -61,5 +70,32 @@
     "credit": "日本女子大学附属豊明小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJc8nyDBGNGGAR2_XQkHvE1Yo"
+  "placeId": "ChIJc8nyDBGNGGAR2_XQkHvE1Yo",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科は専科制。「実物教育」の精神で学ぶ"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "英語教育は1〜6年まで、独自のカリキュラム"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "基礎学力の定着を基本に、専科制を充実させる"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・図工は専科制。伝統の「日記」指導"
+    },
+    "nature": null,
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "「自学自動」の精神で、自立した女性を育てる"
+    },
+    "discipline": null,
+    "sports": null,
+    "safety": null
+  }
 }

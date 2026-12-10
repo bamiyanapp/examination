@@ -94,6 +94,33 @@
       "fields": [
         "life"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.st-cecilia-e.ed.jp/education-tokushoku/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.st-cecilia-e.ed.jp/education-english/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.st-cecilia-e.ed.jp/education-curriculum/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%81%96%E3%82%BB%E3%82%B7%E3%83%AA%E3%82%A2%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ7Q50Z0r_GGARcy1EpbTIzoA",
@@ -103,5 +130,32 @@
     "pageUrl": "https://www.st-cecilia-e.ed.jp/",
     "credit": "聖セシリア小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "実験器具が充実。生きものを観察。「算数応用」の授業"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "英語専用教室。5・6年は英語スピーチコンテストを行う"
+    },
+    "academics": null,
+    "arts": {
+      "level": "strong",
+      "evidence": "「表現」「体験」「個を生かす」を柱に掲げる。聖歌・雅楽"
+    },
+    "nature": null,
+    "social": null,
+    "autonomy": null,
+    "discipline": {
+      "level": "strong",
+      "evidence": "毎日の祈り・宗教の授業・聖歌を大切にするカトリックの学校"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "冬も水泳の授業があり、4泳法を身につける"
+    },
+    "safety": null
   }
 }
