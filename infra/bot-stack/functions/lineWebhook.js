@@ -488,7 +488,7 @@ async function processLineEvent(lineEvent) {
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   if (method !== "POST") {
-    return { statusCode: 405, body: "method not allowed" };
+    return { statusCode: 405, body: "このメソッドは使えません" };
   }
 
   const rawBody = event.isBase64Encoded ? Buffer.from(event.body || "", "base64").toString("utf-8") : event.body || "";
@@ -502,7 +502,7 @@ exports.handler = async (event) => {
   try {
     payload = JSON.parse(rawBody);
   } catch {
-    return { statusCode: 400, body: "invalid JSON" };
+    return { statusCode: 400, body: "リクエストの形式（JSON）が正しくありません" };
   }
 
   for (const lineEvent of payload.events || []) {

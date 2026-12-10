@@ -11,22 +11,22 @@ const { plainJsonResponse: jsonResponse } = require("./httpResponse.js");
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   if (method !== "POST") {
-    return jsonResponse(405, { error: "method not allowed" });
+    return jsonResponse(405, { error: "このメソッドは使えません" });
   }
 
   let body;
   try {
     body = JSON.parse(event.body || "{}");
   } catch {
-    return jsonResponse(400, { error: "invalid JSON" });
+    return jsonResponse(400, { error: "リクエストの形式（JSON）が正しくありません" });
   }
 
   const payload = buildClientErrorLogPayload(body);
   if (!payload) {
-    return jsonResponse(400, { error: "invalid input" });
+    return jsonResponse(400, { error: "入力内容が正しくありません" });
   }
 
   console.error("[ClientError]", payload);
 
-  return jsonResponse(200, { message: "reported" });
+  return jsonResponse(200, { message: "報告を受け付けました" });
 };

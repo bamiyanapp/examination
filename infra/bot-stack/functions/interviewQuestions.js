@@ -91,7 +91,7 @@ exports.handler = async (event) => {
     try {
       payload = JSON.parse(event.body || "{}");
     } catch {
-      return jsonResponse(400, { error: "invalid JSON" });
+      return jsonResponse(400, { error: "リクエストの形式（JSON）が正しくありません" });
     }
 
     if (method === "PUT") {
@@ -114,5 +114,5 @@ exports.handler = async (event) => {
     return jsonResponse(200, { question });
   }
 
-  return jsonResponse(405, { error: "method not allowed" });
+  return jsonResponse(405, { error: "このメソッドは使えません" });
 };
