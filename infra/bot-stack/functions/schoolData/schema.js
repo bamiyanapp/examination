@@ -18,7 +18,7 @@ const SOURCE_TYPES = ["web", "briefing"];
 const SOURCE_STATUSES = ["公式で確認", "二次情報で確認", "聞き取り", "未確認"];
 const GROUPS = ["basic", "philosophy", "access", "life", "progression", "admission"];
 // 出典が裏付ける項目。グループのほか、年間の学費（cost。examination#986）
-const SOURCE_FIELDS = [...GROUPS, "cost"];
+const SOURCE_FIELDS = [...GROUPS, "cost", "education"];
 const PHILOSOPHY_TAGS = [
   "個性尊重",
   "自然・体験",
@@ -32,6 +32,11 @@ const PHILOSOPHY_TAGS = [
   "自主・自立",
 ];
 const MAX_SUMMARY_LENGTH = 80;
+// 教育内容（examination#1121。価値観診断の10領域）。領域ごとに、学校の特色の度合いと、確認できた内容（短い文）を持つ。
+// level: strong=力を入れている／some=取り組みがある／none=確認できる範囲では、特色が見当たらない／null=未確認
+const EDUCATION_DOMAINS = ["stem", "english", "academics", "arts", "nature", "social", "autonomy", "discipline", "sports", "safety"];
+const EDUCATION_LEVELS = ["strong", "some", "none"];
+const MAX_EVIDENCE_LENGTH = 80;
 const FORBIDDEN_KEYS = ["commute", "commuteMinutes", "通学時間", "rank", "ランク", "memo", "メモ", "address", "住所"];
 
 const isNullOrOf = (list) => (v) => v === null || list.includes(v);
@@ -188,6 +193,35 @@ function validateCost(cost, errors) {
   if (total !== null && !cost.year) errors.push("cost.year: 金額の対象の年度が必要です");
 }
 
+// 教育内容（examination#1121）。任意の項目。値のある領域には、確認できた内容（evidence）が要る。
+// 値があるときは、出典（sources[].fields に education）が要る（validateCoverage）
+function validateEducationDomain(key, value, errors) {
+  if (value === null) return;
+  if (typeof value !== "object" || Array.isArray(value)) {
+    errors.push(`education.${key}: オブジェクトまたはnull`);
+    return;
+  }
+  const level = value.level ?? null;
+  if (level !== null && !EDUCATION_LEVELS.includes(level)) errors.push(`education.${key}.level: ${EDUCATION_LEVELS.join("/")} のいずれか、またはnull`);
+  const evidence = value.evidence ?? null;
+  if (evidence !== null && !(typeof evidence === "string" && evidence.trim() !== "" && evidence.length <= MAX_EVIDENCE_LENGTH)) {
+    errors.push(`education.${key}.evidence: 1〜${MAX_EVIDENCE_LENGTH}文字の文字列またはnull`);
+  }
+  if (level !== null && evidence === null) errors.push(`education.${key}.evidence: level があるときは、確認できた内容が必要です`);
+}
+
+function validateEducation(education, errors) {
+  if (education === undefined || education === null) return;
+  if (typeof education !== "object" || Array.isArray(education)) {
+    errors.push("education: オブジェクトまたはnull");
+    return;
+  }
+  for (const key of Object.keys(education)) if (!EDUCATION_DOMAINS.includes(key)) errors.push(`education.${key}: 未知の領域です`);
+  for (const key of EDUCATION_DOMAINS) validateEducationDomain(key, education[key] ?? null, errors);
+}
+
+const hasEducationValue = (education) => EDUCATION_DOMAINS.some((key) => education?.[key] != null);
+
 function validateMapUrl(mapUrl, errors) {
   if (mapUrl === undefined || mapUrl === null) return;
   if (typeof mapUrl !== "string" || mapUrl.length > 500 || !/^https:\/\/www\.google\.com\/maps\/[^\s]*$/.test(mapUrl)) {
@@ -206,6 +240,7 @@ function validateCoverage(school, covered, errors) {
     const missing = school[group] && groupHasValue(school[group]) && !covered.has(group);
     if (missing) errors.push(`${group}: 値があるのに、裏付ける出典（sources[].fields）がありません`);
   }
+  if (hasEducationValue(school.education) && !covered.has("education")) errors.push("education: 値があるのに、裏付ける出典（sources[].fields に education）がありません");
   if (school.cost?.annualTotal != null && !covered.has("cost")) errors.push("cost: 金額があるのに、裏付ける出典（sources[].fields に cost）がありません");
 }
 
@@ -220,6 +255,7 @@ function validateSchool(school) {
   validatePlaceId(school.placeId, errors);
   validateMapUrl(school.mapUrl, errors);
   validateCost(school.cost, errors);
+  validateEducation(school.education, errors);
   validateCoverage(school, new Set(validateSources(school.sources, errors)), errors);
   return errors;
 }
@@ -235,6 +271,8 @@ module.exports = {
   SOURCE_STATUSES,
   GROUPS,
   PHILOSOPHY_TAGS,
+  EDUCATION_DOMAINS,
+  EDUCATION_LEVELS,
   MAX_SUMMARY_LENGTH,
   FORBIDDEN_KEYS,
 };

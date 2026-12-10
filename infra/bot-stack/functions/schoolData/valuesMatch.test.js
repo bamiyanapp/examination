@@ -67,3 +67,39 @@ describe("matchValues", () => {
     expect(m.score).toBeNull();
   });
 });
+
+describe("matchValues: 教育内容のデータ（education。examination#1121）", () => {
+  const withEducation = (education, tags = null) => ({ philosophy: { summary: null, tags }, education });
+  // 体育を重視する（学校像カード2枚への反応で、確信度が「中」以上になる）
+  const sportsLover = () => d.buildDiagnosis({ reactions: { "c-body": "love", "c-nature": "love" }, reactionOrder: ["c-body", "c-nature"], levels: {} });
+  const sportsAverse = () => d.buildDiagnosis({ reactions: { "c-body": "no", "c-nature": "no" }, reactionOrder: ["c-body", "c-nature"], levels: {} });
+
+  it("教育内容のデータがあれば、教育理念のタグが無い領域（体育・学力・社会性）も、評価できる", () => {
+    const m = matchValues(withEducation({ sports: { level: "strong", evidence: "体育に力を入れている" } }), sportsLover());
+    expect(m.fits).toContain("体育・身体能力");
+    expect(m.score).toBe(100);
+    // タグだけの学校は、体育を評価できない（要確認）
+    expect(matchValues(withEducation(null, ["探究・科学"]), sportsLover()).unknown).toContain("体育・身体能力");
+  });
+
+  it("教育内容のデータは、教育理念のタグより優先する（領域が none なら、タグがあっても、特色なしとして扱う）", () => {
+    const diagnosis = d.buildDiagnosis({ answers: { "s-class-style": "b", "s-science": "a", "s-home": "a" }, levels: { stem: "must" } });
+    const tagged = withEducation(null, ["探究・科学"]);
+    expect(matchValues(tagged, diagnosis).fits).toContain("STEM・探究教育");
+    const overridden = withEducation({ stem: { level: "none", evidence: "探究の授業は、確認できない" } }, ["探究・科学"]);
+    const m = matchValues(overridden, diagnosis);
+    expect(m.fits).not.toContain("STEM・探究教育");
+    expect(m.conflicts).toContain("STEM・探究教育");
+  });
+
+  it("教育内容もタグも無い領域は、決めつけず、要確認", () => {
+    const m = matchValues(withEducation({ sports: null }), sportsLover());
+    expect(m.score).toBeNull();
+    expect(m.unknown).toContain("体育・身体能力");
+  });
+
+  it("避けたい領域に、教育内容で特色がある学校は、合わない点", () => {
+    const m = matchValues(withEducation({ sports: { level: "strong", evidence: "体育に力を入れている" } }), sportsAverse());
+    expect(m.conflicts).toContain("体育・身体能力");
+  });
+});
