@@ -1,0 +1,53 @@
+{
+  "id": "rikkyo-jogakuin-shogakko",
+  "name": "立教女学院小学校",
+  "area": "東京都杉並区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "女子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "女子72名",
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "Web出願は9月2日〜10月4日（郵送は10月1日〜4日必着）。入学試験は11月3日、合格発表は11月4日",
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.univpress.co.jp/wp-content/uploads/2027shogakko_33.pdf",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%AB%8B%E6%95%99%E5%A5%B3%E5%AD%A6%E9%99%A2%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

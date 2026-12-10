@@ -1,0 +1,72 @@
+{
+  "id": "seishin-joshigakuin-shotoka",
+  "name": "聖心女子学院初等科",
+  "aliases": [
+    "聖心初等科"
+  ],
+  "area": "東京都港区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "女子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "白金台",
+        "line": "東京メトロ南北線・都営三田線",
+        "walkMinutes": 10,
+        "note": "2番出口から"
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "女児96名",
+    "fee": 30000,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": "2027年度入学の要項は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.tky-sacred-heart.ed.jp/02_syokai.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "access"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32130918?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%81%96%E5%BF%83%E5%A5%B3%E5%AD%90%E5%AD%A6%E9%99%A2%E5%88%9D%E7%AD%89%E7%A7%91"
+}

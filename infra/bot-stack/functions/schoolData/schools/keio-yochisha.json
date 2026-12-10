@@ -1,0 +1,56 @@
+{
+  "id": "keio-yochisha",
+  "name": "慶應義塾幼稚舎",
+  "aliases": [
+    "幼稚舎"
+  ],
+  "area": "東京都渋谷区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "男子96名・女子48名（合計144名）",
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.yochisha.keio.ac.jp/admissions/qa/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%85%B6%E6%87%89%E7%BE%A9%E5%A1%BE%E5%B9%BC%E7%A8%9A%E8%88%8E"
+}

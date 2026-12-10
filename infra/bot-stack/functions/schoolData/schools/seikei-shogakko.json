@@ -1,0 +1,53 @@
+{
+  "id": "seikei-shogakko",
+  "name": "成蹊小学校",
+  "area": "東京都武蔵野市",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "112名（男子56名・女子56名）",
+    "fee": 30000,
+    "exams": null,
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "男子は11月1日（日）午前と、2日〜4日のうちの1日。女子は11月1日（日）午後と、2日〜4日のうちの1日。保護者面接は2日〜4日のうちの1日",
+    "note": "試験の内容は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.seikei.ac.jp/elementary/entranceguide/application.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%88%90%E8%B9%8A%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

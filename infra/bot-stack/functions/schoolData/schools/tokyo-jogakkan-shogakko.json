@@ -1,0 +1,57 @@
+{
+  "id": "tokyo-jogakkan-shogakko",
+  "name": "東京女学館小学校",
+  "area": "東京都渋谷区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "女子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "女児72名（AO型約40名・一般約30名）",
+    "fee": 30000,
+    "exams": [
+      "ペーパー",
+      "運動",
+      "面接"
+    ],
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "出願は2026年9月7日〜10月1日。選考日は、AO型が11月1日、一般が11月2日・3日のいずれか",
+    "note": "集団テスト・ペーパーテスト・運動テスト・面接"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131302?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E5%A5%B3%E5%AD%A6%E9%A4%A8%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

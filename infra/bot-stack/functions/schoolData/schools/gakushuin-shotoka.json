@@ -1,0 +1,68 @@
+{
+  "id": "gakushuin-shotoka",
+  "name": "学習院初等科",
+  "area": "東京都新宿区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "四ツ谷",
+        "line": "JR・東京メトロ丸ノ内線・南北線",
+        "walkMinutes": 8
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "男女各約40名（合計約80名）",
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "Web出願は9月11日〜9月23日。合格発表は11月7日（Web）",
+    "note": null
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.gakushuin.ac.jp/prim/admission/guidance.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "access"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32130951?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%AD%A6%E7%BF%92%E9%99%A2%E5%88%9D%E7%AD%89%E7%A7%91"
+}
