@@ -65,41 +65,6 @@ function guideFor(alarmName) {
   return GENERIC_GUIDE;
 }
 
-const KNOWN_REASON_PATTERN =
-  /Threshold Crossed: (\d+) (?:out of the last (\d+) )?datapoints? \[(.*?)\] (?:were|was) (not )?greater than or equal to the threshold \(([\d.]+)\)/;
-
-// AWSの「10/12/26 07:28:00」（日/月/年 時:分:秒。UTC）を、日本時間の「12/10 16:28」にする
-function toJst(text) {
-  const m = /(\d{2})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):\d{2}/.exec(text);
-  if (!m) return text;
-  const [, day, month, year, hour, minute] = m;
-  const utc = new Date(Date.UTC(2000 + Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute)));
-  const jst = new Date(utc.getTime() + 9 * 60 * 60 * 1000);
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${pad(jst.getUTCMonth() + 1)}/${pad(jst.getUTCDate())} ${pad(jst.getUTCHours())}:${pad(jst.getUTCMinutes())}`;
-}
-
-function formatDatapoints(raw) {
-  return raw
-    .split(/,\s*(?=[\d.]+ \()/)
-    .map((point) => {
-      const m = /^([\d.]+) \((.*)\)$/.exec(point.trim());
-      return m ? `${Number(m[1])}（${toJst(m[2])}）` : point;
-    })
-    .join("、");
-}
-
-// AWSの理由（英語）を、日本語に直す。直せない文言は、AWSの記載（英語）として、そのまま添える
-function translateReason(reason) {
-  const text = String(reason ?? "");
-  const m = KNOWN_REASON_PATTERN.exec(text);
-  if (!m) return text === "" ? "" : `AWSの記載（英語）: ${text}`;
-  const [, hit, total, points, not, threshold] = m;
-  const span = total ? `直近${total}期間のうち${hit}期間で、` : "";
-  const state = not ? "しきい値に達しませんでした" : "しきい値に達しました";
-  return `${span}値が、${state}（しきい値: ${Number(threshold)}以上）。値（日時は日本時間）: ${formatDatapoints(points)}`;
-}
-
 const GENERIC_GUIDE = {
   title: "運用アラーム",
   cause: "CloudWatchのアラームが、発報しました。詳しい原因は、アラーム名と「内容」から判断します。",
@@ -107,4 +72,4 @@ const GENERIC_GUIDE = {
   action: COMMON_ACTION,
 };
 
-module.exports = { guideFor, translateReason, FUNCTION_LABELS, GENERIC_GUIDE };
+module.exports = { guideFor, FUNCTION_LABELS, GENERIC_GUIDE };

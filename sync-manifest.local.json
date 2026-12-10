@@ -575,6 +575,10 @@
     {
       "source": "shared/hooks/useSpeechRecognition.js",
       "target": "app/voice-practice/src/hooks/useSpeechRecognition.js"
+    },
+    {
+      "source": "shared/lambda/opsAlertNotifier.js",
+      "target": "infra/bot-stack/functions/opsAlertNotifier.js"
     }
   ],
   "overrides": [

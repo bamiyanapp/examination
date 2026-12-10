@@ -9,7 +9,7 @@ on:
 
 jobs:
   backup:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-backup-dynamodb.yml@v2.197.0
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-backup-dynamodb.yml@v2.199.0
     with:
       table_names: >-
         ["examination-interview-questions","examination-mock-interviews","examination-family-profile","examination-line-links","examination-school-selection","examination-io-log","examination-allowed-emails","examination-families"]
