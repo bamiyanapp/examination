@@ -1,0 +1,25 @@
+name: tmp-restore-cleanup
+on:
+  push:
+    branches: [claude/restore-cleanup]
+    paths: [".github/workflows/tmp-restore-cleanup.yml"]
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: 確認用に復元したテーブル（名前に -restore- を含む）だけを削除する
+        run: |
+          for T in $(aws dynamodb list-tables --query "TableNames[?contains(@,'-restore-')]" --output text); do
+            case "$T" in examination-allowed-emails-restore-*) ;; *) echo "skip: $T"; continue ;; esac
+            echo "delete: $T"
+            aws dynamodb update-table --table-name "$T" --no-deletion-protection-enabled >/dev/null 2>&1 || true
+            aws dynamodb delete-table --table-name "$T" --query "TableDescription.TableStatus" --output text
+          done
+          echo "remaining restore tables: $(aws dynamodb list-tables --query "length(TableNames[?contains(@,'-restore-')])" --output text)"
