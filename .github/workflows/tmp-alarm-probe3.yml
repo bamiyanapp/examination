@@ -14,16 +14,11 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: ステージの設定（アクセスログ・詳細メトリクス）と、スロットル・同時実行
+      - name: Lambdaの同時実行の上限
         run: |
-          API=$(aws cloudwatch describe-alarms --alarm-names examination-bot-prod-httpapi-5xx --query "MetricAlarms[0].Dimensions[?Name=='ApiId'].Value | [0]" --output text)
-          aws apigatewayv2 get-stages --api-id $API --query "Items[].[StageName,AccessLogSettings!=null,DefaultRouteSettings.DetailedMetricsEnabled,DefaultRouteSettings.ThrottlingRateLimit]" --output text
-          START=$(date -u -d '5 hours ago' +%Y-%m-%dT%H:%M:00Z); END=$(date -u +%Y-%m-%dT%H:%M:00Z)
-          for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
-            T=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Throttles --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 18000 --statistics Sum --query "Datapoints[0].Sum" --output text)
-            M=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Duration --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 18000 --statistics Maximum --query "Datapoints[0].Maximum" --output text)
-            echo "${F#examination-bot-prod-} throttles=$T maxDurationMs=$M"
+          aws lambda get-account-settings --query "AccountLimit.[ConcurrentExecutions,UnreservedConcurrentExecutions]" --output text
+          for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-')].FunctionName" --output text); do
+            R=$(aws lambda get-function-concurrency --function-name $F --query ReservedConcurrentExecutions --output text 2>/dev/null)
+            [ -n "$R" ] && [ "$R" != "None" ] && echo "reserved ${F#examination-}: $R"
           done
-          echo "-- latency/integration max per 5min (nonzero)"
-          for M in IntegrationLatency Latency; do echo "$M"; aws cloudwatch get-metric-statistics --namespace AWS/ApiGateway --metric-name $M --dimensions Name=ApiId,Value=$API --start-time $START --end-time $END --period 300 --statistics Maximum --query "sort_by(Datapoints,&Timestamp)[?Maximum>\`10000\`].[Timestamp,Maximum]" --output text; done
           echo done
