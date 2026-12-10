@@ -54,5 +54,11 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A9%E7%A8%B2%E7%94%B0%E5%AE%9F%E6%A5%AD%E5%AD%A6%E6%A0%A1%E5%88%9D%E7%AD%89%E9%83%A8"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A9%E7%A8%B2%E7%94%B0%E5%AE%9F%E6%A5%AD%E5%AD%A6%E6%A0%A1%E5%88%9D%E7%AD%89%E9%83%A8",
+  "emblem": {
+    "url": "https://www.wasedajg.ed.jp/contents/wp-content/uploads/fbrfg/apple-touch-icon.png",
+    "pageUrl": "https://www.wasedajg.ed.jp/",
+    "credit": "早稲田実業学校公式サイト",
+    "checkedAt": "2026-12-10"
+  }
 }
