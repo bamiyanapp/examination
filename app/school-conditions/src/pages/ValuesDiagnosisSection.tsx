@@ -1,0 +1,151 @@
+import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../components/apiBase.ts";
+
+// 価値観診断の結果（examination#1120・#942の段階5a）。読み取り専用。
+// LINE botの診断と同じ /school-selection API の values.diagnosis を読む。自分の回答だけを出す（#1024）。
+// 回答は、LINEの「診断」で行う（画面からの回答は、段階5b）
+const SCHOOL_SELECTION_API_URL = `${API_BASE_URL}/school-selection`;
+
+// 領域（10領域）の表示名。サーバー側（valuesQuestions.js）と、同じ並び・同じ名前にする
+const CATEGORIES = [
+  { key: "stem", label: "STEM・探究教育", emoji: "🔬" },
+  { key: "english", label: "英語・国際教育", emoji: "🌏" },
+  { key: "academics", label: "学力・進学実績", emoji: "📚" },
+  { key: "arts", label: "芸術・表現教育", emoji: "🎨" },
+  { key: "nature", label: "自然・体験教育", emoji: "🌳" },
+  { key: "social", label: "社会性・協働教育", emoji: "🤝" },
+  { key: "autonomy", label: "自主性・主体性", emoji: "🧭" },
+  { key: "discipline", label: "規律・礼儀・人間教育", emoji: "🙇" },
+  { key: "sports", label: "体育・身体能力", emoji: "🏃" },
+  { key: "safety", label: "心理的安全性・個性尊重", emoji: "🛟" },
+] as const;
+
+// 重視度の言葉と閾値は、サーバー側（valuesBot.js の STRONG・WEAK）と揃える
+const STRONG = 65;
+const WEAK = 35;
+const MUST_AT = 80;
+const AVOID_AT = 25;
+
+type Confidence = "high" | "mid" | "low";
+interface Profile {
+  importance: Record<string, number | null>;
+  confidence: Record<string, Confidence>;
+  answered?: number;
+  reacted?: number;
+}
+interface Diagnosis {
+  childNote?: string | null;
+  profile?: Profile;
+}
+
+function levelWord(value: number): string {
+  if (value >= STRONG) return "強い";
+  return value <= WEAK ? "弱い" : "ふつう";
+}
+
+// サーバー側の proposeMustAvoid と同じ。確信度が「高」の領域だけを、Must・Avoidの候補にする
+function proposeMustAvoid(profile: Profile): { must: string[]; avoid: string[] } {
+  const must: string[] = [];
+  const avoid: string[] = [];
+  for (const { key } of CATEGORIES) {
+    const value = profile.importance[key];
+    if (profile.confidence[key] !== "high" || value === null || value === undefined) continue;
+    if (value >= MUST_AT) must.push(key);
+    if (value <= AVOID_AT) avoid.push(key);
+  }
+  return { must, avoid };
+}
+
+const labelOf = (key: string) => CATEGORIES.find((c) => c.key === key)?.label ?? key;
+
+function Rows({ profile }: { profile: Profile }) {
+  return (
+    <ul className="list-group mb-3">
+      {CATEGORIES.map(({ key, label, emoji }) => {
+        const value = profile.importance[key];
+        const known = value !== null && value !== undefined;
+        return (
+          <li key={key} className="list-group-item d-flex justify-content-between align-items-center">
+            <span>
+              {emoji} {label}
+            </span>
+            {known ? (
+              <span>
+                <strong>{levelWord(value)}</strong>
+                {profile.confidence[key] === "high" ? "" : <span className="text-muted small">（仮）</span>}
+              </span>
+            ) : (
+              <span className="text-muted">未確認</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Summary({ profile }: { profile: Profile }) {
+  const strong = CATEGORIES.filter(({ key }) => (profile.importance[key] ?? 0) >= STRONG).map((c) => c.label);
+  const { must, avoid } = proposeMustAvoid(profile);
+  return (
+    <>
+      <p className="mb-1">
+        <strong>🎯 希望する学校像:</strong> {strong.length > 0 ? strong.join("・") : "まだ、はっきりした傾向はありません"}
+      </p>
+      <p className="mb-1">
+        <strong>⭐ Mustの提案:</strong> {must.length > 0 ? must.map(labelOf).join("・") : "なし"}
+      </p>
+      <p className="mb-3">
+        <strong>🚫 Avoidの提案:</strong> {avoid.length > 0 ? avoid.map(labelOf).join("・") : "なし"}
+      </p>
+    </>
+  );
+}
+
+export default function ValuesDiagnosisSection({ getToken }: { getToken: () => Promise<string> }) {
+  const [state, setState] = useState<{ status: "loading" } | { status: "error"; message: string } | { status: "ready"; diagnosis: Diagnosis | null }>({ status: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    getToken()
+      .then((token) => fetch(SCHOOL_SELECTION_API_URL, { headers: { Authorization: `Bearer ${token}` } }))
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `取得に失敗しました（${res.status}）`);
+        if (!cancelled) setState({ status: "ready", diagnosis: data?.values?.diagnosis ?? null });
+      })
+      .catch((error: Error) => {
+        if (!cancelled) setState({ status: "error", message: error.message });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [getToken]);
+
+  return (
+    <section className="mt-5" aria-labelledby="values-diagnosis-heading">
+      <h2 id="values-diagnosis-heading" className="h5 fw-bold">
+        🧭 価値観診断
+      </h2>
+      {state.status === "loading" && <p className="text-muted">読み込み中…</p>}
+      {state.status === "error" && (
+        <p className="text-danger" role="alert">
+          {state.message}
+        </p>
+      )}
+      {state.status === "ready" && !state.diagnosis?.profile && <p className="text-muted">まだ診断していません。LINEで「診断」と送ると、始められます。</p>}
+      {state.status === "ready" && state.diagnosis?.profile && (
+        <>
+          <Summary profile={state.diagnosis.profile} />
+          <Rows profile={state.diagnosis.profile} />
+          {state.diagnosis.childNote && (
+            <p className="mb-2">
+              <strong>👶 子どもの様子:</strong> {state.diagnosis.childNote}
+            </p>
+          )}
+          <p className="text-muted small mb-0">（仮）は、確信が弱い項目です。続きは、LINEの「診断」で行えます。回答は、あなた自身のものだけを表示しています。</p>
+        </>
+      )}
+    </section>
+  );
+}
