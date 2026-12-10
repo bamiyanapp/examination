@@ -1,3 +1,10 @@
+# [1.140.0](https://github.com/bamiyanapp/examination/compare/v1.139.0...v1.140.0) (2026-12-10)
+
+
+### Features
+
+* **school-data:** 学校データに教育内容（10領域）のスキーマを足し、相性評価で優先して使う（段階4a） ([#1124](https://github.com/bamiyanapp/examination/issues/1124)) ([b969ca3](https://github.com/bamiyanapp/examination/commit/b969ca3410f871a604bc68c06c4fc340b21755ee)), closes [#1121](https://github.com/bamiyanapp/examination/issues/1121)
+
 # [1.139.0](https://github.com/bamiyanapp/examination/compare/v1.138.0...v1.139.0) (2026-12-10)
 
 
