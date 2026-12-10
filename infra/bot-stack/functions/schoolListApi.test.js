@@ -70,6 +70,21 @@ describe("rankItems（条件に合う順。examination#1037）", () => {
     expect(items[2].excludedReasons.length).toBeGreaterThan(0);
   });
 
+  it("条件ごとの照合（matches）を付ける。条件外の学校にも、満たさない条件を付ける（examination#1083）", () => {
+    const schools = [school("pub", { basic: { establishment: "公立" } }), school("high", { access: { schoolBus: { available: true } } })];
+    const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["私立"] }, weight: 3 }, want("schoolBus", { wanted: true })];
+    const { items } = rankItems(schools, sel(conditions));
+    const high = items.find((i) => i.id === "high");
+    expect(high.matches.map((m) => [m.key, m.kind, m.status])).toEqual([["establishment", "must", "met"], ["schoolBus", "want", "met"]]);
+    expect(high.matches[1].points).toBeGreaterThan(0);
+    const pub = items.find((i) => i.id === "pub");
+    expect(pub.matches.find((m) => m.key === "establishment").status).toBe("unmet");
+  });
+
+  it("条件が未設定なら、matches は null", () => {
+    expect(rankItems([school("a")], sel([])).items[0].matches).toBeNull();
+  });
+
   it("校章は、サムネイル用に、url・出典だけを返す（紹介写真のimageは、返さない）", () => {
     const item = toListItem({ id: "a", name: "A", image: { url: "https://i.example/photo.jpg" }, emblem: { url: "https://i.example/a.png", pageUrl: "https://p.example/", credit: "A学園", checkedAt: "2026-12-09" } });
     expect(item.emblem).toEqual({ url: "https://i.example/a.png", pageUrl: "https://p.example/", credit: "A学園" });

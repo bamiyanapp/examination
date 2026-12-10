@@ -203,9 +203,10 @@ const byRanking = (a, b) => {
  * @param {{key:string, kind:"must"|"want", weight?:number, params?:object}[]} input.conditions
  * @param {Object<string, number|null>} [input.commuteMinutes] 学校id → 通学時間（分）。家庭ごとの入力値。無ければ未確認
  * @param {"女子"|"男子"|null} [input.gender] 子どもの性別（内部進学の対象かの判定に使う）
+ * @param {boolean} [input.withExcludedBreakdown] 条件外の学校にも、条件ごとの照合（breakdown）を付ける（学校一覧の詳細。examination#1083）。保存する結果には付けない
  * @returns {{ranked: object[], top3: object[], excluded: object[]}}
  */
-function scoreSchools({ schools, conditions, commuteMinutes = {}, gender = null }) {
+function scoreSchools({ schools, conditions, commuteMinutes = {}, gender = null, withExcludedBreakdown = false }) {
   const normalized = normalizeConditions(conditions);
   const ctx = { commuteMinutes, gender };
   const ranked = [];
@@ -214,7 +215,7 @@ function scoreSchools({ schools, conditions, commuteMinutes = {}, gender = null 
     const breakdown = evaluateSchool(school, normalized, ctx);
     const failed = breakdown.filter((b) => b.kind === "must" && b.met === false);
     if (failed.length > 0) {
-      excluded.push({ schoolId: school.id, name: school.name, reasons: failed.map(({ key, label }) => ({ key, label })) });
+      excluded.push({ schoolId: school.id, name: school.name, reasons: failed.map(({ key, label }) => ({ key, label })), ...(withExcludedBreakdown ? { breakdown } : {}) });
       continue;
     }
     const { score, coverage } = scoreWants(breakdown);

@@ -12,6 +12,32 @@ interface Station {
   note?: string | null;
 }
 
+// 条件ごとの照合（examination#1083）。LINEの結果と同じ値・マーク
+interface Match {
+  key: string;
+  label: string;
+  kind: "must" | "want";
+  status: "met" | "partial" | "unmet" | "unknown";
+  points: number;
+}
+
+const STATUS_MARK: Record<Match["status"], string> = { met: "◎", partial: "△", unmet: "×", unknown: "？" };
+// 何の項目か分かるよう、条件の頭に付ける絵文字
+const CONDITION_EMOJI: Record<string, string> = {
+  commuteTime: "🚃",
+  schoolBus: "🚌",
+  annualCost: "💴",
+  lunch: "🍱",
+  establishment: "🏫",
+  coeducation: "👫",
+  religion: "⛪",
+  philosophyTags: "💡",
+  internalRate: "🎓",
+  juniorHighExamSupport: "📚",
+  examsExclude: "🙅",
+  parentInterview: "👪",
+};
+
 interface SchoolItem {
   id: string;
   name: string;
@@ -35,6 +61,7 @@ interface SchoolItem {
   sourceUrl: string | null;
   score?: number | null;
   excludedReasons?: string[] | null;
+  matches?: Match[] | null;
 }
 
 async function issueVoiceToken(): Promise<string> {
@@ -83,35 +110,59 @@ function ScoreBadge({ school }: { school: SchoolItem }) {
   return null;
 }
 
+function MatchList({ matches }: { matches: Match[] }) {
+  return (
+    <div className="mt-2">
+      <div className="fw-bold">📋 条件との照合</div>
+      <ul className="list-unstyled mb-1">
+        {matches.map((m) => (
+          <li key={m.key}>
+            {STATUS_MARK[m.status]} {CONDITION_EMOJI[m.key] ?? "▫️"} {m.label}
+            {m.kind === "must" && <span className="badge text-bg-light border ms-1">必須</span>}
+            {m.status === "unknown" ? "（未確認）" : m.kind === "want" ? ` ${m.points}点` : ""}
+          </li>
+        ))}
+      </ul>
+      <div className="text-muted">◎満たす △一部 ×満たさない ？未確認。点数は、確認できた条件だけで計算しています。</div>
+    </div>
+  );
+}
+
 function Details({ school }: { school: SchoolItem }) {
+  const facts = [
+    school.schoolBus && "🚌 スクールバスあり",
+    school.lunch && `🍱 昼食: ${school.lunch}`,
+    typeof school.annualCost === "number" && `💴 年間の学費 約${Math.round(school.annualCost / 10000)}万円（${school.costYear}）`,
+    school.internalRate !== null && `🎓 内部進学 約${school.internalRate}%`,
+    school.capacity && `👥 募集: ${school.capacity}`,
+  ].filter(Boolean) as string[];
   return (
     <div className="px-3 pb-3 small">
-      {school.excludedReasons && <div className="text-danger mb-1">条件に合いません: {school.excludedReasons.join("・")}</div>}
-      {school.summary && <div className="mb-1">{school.summary}</div>}
-      {school.stations.length > 0 && <div>最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>}
-      <div>
-        {[school.schoolBus && "スクールバスあり", school.lunch && `昼食: ${school.lunch}`, typeof school.annualCost === "number" && `年間の学費 約${Math.round(school.annualCost / 10000)}万円（${school.costYear}）`, school.internalRate !== null && `内部進学 約${school.internalRate}%`, school.capacity && `募集: ${school.capacity}`]
-          .filter(Boolean)
-          .join(" / ")}
-      </div>
-      {school.exams.length > 0 && <div>考査: {school.exams.join("・")}</div>}
+      {school.excludedReasons && <div className="text-danger mb-1">🚫 条件に合いません: {school.excludedReasons.join("・")}</div>}
+      {school.summary && <div className="mb-1">💡 {school.summary}</div>}
+      {school.stations.length > 0 && <div>🚃 最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>}
+      {facts.map((fact) => (
+        <div key={fact}>{fact}</div>
+      ))}
+      {school.exams.length > 0 && <div>✏️ 考査: {school.exams.join("・")}</div>}
+      {school.matches && school.matches.length > 0 && <MatchList matches={school.matches} />}
       {(school.mapUrl || school.sourceUrl) && (
-        <div className="mt-1 d-flex gap-3">
+        <div className="mt-2 d-flex gap-3">
           {school.mapUrl && (
             <a href={school.mapUrl} target="_blank" rel="noreferrer">
-              Googleマップ
+              🗺️ Googleマップ
             </a>
           )}
           {school.sourceUrl && (
             <a href={school.sourceUrl} target="_blank" rel="noreferrer">
-              出典を見る
+              🔗 出典を見る
             </a>
           )}
         </div>
       )}
       {school.emblem && (
         <div className="text-muted mt-1">
-          校章の出典: <a href={school.emblem.pageUrl} target="_blank" rel="noreferrer">{school.emblem.credit}</a>
+          🏷️ 校章の出典: <a href={school.emblem.pageUrl} target="_blank" rel="noreferrer">{school.emblem.credit}</a>
         </div>
       )}
     </div>

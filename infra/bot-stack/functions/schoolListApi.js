@@ -40,15 +40,18 @@ function toListItem(school) {
   };
 }
 
+// 条件ごとの照合（満たす・一部・満たさない・未確認）。LINEの結果と同じ値（examination#1083）
+const toMatches = (breakdown) => breakdown.map(({ key, label, kind, status, points }) => ({ key, label, kind, status, points }));
+
 // 条件に合う順に並べる（examination#1037）。本人の条件で採点し、点数の高い順 → 必須条件で外れた学校（理由つき）の順。
 // 条件が未設定なら、並べ替えず、点数も付けない
 function rankItems(schools, selection) {
   const items = schools.map(toListItem);
-  if (!selection || selection.conditions.length === 0) return { items: items.map((item) => ({ ...item, score: null, excludedReasons: null })), ranked: false };
-  const { ranked, excluded } = scoreSchools({ schools, conditions: selection.conditions, commuteMinutes: toCommuteMinutes(selection.commute), gender: selection.gender });
+  if (!selection || selection.conditions.length === 0) return { items: items.map((item) => ({ ...item, score: null, excludedReasons: null, matches: null })), ranked: false };
+  const { ranked, excluded } = scoreSchools({ schools, conditions: selection.conditions, commuteMinutes: toCommuteMinutes(selection.commute), gender: selection.gender, withExcludedBreakdown: true });
   const byId = new Map(items.map((item) => [item.id, item]));
-  const matched = ranked.map((r) => ({ ...byId.get(r.schoolId), score: r.score, excludedReasons: null }));
-  const out = excluded.map((e) => ({ ...byId.get(e.schoolId), score: null, excludedReasons: e.reasons.map((reason) => reason.label) }));
+  const matched = ranked.map((r) => ({ ...byId.get(r.schoolId), score: r.score, excludedReasons: null, matches: toMatches(r.breakdown) }));
+  const out = excluded.map((e) => ({ ...byId.get(e.schoolId), score: null, excludedReasons: e.reasons.map((reason) => reason.label), matches: toMatches(e.breakdown) }));
   return { items: [...matched, ...out], ranked: true };
 }
 
