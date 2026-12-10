@@ -10,6 +10,33 @@ import { captureScreenshot } from "./screenshot.js";
 // アドレスには一切触れない
 const testEmail = `e2e-test-${Date.now()}@example.com`;
 
+// 打ち切られた実行（CIの取り消し・5xx等）が残した、テスト用アドレスを片付ける（examination#1138）。
+// 実行中の別のCIが追加したアドレスを消さないよう、30分以上前に作られたものだけを対象にする。
+// 「e2e-test@example.com」（セットアップ用）は、時刻を含まないため、対象外
+const STALE_AFTER_MS = 30 * 60 * 1000;
+const STALE_TEST_EMAIL = /e2e-test-(\d+)@example\.com/;
+
+test("古いテスト用アドレスを片付ける", async ({ page, context }) => {
+  test.setTimeout(180_000);
+  await loginAsE2ETestUser(context);
+  await page.goto("/settings/allowed-emails/");
+  await expect(page.getByRole("heading", { name: "閲覧許可メールアドレスの管理" })).toBeVisible();
+
+  const staleBefore = Date.now() - STALE_AFTER_MS;
+  const rows = page.getByRole("listitem").filter({ hasText: STALE_TEST_EMAIL });
+  for (;;) {
+    const count = await rows.count();
+    let target = null;
+    for (let i = 0; i < count && target === null; i += 1) {
+      const match = STALE_TEST_EMAIL.exec(await rows.nth(i).innerText());
+      if (match && Number(match[1]) < staleBefore) target = { index: i, email: match[0] };
+    }
+    if (target === null) break;
+    await rows.nth(target.index).getByRole("button", { name: "削除" }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: target.email })).toHaveCount(0);
+  }
+});
+
 test("認証済みで許可メールアドレスの追加・削除ができる", async ({ page, context }, testInfo) => {
   await loginAsE2ETestUser(context);
   await page.goto("/settings/allowed-emails/");
