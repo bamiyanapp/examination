@@ -127,6 +127,15 @@
         "life",
         "progression"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://kunimoto.ac.jp/primary/wp-content/themes/kunimoto_primary/images/admission/pdf/2027requirements.pdf",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "image": {
@@ -142,5 +151,11 @@
     "pageUrl": "https://kunimoto.ac.jp/primary/",
     "credit": "国本小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "cost": {
+    "annualTotal": 708000,
+    "year": "2027年度入学",
+    "items": "授業料 月46,000円×12・施設設備費 月10,000円×12（2027年度新入生から適用予定）・光熱費 月3,000円×12",
+    "note": "入学金160,000円・教材費（年40,000円程度。学年による）・給食費（1食610円。1年生。注文制）・制服などは含めない。"
   }
 }
