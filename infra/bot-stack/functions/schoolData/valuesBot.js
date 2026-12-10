@@ -36,6 +36,7 @@ const toInput = (state) => ({
   order: state.order,
   reactions: state.reactions,
   reactionOrder: state.reactionOrder,
+  schoolReactions: state.schoolReactions,
   adjust: state.adjust,
   levels: state.levels,
 });

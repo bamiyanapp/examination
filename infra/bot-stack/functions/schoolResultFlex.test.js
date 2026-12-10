@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
 
+// フッターの、リンクのボタン（反応のボタンの行を除く）
+const linksOf = (footer) => footer.contents.filter((b) => b.action?.type === "uri");
+
 const require = createRequire(import.meta.url);
 const { buildResultFlex } = require("./schoolResultFlex");
 
@@ -68,16 +71,18 @@ describe("buildResultFlex", () => {
     expect(bubble.hero.url).toBe("https://img.example.jp/a.jpg");
     expect(bubble.hero.action.uri).toBe("https://a.example.jp/");
     expect(JSON.stringify(bubble.body)).toContain("画像: A小学校公式サイト");
-    expect(bubble.footer.contents[0].action.uri).toBe("https://a.example.jp/");
+    expect(linksOf(bubble.footer)[0].action.uri).toBe("https://a.example.jp/");
   });
 
   it("画像が無い学校は、heroなし。出典のURLがあれば、ボタンだけ付ける。何も無ければ、フッターなし", () => {
     const withSource = buildResultFlex({ top3: [school({ sourceUrl: "https://src.example.jp/a" })] }).contents.contents[0];
     expect(withSource.hero).toBeUndefined();
-    expect(withSource.footer.contents[0].action.uri).toBe("https://src.example.jp/a");
+    expect(linksOf(withSource.footer)[0].action.uri).toBe("https://src.example.jp/a");
     const none = buildResultFlex({ top3: [school()] }).contents.contents[0];
     expect(none.hero).toBeUndefined();
-    expect(none.footer).toBeUndefined();
+    // 学校のidがあるため、反応のボタンの行だけは、出る（examination#1122）
+    expect(linksOf(none.footer)).toHaveLength(0);
+    expect(none.footer.contents).toHaveLength(1);
   });
 
   it("内訳が多いときは、8行に切り詰め、残りの件数を出す", () => {
@@ -95,7 +100,7 @@ describe("buildResultFlex", () => {
     expect(bubble.hero.url).toBe("https://lh3.googleusercontent.com/p/x");
     expect(JSON.stringify(bubble.body)).toContain("画像: 山田太郎（Google マップ）");
     expect(JSON.stringify(bubble.body)).not.toContain("A小学校公式サイト");
-    expect(bubble.footer.contents[0].action.uri).toBe("https://maps.google.com/contrib/1");
+    expect(linksOf(bubble.footer)[0].action.uri).toBe("https://maps.google.com/contrib/1");
   });
 
   it("写真を取れなかった学校は、公式サイトの画像のまま", () => {
@@ -107,12 +112,28 @@ describe("buildResultFlex", () => {
   it("Googleマップのリンクがあれば、カードの下部へ「Googleマップ」のボタンを、出典のボタンの前に出す", () => {
     const mapUrl = "https://www.google.com/maps/search/?api=1&query=A%E5%B0%8F%E5%AD%A6%E6%A0%A1";
     const both = buildResultFlex({ top3: [school({ mapUrl, sourceUrl: "https://src.example.jp/a" })] }).contents.contents[0];
-    expect(both.footer.contents.map((b) => [b.action.label, b.action.uri])).toEqual([
+    expect(linksOf(both.footer).map((b) => [b.action.label, b.action.uri])).toEqual([
       ["Googleマップ", mapUrl],
       ["出典を見る", "https://src.example.jp/a"],
     ]);
     const mapOnly = buildResultFlex({ top3: [school({ mapUrl })] }).contents.contents[0];
-    expect(mapOnly.footer.contents).toHaveLength(1);
-    expect(mapOnly.footer.contents[0].action.label).toBe("Googleマップ");
+    expect(linksOf(mapOnly.footer)).toHaveLength(1);
+    expect(linksOf(mapOnly.footer)[0].action.label).toBe("Googleマップ");
+  });
+});
+
+describe("反応のボタン（examination#1122）", () => {
+  it("カードに、◎いい・×違う・?わからないの3つのボタンを、postbackで付ける。学校のidが無ければ、出さない", () => {
+    const bubble = buildResultFlex({ top3: [school({ schoolId: "seijo" })] }).contents.contents[0];
+    const row = bubble.footer.contents[0];
+    expect(row.contents.map((b) => [b.action.type, b.action.label, b.action.data])).toEqual([
+      ["postback", "◎いい", "school-reaction:love:seijo"],
+      ["postback", "×違う", "school-reaction:no:seijo"],
+      ["postback", "?わからない", "school-reaction:unknown:seijo"],
+    ]);
+    // displayText を付けると、トークに発言として表示され、自由な質問として扱われてしまう
+    expect(row.contents.every((b) => b.action.displayText === undefined)).toBe(true);
+    const noId = buildResultFlex({ top3: [school({ schoolId: undefined })] }).contents.contents[0];
+    expect(noId.footer).toBeUndefined();
   });
 });
