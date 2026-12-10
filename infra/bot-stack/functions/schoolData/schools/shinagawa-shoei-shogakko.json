@@ -28,7 +28,16 @@
         "walkMinutes": 6
       }
     ],
-    "schoolBus": null
+    "schoolBus": {
+      "available": true,
+      "stations": [
+        "大井町",
+        "立会川",
+        "青物横丁",
+        "馬込",
+        "大崎"
+      ]
+    }
   },
   "life": {
     "afterSchool": {
@@ -94,6 +103,15 @@
         "philosophy",
         "life",
         "progression"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://elementaryschool.shinagawa-shouei.ac.jp/schoolguide/schoolbus/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "access"
       ]
     }
   ],
