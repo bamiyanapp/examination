@@ -169,7 +169,7 @@ CloudFrontの`viewer-request`イベント（キャッシュヒット時も含め
 - **メンバー管理**: 上記「閲覧許可メールアドレスの管理」の通り、一覧・追加・削除は自分の所属家族の範囲に限定される
 - **退会と家族データの完全削除**（[Issue #284](https://github.com/bamiyanapp/examination/issues/284)）: `/_admin/emails`で自分自身のメールアドレスを削除しようとした場合、家族に他のメンバーが残っていれば拒否する。自分が最後の1人の場合のみ許可し、退会と同時に家族の全データを削除する。`checkAuth.js`が`bot-stack`の内部API（`POST /internal/delete-family-data`、`functions/deleteFamilyData.js`。`notifyFamilyCreated.js`と同じ共有シークレット方式）を呼び、`examination-family-profile`・`examination-interview-questions`・`examination-mock-interviews`（いずれも対象`familySlug`の全件）・`examination-line-links`（対象emailの行）を削除させた上で、成功を確認してから`examination-allowed-emails`の自分の行と`examination-families`の家族レコード自体を削除する。内部API呼び出しが失敗した場合はsite-stack側のデータを削除せず、部分的な削除状態を避ける。`app/allowed-emails/`は削除前に`window.confirm`で警告を表示し、削除成功後はセッションが無意味になるため`/_logout`（Googleセッションも含む完全ログアウト）へ遷移する
 - **初期データ**: `cd.yml`の「Seed families table and backfill familySlug」ステップが、`examination-families`が空の場合のみ初期家族（`chofu-suzuki`）を投入し、`familySlug`属性が未設定の既存の許可メールアドレスへ同じslugをバックフィルする（冪等）
-- 一部の一度きりの移行スクリプト（`scripts/seed-mock-interviews.js`・`scripts/seed-mock-interview-2026-08-23.js`）は、旧Markdownファイルまたは外部（塾）で実施した面接特訓講座に由来する初期家族（`chofu-suzuki`）固有のデータを移行するものであり、意図的に`chofu-suzuki`をハードコードしたまま残している（他家族の作成・運用には影響しない）
+- 一度きりの移行スクリプト（`seed-mock-interviews.js`・`seed-mock-interview-2026-08-23.js`）と、文字化けの診断・修正のworkflowは、役目を終えたため削除した（examination#707）。移行済みであることは、本番のレコードの件数で確認した。診断用に残しているworkflowは、`test-ops-alert.yml`（運用アラートの通知経路の確認）と、`measure-pwa-navigation-latency.yml`（PWA起動の計測。#175）である
 
 ## LINE bot（`bot-stack/`）
 
