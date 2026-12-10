@@ -52,11 +52,12 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9A%81%E6%98%9F%E5%B0%8F%E5%AD%A6%E6%A0%A1",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9A%81%E6%98%9F%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJO7RmlEGMGGARymZUNol7NX4",
   "emblem": {
     "url": "https://www.gyosei-e.ed.jp/wp-content/themes/No1_theme01/apple-touch-icon.png",
     "pageUrl": "https://www.gyosei-e.ed.jp/",
     "credit": "暁星小学校公式サイト",
     "checkedAt": "2026-12-10"
-  }
+  },
+  "placeId": "ChIJO7RmlEGMGGARymZUNol7NX4"
 }
