@@ -122,6 +122,15 @@
       "fields": [
         "progression"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://elementaryschool.shinagawa-shouei.ac.jp/entrance/application/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "image": {
@@ -137,5 +146,11 @@
     "pageUrl": "https://elementaryschool.shinagawa-shouei.ac.jp/",
     "credit": "品川翔英小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "cost": {
+    "annualTotal": 900000,
+    "year": "2026年度（参考。2027年度は一部変更される）",
+    "items": "月額校納金75,000円×12か月（授業料 45,000円・維持費 17,000円・PTA会費 2,000円・後援会費 1,500円・積立金 4,500円・諸経費 5,000円）",
+    "note": "月額の納付月数（12か月）は、公式の記載から確認できず、12か月と仮定した。入学時の入学金250,000円・施設費200,000円・入学準備金50,000円、スクールバス代（希望者・有料）・給食費は含めない"
   }
 }
