@@ -86,7 +86,9 @@ jobs:
           if [ -z "$ADMIN_NOTIFY_EMAIL" ]; then
             # ALLOWED_EMAILSは、VariableでもSecretでもよい（Variableを優先）
             ADMIN_NOTIFY_EMAIL=$(printf '%s' "${ALLOWED_EMAILS_VAR:-$ALLOWED_EMAILS_SECRET}" | tr ',;' '  ' | awk '{print $1}')
-            [ -n "$ADMIN_NOTIFY_EMAIL" ] && echo "ADMIN_NOTIFY_EMAILは未設定のため、ALLOWED_EMAILSの先頭の1件を使います"
+            # 先頭の1件は、管理者本人とは限らない。運用アラームのLINE通知が、他の利用者へ届く原因になる（examination#1086）。
+            # 気づけるよう、実行の注釈（スマホのJob Summary）に警告を出す。値は出さない
+            [ -n "$ADMIN_NOTIFY_EMAIL" ] && echo "::warning title=ADMIN_NOTIFY_EMAILが未設定::ALLOWED_EMAILSの先頭の1件へ、運用アラーム・新規家族登録の通知が届きます。管理者本人のメールを、Repository Variable ADMIN_NOTIFY_EMAIL に設定してください"
           fi
           case "$ADMIN_NOTIFY_EMAIL" in
             ?*@?*) ;;
