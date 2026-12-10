@@ -1,0 +1,56 @@
+{
+  "id": "hosen-gakuen-shogakko",
+  "name": "宝仙学園小学校",
+  "area": "東京都中野区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "男女計70名",
+    "fee": 20000,
+    "exams": [
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "推薦は10月1日〜5日に出願、11月1日に選考。一般は10月15日〜11月9日に出願、11月14日に選考",
+    "note": "選抜は、個人テスト・行動観察・面接。個人テストの内容は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131332?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%AE%9D%E4%BB%99%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

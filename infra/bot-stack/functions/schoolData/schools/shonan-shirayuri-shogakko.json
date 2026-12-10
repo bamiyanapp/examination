@@ -1,0 +1,57 @@
+{
+  "id": "shonan-shirayuri-shogakko",
+  "name": "湘南白百合学園小学校",
+  "area": "神奈川県藤沢市",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "108名（内部進学者を含む）",
+    "fee": 25000,
+    "exams": [
+      "ペーパー",
+      "運動",
+      "行動観察"
+    ],
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "Web出願は、A・B日程が2025年8月25日〜9月8日、C日程が11月19日〜12月22日。選考は、A日程が10月21日、B日程が10月22日、C日程が2026年1月10日",
+    "note": "2027年度入学の要項は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32140609?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%B9%98%E5%8D%97%E7%99%BD%E7%99%BE%E5%90%88%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "koen-joshigakuin-shotoka",
+  "name": "光塩女子学院初等科",
+  "aliases": [
+    "光塩初等科"
+  ],
+  "area": "東京都杉並区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "女子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "80名",
+    "fee": 25000,
+    "exams": [
+      "ペーパー",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "願書配布は6月6日〜10月9日。児童テストは11月4日、合格発表は11月6日",
+    "note": "選抜は、筆記・行動観察・保護者同伴面接"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131377?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%85%89%E5%A1%A9%E5%A5%B3%E5%AD%90%E5%AD%A6%E9%99%A2%E5%88%9D%E7%AD%89%E7%A7%91"
+}
