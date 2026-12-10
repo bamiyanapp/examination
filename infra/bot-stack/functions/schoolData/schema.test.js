@@ -276,6 +276,8 @@ describe("validateSchool: 年間の学費の出典（examination#986）", () => 
 describe("validateSchool: 教育内容（education。examination#1121）", () => {
   const withEducation = (education, extraSource = true) => {
     const school = baseSchool();
+    // 実データに、教育内容と、その出典が入っていても、このテストは、それに依らない
+    school.sources = school.sources.map((source) => ({ ...source, fields: source.fields.filter((field) => field !== "education") })).filter((source) => source.fields.length > 0);
     school.education = education;
     if (extraSource) school.sources.push({ type: "web", url: "https://example.jp/e", retrievedOn: "2026-12-10", status: "公式で確認", fields: ["education"] });
     return school;

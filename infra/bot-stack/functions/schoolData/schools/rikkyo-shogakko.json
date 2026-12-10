@@ -56,6 +56,24 @@
       "fields": [
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.prim.rikkyo.ac.jp/feature/index.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.prim.rikkyo.ac.jp/philosophy/faith.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%AB%8B%E6%95%99%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ_2Ctb1eNGGARslt6z0quwyU",
@@ -65,5 +83,44 @@
     "credit": "立教小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJ_2Ctb1eNGGARslt6z0quwyU"
+  "placeId": "ChIJ_2Ctb1eNGGARslt6z0quwyU",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "ICT教育に取り組む。iPad miniを学習で使用"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "英語教育は創立と同時に開始。聞く・話すを中心に教える"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "立教学院の一貫連携で、大学まで競争せずに進学できる"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "1年から日記教育・読書科で、自分の考えを表現する力を育てる"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "設立以来キャンプを重視。2〜4年は3年かけて野外炊事を学ぶ"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "縦割りグループのキャンプ。6年は4人グループで学習をまとめる"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "教育目標の一つが、子どもの自主的態度を養うこと"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "礼拝・聖書の時間を設け、祈りを大切にする"
+    },
+    "sports": null,
+    "safety": {
+      "level": "some",
+      "evidence": "「わからない」が言える授業。一人ひとりの学習状況を確認"
+    }
+  }
 }

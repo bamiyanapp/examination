@@ -50,6 +50,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.yochisha.keio.ac.jp/academics/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.yochisha.keio.ac.jp/academics/activity/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%85%B6%E6%87%89%E7%BE%A9%E5%A1%BE%E5%B9%BC%E7%A8%9A%E8%88%8E&query_place_id=ChIJZf2EGhOLGGARVDSQRPNx14o",
@@ -59,5 +77,38 @@
     "credit": "慶應義塾幼稚舎公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJZf2EGhOLGGARVDSQRPNx14o"
+  "placeId": "ChIJZf2EGhOLGGARVDSQRPNx14o",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科の専科教員と、校内の理科園・ビオトープがある"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "希望者対象に、英国サマースクールなど4つの国際交流プログラム"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・絵画・造形・舞踊などを教科別の専科制で指導"
+    },
+    "nature": {
+      "level": "some",
+      "evidence": "4年は海浜学校（4泊5日）。校内に理科園・果樹がある"
+    },
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "「児童の自立を重視した自由な教育」を掲げる"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "some",
+      "evidence": "学年ごとの運動時間と、毎朝の駆け足・縄跳び"
+    },
+    "safety": {
+      "level": "some",
+      "evidence": "6年間クラス替えなし・担任持ち上がりで一人ひとりを見守る"
+    }
+  }
 }

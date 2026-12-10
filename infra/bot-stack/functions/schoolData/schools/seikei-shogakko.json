@@ -47,6 +47,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seikei.ac.jp/elementary/education/",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seikei.ac.jp/elementary/about/philosophy.html",
+      "retrievedOn": "2026-12-10",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%88%90%E8%B9%8A%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJj5R1FFHuGGARfyvX_Eg1ndk",
@@ -56,5 +74,38 @@
     "credit": "成蹊小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJj5R1FFHuGGARfyvX_Eg1ndk"
+  "placeId": "ChIJj5R1FFHuGGARfyvX_Eg1ndk",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科は3年から専科制。実験・観察を重視"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "全学年で英語科を実施。国際学級がある"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・美術は1年から専科制"
+    },
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "「仲間と共に感性豊かにやり遂げる力を育む」を掲げる"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "目指す子ども像は「自立・連帯・創造」。自奮自発の精神を重視"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "some",
+      "evidence": "体育は1年から専科制"
+    },
+    "safety": {
+      "level": "strong",
+      "evidence": "建学の精神の一つが「個性の尊重」"
+    }
+  }
 }
