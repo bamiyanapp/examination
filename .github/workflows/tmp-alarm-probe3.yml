@@ -23,4 +23,11 @@ jobs:
               [ "$I" != "None" ] && [ "$I" != "0.0" ] && echo "${F#examination-bot-prod-} invocations=$I"
             done
           done
+          echo "== voiceChat: ERROR行の件数（本文は出さない）"
+          G=/aws/lambda/examination-bot-prod-voiceChat
+          Q() { QID=$(aws logs start-query --log-group-name $G --start-time $(date -u -d '5 hours ago' +%s) --end-time $(date -u +%s) --query-string "$1" --query queryId --output text); until [ "$(aws logs get-query-results --query-id $QID --query status --output text)" = Complete ]; do sleep 2; done; aws logs get-query-results --query-id $QID --query "results[].[0].value,[1].value" --output text; }
+          echo "-- ERROR per 5min"; Q 'filter @message like /ERROR/ | stats count(*) as n by bin(5m) | sort @timestamp asc'
+          for PAT in 429 "quota|RESOURCE_EXHAUSTED" "503|UNAVAILABLE|overloaded" "timed out|timeout|aborted" "API key|401|403|PERMISSION"; do
+            echo "-- pattern: $PAT"; Q "filter @message like /ERROR/ and @message like /$PAT/ | stats count(*) as n"
+          done
           echo done
