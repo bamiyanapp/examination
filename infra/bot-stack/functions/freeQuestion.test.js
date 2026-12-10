@@ -1,0 +1,125 @@
+import { describe, it, expect, vi } from "vitest";
+import { findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS } from "./freeQuestion.js";
+
+// 受験や学校についての、自由な質問（examination#1017。段階1）
+
+const seijo = {
+  id: "seijo",
+  name: "成城学園初等学校",
+  aliases: ["成城学園初等部"],
+  area: "東京都世田谷区",
+  basic: { establishment: "私立", coeducation: "共学", religion: null },
+  philosophy: { summary: "個性尊重を柱にする", tags: [] },
+  access: { stations: [{ station: "成城学園前", line: "小田急小田原線", walkMinutes: 10 }], schoolBus: { available: false } },
+  progression: { internalRate: 92, attitude: "内部進学が大半" },
+  admission: { year: "2026年度入学", capacity: "男女各約34名", fee: 30000, exams: ["面接", "行動観察"], parentInterview: true, schedule: "11月上旬" },
+  cost: { annualTotal: 1194000, year: "2027年度入学", items: "授業料など" },
+  sources: [{ type: "web", retrievedOn: "2026-12-06" }, { type: "web", retrievedOn: "2026-12-10" }],
+};
+const kunimoto = { id: "kunimoto", name: "国本小学校", area: "東京都世田谷区", basic: {}, access: {}, progression: {}, admission: {}, sources: [{ type: "web", retrievedOn: "2026-12-06" }] };
+const teikyo = { id: "teikyo", name: "帝京大学小学校", basic: {}, access: {}, progression: {}, admission: {}, sources: [{ type: "web", retrievedOn: "2026-12-06" }] };
+const schools = [seijo, kunimoto, teikyo];
+
+describe("findMentionedSchools（質問に出た学校の特定）", () => {
+  it("校名・別名・短い呼び名で見つける", () => {
+    expect(findMentionedSchools("成城学園初等学校はどんな学校？", schools).map((s) => s.id)).toEqual(["seijo"]);
+    expect(findMentionedSchools("成城学園初等部について", schools).map((s) => s.id)).toEqual(["seijo"]);
+    expect(findMentionedSchools("成城学園は、どんな雰囲気？", schools).map((s) => s.id)).toEqual(["seijo"]);
+    expect(findMentionedSchools("国本と帝京大学の違いは？", schools).map((s) => s.id).sort()).toEqual(["kunimoto", "teikyo"]);
+  });
+
+  it("出ていなければ、空。短すぎる呼び名（1文字）では、一致させない", () => {
+    expect(findMentionedSchools("入試の前の日は何をする？", schools)).toEqual([]);
+    expect(findMentionedSchools("国は？", [{ ...kunimoto, name: "国小学校", aliases: [] }])).toEqual([]);
+  });
+
+  it("最大3校まで", () => {
+    const many = ["アルファ小学校", "ベータ小学校", "ガンマ小学校", "デルタ小学校"].map((name, i) => ({ id: `s${i}`, name }));
+    expect(findMentionedSchools("アルファ小学校とベータ小学校とガンマ小学校とデルタ小学校", many)).toHaveLength(3);
+  });
+
+  it("nameVariants は、校名の末尾（小学校・初等部など）を除いた呼び名も持つ", () => {
+    expect(nameVariants(seijo)).toEqual(expect.arrayContaining(["成城学園初等学校", "成城学園初等部", "成城学園"]));
+  });
+});
+
+describe("buildSchoolContext（根拠データ）", () => {
+  it("確認できた項目と、取得日（最新）を載せ、未確認の項目は「未確認」と明示する", () => {
+    const text = buildSchoolContext(seijo);
+    expect(text).toContain("成城学園初等学校（東京都世田谷区）");
+    expect(text).toContain("成城学園前駅（小田急小田原線） 徒歩10分");
+    expect(text).toContain("スクールバス: なし");
+    expect(text).toContain("約92%");
+    expect(text).toContain("面接・行動観察");
+    expect(text).toContain("保護者面接 あり");
+    expect(text).toContain("約1194000円");
+    expect(text).toContain("データの取得日: 2026-12-10");
+    const unknown = buildSchoolContext(kunimoto);
+    expect(unknown).toContain("最寄駅: 未確認");
+    expect(unknown).toContain("スクールバス: 未確認");
+    expect(unknown).toContain("率は未確認");
+    expect(unknown).toContain("年間の学費: 未確認");
+  });
+});
+
+describe("buildSystemPrompt", () => {
+  it("断定しない・出典と取得日・範囲外は戻す・個人情報を聞かない、を指示する", () => {
+    const prompt = buildSystemPrompt({ schools: [seijo] });
+    expect(prompt).toContain("300字程度");
+    expect(prompt).toContain("書かれていないことは");
+    expect(prompt).toContain("取得日");
+    expect(prompt).toContain("合否の見込み");
+    expect(prompt).toContain("住所・氏名・子どもの個人情報は、聞かない");
+    expect(prompt).toContain("成城学園初等学校");
+  });
+
+  it("学校が出ていないときは、学校の事実を答えず、案内するよう指示する", () => {
+    const prompt = buildSystemPrompt({ schools: [] });
+    expect(prompt).toContain("データのある学校の名前は出ていません");
+    expect(prompt).not.toContain("■");
+  });
+});
+
+describe("answerFreeQuestion", () => {
+  const deps = (over = {}) => ({ schools, callGemini: vi.fn().mockResolvedValue("お答えです"), checkLimit: vi.fn().mockResolvedValue(true), dailyLimit: 100, ...over });
+
+  it("学校データを根拠にして、AIへ渡し、返答を返す", async () => {
+    const d = deps();
+    const reply = await answerFreeQuestion({ text: "成城学園は、どんな雰囲気？", email: "a@example.com" }, d);
+    expect(reply).toBe("お答えです");
+    const messages = d.callGemini.mock.calls[0][0];
+    expect(messages[0].role).toBe("system");
+    expect(messages[0].content).toContain("成城学園初等学校");
+    expect(messages[1]).toEqual({ role: "user", content: "成城学園は、どんな雰囲気？" });
+    expect(d.checkLimit).toHaveBeenCalledWith("a@example.com");
+  });
+
+  it("上限に達していれば、AIを呼ばず、その旨を返す", async () => {
+    const d = deps({ checkLimit: vi.fn().mockResolvedValue(false) });
+    const reply = await answerFreeQuestion({ text: "質問", email: "a@example.com" }, d);
+    expect(reply).toContain("上限（100回）に達しました");
+    expect(d.callGemini).not.toHaveBeenCalled();
+  });
+
+  it("AIが失敗したら、失敗した旨を返す（例外にしない）", async () => {
+    const d = deps({ callGemini: vi.fn().mockRejectedValue(new Error("boom")) });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const reply = await answerFreeQuestion({ text: "質問", email: "a@example.com" }, d);
+    expect(reply).toContain("失敗しました");
+    spy.mockRestore();
+  });
+
+  it("入力が空なら、null（AIも上限も使わない）", async () => {
+    const d = deps();
+    expect(await answerFreeQuestion({ text: "   ", email: "a@example.com" }, d)).toBeNull();
+    expect(d.checkLimit).not.toHaveBeenCalled();
+  });
+
+  it("長い入力は、切り詰めて渡す。長い返答も、切り詰める", async () => {
+    const d = deps({ callGemini: vi.fn().mockResolvedValue("あ".repeat(MAX_REPLY_CHARS + 50)) });
+    const reply = await answerFreeQuestion({ text: "い".repeat(MAX_INPUT_CHARS + 100), email: "a@example.com" }, d);
+    expect(d.callGemini.mock.calls[0][0][1].content).toHaveLength(MAX_INPUT_CHARS);
+    expect(reply).toHaveLength(MAX_REPLY_CHARS + 1);
+    expect(reply.endsWith("…")).toBe(true);
+  });
+});
