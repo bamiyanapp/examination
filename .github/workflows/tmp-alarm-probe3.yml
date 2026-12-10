@@ -1,0 +1,26 @@
+name: tmp-alarm-probe3
+on:
+  push:
+    branches: [claude/alarm-probe3]
+    paths: [".github/workflows/tmp-alarm-probe3.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: 関数ごとの呼び出し数（件数だけ）を、5xxの時間帯と、そうでない時間帯で比べる
+        run: |
+          for W in "2026-12-10T03:55:00Z 2026-12-10T04:00:00Z burst-0358" "2026-12-10T06:10:00Z 2026-12-10T06:16:00Z burst-0613" "2026-12-10T06:21:00Z 2026-12-10T06:26:00Z burst-0623" "2026-12-10T05:00:00Z 2026-12-10T05:30:00Z quiet"; do
+            set -- $W; echo "== $3 ($1 - $2)"
+            for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
+              I=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Invocations --dimensions Name=FunctionName,Value=$F --start-time $1 --end-time $2 --period 3600 --statistics Sum --query "Datapoints[0].Sum" --output text)
+              [ "$I" != "None" ] && [ "$I" != "0.0" ] && echo "${F#examination-bot-prod-} invocations=$I"
+            done
+          done
+          echo done
