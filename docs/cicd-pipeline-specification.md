@@ -4,12 +4,20 @@
 
 ## CIワークフロー（`.github/workflows/ci.yml`）
 
-本リポジトリは、`app/`配下の独立したReact（Vite）アプリ（13個）と、`infra/`配下のServerlessスタック（`auth-stack`・`site-stack`・`bot-stack`）で構成される、家族向けの小学校受験サポートである（[Issue #4](https://github.com/bamiyanapp/examination/issues/4)）。frontend/backendの固定ディレクトリ構成を持たないため、`reusable-ci.yml`を、次のとおり呼び出す。
+本リポジトリは、家族向けの小学校受験サポートである（[Issue #4](https://github.com/bamiyanapp/examination/issues/4)）。構成は、次の2つである。
+
+- `app/`配下の、独立したReact（Vite）アプリ（13個）
+- `infra/`配下の、Serverlessスタック（`auth-stack`・`site-stack`・`bot-stack`）
+
+frontend/backendの固定ディレクトリ構成を持たない。そのため、`reusable-ci.yml`を、次のとおり呼び出す。
 
 - `packages`: 各アプリと、`infra/bot-stack`・`infra/site-stack`を、matrixで、lint・test（・buildのあるもの）の対象にする。カバレッジのしきい値（`coverage_threshold`）は、パッケージごとに、実測の最小値を下回らない範囲で、ラチェット方式で設定する
-- `e2e_packages`・`enable_e2e_test`・`enable_e2e_path_selection`: E2Eは、デプロイ済みの本番に対して実行する。変更に関係するアプリだけ実行する。AWSアカウントのLambdaの同時実行の上限（10）を超えないよう、`e2e_max_parallel`で並列数を絞る（[Issue #1094](https://github.com/bamiyanapp/examination/issues/1094)・[#1099](https://github.com/bamiyanapp/examination/issues/1099)）。E2Eのカバレッジ閾値（`coverage_threshold`・`e2e_coverage_threshold`）は、実測の最小値を下回らない範囲で、引き上げていく（[Issue #465](https://github.com/bamiyanapp/examination/issues/465)）
+- `e2e_packages`・`enable_e2e_test`・`enable_e2e_path_selection`: E2Eは、デプロイ済みの本番に対して実行する。変更に関係するアプリだけ実行する。
+- `e2e_max_parallel`: Lambdaの同時実行の上限（10）を超えないよう、E2Eの並列数を絞る（[Issue #1094](https://github.com/bamiyanapp/examination/issues/1094)・[#1099](https://github.com/bamiyanapp/examination/issues/1099)）。E2Eのカバレッジ閾値（`coverage_threshold`・`e2e_coverage_threshold`）は、実測の最小値を下回らない範囲で、引き上げていく（[Issue #465](https://github.com/bamiyanapp/examination/issues/465)）
 - `enable_standards_check`: `dev-standards` submoduleのsymlink欠落・`.gitignore`の内容乖離を検知する
-- 検査: コード重複・シークレット・メール直書き・DynamoDBの保護・IAM・セキュリティヘッダー・CDNフォント・依存更新のリスク・textlint・mermaid図（`mermaid_doc_paths`）。それぞれ、`ci.yml`の`enable_*`入力で、有効にしている
+- 検査（コード）: コード重複・シークレット・メール直書き・DynamoDBの保護・IAM
+- 検査（配信・文書）: セキュリティヘッダー・CDNフォント・依存更新のリスク・textlint・mermaid図（`mermaid_doc_paths`）
+- 上記の検査は、`ci.yml`の`enable_*`入力で、それぞれ有効にしている
 - `commitlint`: コミットメッセージ・PRタイトルのConventional Commits検証
 
 コミットメッセージ検証（`npm ci` → `commitlint`）のため、リポジトリルートに `package.json` を配置している。依存は `@commitlint/cli` / `@commitlint/config-conventional` のみを持つ。
