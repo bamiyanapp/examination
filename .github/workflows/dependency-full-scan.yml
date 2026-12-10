@@ -1,0 +1,30 @@
+name: Dependency full vulnerability scan
+
+# ロックされている依存パッケージ全体（直接・間接）を、週次で、既知の脆弱性について検査する（examination#703）。
+# Renovateの更新PRは、PRの差分だけを見るため、PRが出ない脆弱性を検知できない。
+# リポジトリは、アプリ・スタックごとに、19個のpackage-lock.jsonを持つ。dev-standards#1368で、複数指定に対応した。
+# 結果は、トラッキング用のIssueへ反映される（同名のopen Issueがあれば更新し、無ければ作る）。
+# スマートフォンのGitHub（Actionsタブ → このworkflow → Run workflow）からも、手動で実行できる
+on:
+  schedule:
+    # 木曜3:00 UTC（日本時間では木曜正午12:00）。シークレットの全履歴スキャン（水曜）と、曜日を分ける
+    - cron: "0 3 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  scan:
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-full-scan.yml@v2.197.0
+    with:
+      self_ref: v2.197.0
+      lockfile_path: |
+        package-lock.json
+        app/*/package-lock.json
+        infra/*/package-lock.json
+        fonts/package-lock.json
+        vendor/package-lock.json
+      tracking_issue_labels: '["bug", "priority: medium"]'
