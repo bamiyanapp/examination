@@ -1,0 +1,9 @@
+{
+  "name": "examination-fonts",
+  "private": true,
+  "version": "0.0.0",
+  "description": "サイト共通のWebフォント（M PLUS Rounded 1c）。cd.ymlが、サイトの /fonts/ へ配置する（examination#739）。全アプリが同じファイルを参照するため、アプリごとに同梱せず、ここに1つだけ置く",
+  "dependencies": {
+    "@fontsource/m-plus-rounded-1c": "^5.2.0"
+  }
+}

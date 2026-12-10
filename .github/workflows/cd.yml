@@ -66,6 +66,7 @@ jobs:
             app/school-list/package-lock.json
             app/school-map/package-lock.json
             app/family-create/package-lock.json
+            fonts/package-lock.json
             vendor/package-lock.json
 
       # 管理用アカウントのメール（ADMIN_NOTIFY_EMAIL）は、新規家族登録の通知（examination#259）と
@@ -114,6 +115,17 @@ jobs:
         run: |
           mkdir -p site/education site/settings
           cp 404.html site/404.html
+
+      # サイト共通のWebフォント（M PLUS Rounded 1c。examination#739）。Google FontsのCDNへ依存せず、
+      # 同じフォントをCI・E2E・本番で使う。日本語フォントは、1ウェイトで約2.7MB・127ファイルのため、
+      # アプリごとに同梱せず、サイトの /fonts/ に1つだけ置き、全アプリが参照する。使うウェイトは、400・500・700（normalのみ）
+      - name: Embed shared fonts (M PLUS Rounded 1c)
+        working-directory: fonts
+        run: |
+          npm ci
+          mkdir -p ../site/fonts/files
+          cp node_modules/@fontsource/m-plus-rounded-1c/files/*-400-normal.woff2 node_modules/@fontsource/m-plus-rounded-1c/files/*-500-normal.woff2 node_modules/@fontsource/m-plus-rounded-1c/files/*-700-normal.woff2 ../site/fonts/files/
+          cat node_modules/@fontsource/m-plus-rounded-1c/400.css node_modules/@fontsource/m-plus-rounded-1c/500.css node_modules/@fontsource/m-plus-rounded-1c/700.css > ../site/fonts/m-plus-rounded-1c.css
 
       # LINE連携ページ（examination#78、React段階移行 Phase 1）。MkDocsが生成した
       # 同名パスのページを、app/line-link/でビルドしたReactアプリの静的アセットで上書きする
