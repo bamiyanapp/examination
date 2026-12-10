@@ -86,13 +86,27 @@ function footerOf({ mapUrl, sourceUrl, schoolId }) {
   return { type: "box", layout: "vertical", spacing: "sm", contents: row ? [row, ...contents] : contents };
 }
 
+// 年間の学費（examination#986）。分からない学校は、出さない
+function costLabel(cost) {
+  if (!cost || typeof cost.annualTotal !== "number") return null;
+  const man = Math.round(cost.annualTotal / 10000);
+  const year = cost.year ? `（${cost.year}）` : "";
+  return `💴 年間の学費 約${man}万円${year}`;
+}
+
+// 通学時間と年間の学費の行（分からないものは出さない）
+function factLines(school) {
+  const labels = [school.commute ? commuteLabel(school.commute) : null, costLabel(school.cost)];
+  return labels.filter(Boolean).map((label) => text(label, { size: "sm" }));
+}
+
 function schoolBubble(school, rank, photo) {
   const body = [
     text(`${rank}位`, { size: "xs", color: "#6c757d" }),
     text(school.name, { weight: "bold", size: "lg" }),
     text(scoreLabel(school), { size: "sm", margin: "sm" }),
   ];
-  if (school.commute) body.push(text(commuteLabel(school.commute), { size: "sm" }));
+  body.push(...factLines(school));
   body.push(...stationLines(school.stations));
   body.push(...valuesLines(school.values));
   const lines = (school.breakdown ?? []).slice(0, MAX_BREAKDOWN_LINES).map(breakdownLine);

@@ -47,6 +47,15 @@ describe("buildResultFlex", () => {
     expect(json).not.toContain("設置形態 null");
   });
 
+  it("年間の学費を、万円と年度つきでカードに出す。分からなければ出さない", () => {
+    const flat = (snapshot) => JSON.stringify(buildResultFlex(snapshot));
+    const withCost = flat({ top3: [school({ cost: { annualTotal: 824000, year: "2026年度" } })] });
+    expect(withCost).toContain("💴 年間の学費 約82万円（2026年度）");
+    expect(flat({ top3: [school({ cost: { annualTotal: 704000, year: null } })] })).toContain("💴 年間の学費 約70万円");
+    expect(flat({ top3: [school({ cost: null })] })).not.toContain("年間の学費");
+    expect(flat({ top3: [school()] })).not.toContain("年間の学費");
+  });
+
   it("最寄駅を、路線・徒歩分・メモ付きでカードに出す。無ければ出さない", () => {
     const stations = [
       { station: "つくし野", line: "東急田園都市線", walkMinutes: 5, note: null },
