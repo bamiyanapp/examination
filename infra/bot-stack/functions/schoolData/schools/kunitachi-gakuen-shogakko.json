@@ -1,0 +1,57 @@
+{
+  "id": "kunitachi-gakuen-shogakko",
+  "name": "国立学園小学校",
+  "area": "東京都国立市",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "男女105名（内部進学者を含む）",
+    "fee": 25000,
+    "exams": [
+      "運動",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "出願は2025年10月前半〜11月。選考は11月上旬〜11月下旬（推薦と一般I〜III日程）",
+    "note": "2027年度入学の要項は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32132144?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%9B%BD%E7%AB%8B%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

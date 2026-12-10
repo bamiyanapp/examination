@@ -1,0 +1,57 @@
+{
+  "id": "hinode-gakuen-shogakko",
+  "name": "日出学園小学校",
+  "area": "千葉県市川市",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "102名（内部進学者を含む）",
+    "fee": 22000,
+    "exams": [
+      "ペーパー",
+      "行動観察",
+      "面接"
+    ],
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "第一志望入試・第1回一般・第2回一般の3回。選考は10月16日・10月22日・11月15日",
+    "note": "2027年度入学の要項は未確認。出願資格に、通学の所要時間がおおむね80分以内との条件がある（2025年度入試）"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32120175?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E5%87%BA%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

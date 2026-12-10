@@ -1,0 +1,57 @@
+{
+  "id": "kawamura-shogakko",
+  "name": "川村小学校",
+  "area": "東京都豊島区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "女子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "約80名（自己推薦個別審査 約25名・一般個別審査 前期 約40名・後期 約15名）",
+    "fee": 25000,
+    "exams": [
+      "行動観察",
+      "運動",
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "出願書類の提出は10月1日〜10月28日（Web出願後に郵送）。自己推薦個別審査は11月1日",
+    "note": "自己推薦は行動観察・運動機能・親子面接、一般は行動観察・運動機能・保護者面接。募集人員の合計は、資料の数字を足したもの"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32131408?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%B7%9D%E6%9D%91%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

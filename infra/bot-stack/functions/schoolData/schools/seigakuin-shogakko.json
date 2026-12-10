@@ -1,0 +1,53 @@
+{
+  "id": "seigakuin-shogakko",
+  "name": "聖学院小学校",
+  "area": "東京都北区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2026年度入学（2025年実施）",
+    "capacity": "男女72名（内部進学者を含む）",
+    "fee": 25000,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "出願は10月1日〜7日。面接日は10月18日、入試日は11月4日",
+    "note": "2027年度入学の要項は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://univpress.co.jp/wp-content/uploads/2026shogakko_14.pdf",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%81%96%E5%AD%A6%E9%99%A2%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

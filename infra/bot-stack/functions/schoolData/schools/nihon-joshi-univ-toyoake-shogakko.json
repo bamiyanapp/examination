@@ -1,0 +1,58 @@
+{
+  "id": "nihon-joshi-univ-toyoake-shogakko",
+  "name": "日本女子大学附属豊明小学校",
+  "aliases": [
+    "豊明小学校"
+  ],
+  "area": "東京都文京区",
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "女子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "約54名（附属豊明幼稚園からの進学者は除く）",
+    "fee": null,
+    "exams": [
+      "面接"
+    ],
+    "parentInterview": true,
+    "competition": null,
+    "schedule": "Web出願は2026年9月7日〜10月3日。面接は10月17日または18日、考査は11月1日、合格発表は11月3日",
+    "note": "選抜は、本人と保護者の面接と、簡単なテスト。テストの内容は未確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://school.js88.com/scl_e/32130975?page=9",
+      "retrievedOn": "2026-12-10",
+      "status": "二次情報で確認",
+      "fields": [
+        "basic",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E5%A5%B3%E5%AD%90%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E8%B1%8A%E6%98%8E%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}
