@@ -14,19 +14,22 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: 新しい並列設定のE2E（06:57 UTC以降）の、拒否と5xxの件数
+      - name: 07:10〜07:45 UTCの5xx・拒否・エラー・ERROR行の件数（本文は出さない）
         run: |
-          START=2026-12-10T06:57:00Z; END=$(date -u +%Y-%m-%dT%H:%M:00Z)
+          START=2026-12-10T07:10:00Z; END=2026-12-10T07:45:00Z
           API=$(aws cloudwatch describe-alarms --alarm-names examination-bot-prod-httpapi-5xx --query "MetricAlarms[0].Dimensions[?Name=='ApiId'].Value | [0]" --output text)
-          echo "== window $START - $END"
-          echo "-- 5xx / Count per 5min (nonzero)"
-          for M in 5xx Count; do echo $M; aws cloudwatch get-metric-statistics --namespace AWS/ApiGateway --metric-name $M --dimensions Name=ApiId,Value=$API --start-time $START --end-time $END --period 300 --statistics Sum --query "sort_by(Datapoints,&Timestamp)[?Sum>\`0\`].[Timestamp,Sum]" --output text; done
-          echo "-- Lambda Throttles total in window"
+          for M in 5xx 4xx Count; do echo "-- $M"; aws cloudwatch get-metric-statistics --namespace AWS/ApiGateway --metric-name $M --dimensions Name=ApiId,Value=$API --start-time $START --end-time $END --period 300 --statistics Sum --query "sort_by(Datapoints,&Timestamp)[?Sum>\`0\`].[Timestamp,Sum]" --output text; done
+          echo "-- per function (Invocations / Errors / Throttles) in window"
           for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
-            T=$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Throttles --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 7200 --statistics Sum --query "Datapoints[0].Sum" --output text)
-            [ "$T" != "None" ] && [ "$T" != "0.0" ] && echo "${F#examination-bot-prod-} throttles=$T"
+            g() { aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name $1 --dimensions Name=FunctionName,Value=$F --start-time $START --end-time $END --period 3600 --statistics Sum --query "Datapoints[0].Sum" --output text; }
+            I=$(g Invocations); E=$(g Errors); T=$(g Throttles)
+            [ "$I" != "None" ] && echo "${F#examination-bot-prod-} inv=$I err=$E thr=$T"
           done
-          echo "-- alarm"
-          aws cloudwatch describe-alarm-history --alarm-name examination-bot-prod-httpapi-5xx --history-item-type StateUpdate --start-date $START --query "AlarmHistoryItems[].[Timestamp,HistorySummary]" --output text | head -5
+          echo "-- ERROR lines per function (count only, window)"
+          for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-bot-prod')].FunctionName" --output text); do
+            QID=$(aws logs start-query --log-group-name /aws/lambda/$F --start-time $(date -u -d $START +%s) --end-time $(date -u -d $END +%s) --query-string 'filter @message like /ERROR/ | stats count(*) as n' --query queryId --output text 2>/dev/null) || continue
+            until [ "$(aws logs get-query-results --query-id $QID --query status --output text)" = Complete ]; do sleep 2; done
+            N=$(aws logs get-query-results --query-id $QID --output json | jq -r '.results[0][0].value // "0"')
+            [ "$N" != "0" ] && echo "${F#examination-bot-prod-} ERROR=$N"
+          done
           echo done
-# recheck 1796887083
