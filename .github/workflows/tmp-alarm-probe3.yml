@@ -14,11 +14,9 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: Lambdaの同時実行の上限
+      - name: クォータの現状と、引き上げの申請の可否
         run: |
-          aws lambda get-account-settings --query "AccountLimit.[ConcurrentExecutions,UnreservedConcurrentExecutions]" --output text
-          for F in $(aws lambda list-functions --query "Functions[?starts_with(FunctionName,'examination-')].FunctionName" --output text); do
-            R=$(aws lambda get-function-concurrency --function-name $F --query ReservedConcurrentExecutions --output text 2>/dev/null)
-            [ -n "$R" ] && [ "$R" != "None" ] && echo "reserved ${F#examination-}: $R"
-          done
+          aws service-quotas get-service-quota --service-code lambda --quota-code L-B99A9384 --query "Quota.[Value,Adjustable]" --output text 2>&1 | head -3
+          aws service-quotas list-requested-service-quota-change-history-by-quota --service-code lambda --quota-code L-B99A9384 --query "RequestedQuotas[].[Status,DesiredValue,Created]" --output text 2>&1 | head -5
+          aws service-quotas get-aws-default-service-quota --service-code lambda --quota-code L-B99A9384 --query "Quota.Value" --output text 2>&1 | head -2
           echo done
