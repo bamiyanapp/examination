@@ -126,6 +126,33 @@
       "fields": [
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.kokagakuen.ac.jp/education/international",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.kokagakuen.ac.jp/education/religion",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.kokagakuen.ac.jp/education/basic",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -147,5 +174,41 @@
     "year": "2026年度の公式記載額（2027年度入学の確定額は未確認）",
     "items": "授業料 年468,000円・維持費 年96,000円・施設費 年54,000円・冷暖房費 年22,000円・教材費（加算費用）年50,000円・愛晃会費（1家庭）年20,000円",
     "note": "入学金300,000円・給食費・制服などは含めない。年度により改定されることがある。"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "ICT・AIを活用した学習。英語・理科・音楽・図工・体育は専科"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "生活の中に英語が溶け込む環境。国際教育に力を入れる"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "2年に1度、劇場で合唱・合奏を発表。作品展示"
+    },
+    "nature": {
+      "level": "some",
+      "evidence": "緑豊かな自然に囲まれた校舎。自然に親しむ縦割りグループ活動"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "1・2年、3・4年、5・6年の縦割りグループ活動"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "責任感と自立心を育てる"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "キリスト教の教えに基づく人間教育。宗教の授業が人気"
+    },
+    "sports": null,
+    "safety": {
+      "level": "some",
+      "evidence": "「子どもたち一人ひとりを大切に」を掲げる"
+    }
   }
 }

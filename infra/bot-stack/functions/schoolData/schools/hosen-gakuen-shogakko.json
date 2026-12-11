@@ -50,8 +50,59 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.hosen.jp/education/policy/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.hosen.jp/education/feature/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%AE%9D%E4%BB%99%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ0-uBpMXyGGARY5_V3F3Iagc",
-  "placeId": "ChIJ0-uBpMXyGGARY5_V3F3Iagc"
+  "placeId": "ChIJ0-uBpMXyGGARY5_V3F3Iagc",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "自ら問いを立て、探究する力を重視。ロボットプログラミング教室"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "オーストラリアのイングリッシュキャンプ（ホームステイ）がある"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "豊かな人間教育を「根」に、学力を育てる。進路サポートがある"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "理科・社会・音楽・図工・家庭科・体育・英語は専科指導"
+    },
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "「考える力」と「協働する力」を育てる"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "目指す姿は「自ら学ぶ人（学びの責任能力）」"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "仏教の精神。玄関の観音様に合掌して登校する"
+    },
+    "sports": null,
+    "safety": null
+  }
 }
