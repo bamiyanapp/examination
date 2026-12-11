@@ -117,25 +117,52 @@ function clamp(text) {
   return trimmed.length > MAX_REPLY_CHARS ? `${trimmed.slice(0, MAX_REPLY_CHARS)}…` : trimmed;
 }
 
-// deps: { schools, callGemini(messages), checkLimit(email) → boolean, dailyLimit }
-async function answerFreeQuestion({ text, email }, { schools, callGemini, checkLimit, dailyLimit }) {
-  const question = String(text ?? "").trim().slice(0, MAX_INPUT_CHARS);
-  if (question === "") return null;
-  if (!(await checkLimit(email))) {
-    return `本日のAI応答生成の上限（${dailyLimit}回）に達しました。日付が変わってからお試しください。`;
-  }
-  const mentioned = findMentionedSchools(question, schools);
-  let reply;
-  try {
-    reply = await callGemini([
-      { role: "system", content: buildSystemPrompt({ schools: mentioned }) },
-      { role: "user", content: question },
-    ]);
-  } catch (error) {
-    console.error("Gemini call failed (free question)", error.message);
-    return "回答の生成に失敗しました。もう一度お試しください。";
-  }
-  return clamp(reply);
+const MAX_HISTORY_TURNS = 3;
+
+// 直近の往復（{ q, a }）を、最大3往復に整える。壊れた形・長すぎる文は、捨てる／切り詰める（examination#1175）
+function normalizeHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter((turn) => turn && typeof turn.q === "string" && typeof turn.a === "string")
+    .map((turn) => ({ q: turn.q.slice(0, MAX_INPUT_CHARS), a: turn.a.slice(0, MAX_REPLY_CHARS) }))
+    .slice(-MAX_HISTORY_TURNS);
 }
 
-module.exports = { findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS };
+// 新しい往復を足した、直近の往復
+function nextHistory(history, question, answer) {
+  return normalizeHistory([...normalizeHistory(history), { q: question.slice(0, MAX_INPUT_CHARS), a: answer }]);
+}
+
+// 自由な質問に答える。戻り値: { text, ok, history } または null（入力が空）。
+// ok が true のときだけ、往復を、文脈として残す（上限・エラーの文は、残さない）
+// deps: { schools, callGemini(messages), checkLimit(email) → boolean, dailyLimit }
+async function askFreeQuestion({ text, email, history = [] }, { schools, callGemini, checkLimit, dailyLimit }) {
+  const question = String(text ?? "").trim().slice(0, MAX_INPUT_CHARS);
+  if (question === "") return null;
+  const past = normalizeHistory(history);
+  if (!(await checkLimit(email))) {
+    return { text: `本日のAI応答生成の上限（${dailyLimit}回）に達しました。日付が変わってからお試しください。`, ok: false, history: past };
+  }
+  // 学校は、直近の往復に出た学校も、根拠に含める（「そこは、どう？」のような続きの質問のため）
+  const mentioned = findMentionedSchools([...past.map((turn) => turn.q), question].join("\n"), schools);
+  const messages = [{ role: "system", content: buildSystemPrompt({ schools: mentioned }) }];
+  for (const turn of past) messages.push({ role: "user", content: turn.q }, { role: "assistant", content: turn.a });
+  messages.push({ role: "user", content: question });
+  let reply;
+  try {
+    reply = await callGemini(messages);
+  } catch (error) {
+    console.error("Gemini call failed (free question)", error.message);
+    return { text: "回答の生成に失敗しました。もう一度お試しください。", ok: false, history: past };
+  }
+  const answer = clamp(reply);
+  return { text: answer, ok: true, history: nextHistory(past, question, answer) };
+}
+
+// 文脈なしの、1問1答（段階1）。戻り値は、返信の文だけ。入力が空なら null
+async function answerFreeQuestion(input, deps) {
+  const result = await askFreeQuestion({ ...input, history: [] }, deps);
+  return result ? result.text : null;
+}
+
+module.exports = { findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS, MAX_HISTORY_TURNS };
