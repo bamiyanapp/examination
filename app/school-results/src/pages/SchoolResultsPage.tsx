@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import SchoolResults, { type SchoolResult } from "./SchoolResults.tsx";
 import PartnerSummary from "./PartnerSummary.tsx";
+import FreeQuestion from "./FreeQuestion.tsx";
 import type { Partner } from "../lib/partner.ts";
 import { API_BASE_URL } from "../components/apiBase.ts";
 
@@ -120,6 +121,7 @@ export default function SchoolResultsPage() {
       )}
       {status === "loaded" && <SchoolResults results={results} onRecommend={handleRecommend} isRecommending={isRecommending} error={recommendError} onReact={handleReact} />}
       {status === "loaded" && <PartnerSummary partners={partners} mine={mine} />}
+      {status === "loaded" && <FreeQuestion getToken={getToken} />}
     </main>
   );
 }

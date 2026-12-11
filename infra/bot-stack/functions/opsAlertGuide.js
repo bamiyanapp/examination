@@ -12,6 +12,7 @@ const FUNCTION_LABELS = {
   schoolSelectionApi: "小学校選び（条件・おすすめ）",
   schoolCommuteEstimateApi: "通学時間の概算",
   schoolListApi: "学校情報一覧",
+  freeQuestionApi: "学校・受験の質問（アプリ）",
   schoolMapApi: "学校の地図",
   familyProfileApi: "家族プロフィール",
   reportClientError: "アプリのエラー報告",

@@ -191,6 +191,17 @@ functions:
           path: /school-selection/recommend
           method: POST
 
+  # アプリの画面から、学校・受験について質問するAPI（examination#1177。#1017 の段階3）。
+  # AIの応答に時間がかかるため、timeoutは29秒（HTTP APIの上限30秒の手前）にする
+  freeQuestionApi:
+    handler: functions/freeQuestionApi.handler
+    memorySize: 256
+    timeout: 29
+    events:
+      - httpApi:
+          path: /free-question
+          method: POST
+
   # 学校情報の一覧の取得API（examination#973）。登録済みの学校の、一覧で見る項目を返す
   schoolListApi:
     handler: functions/schoolListApi.handler
