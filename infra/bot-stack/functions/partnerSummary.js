@@ -64,7 +64,9 @@ async function listPartnerSummaries({ familySlug, email }) {
   // 夫婦の価値観の比較（一致・違う点。どちらかが診断前なら null。examination#997）
   const partners = items.slice(0, MAX_PARTNERS).map((item, index) => {
     const partner = toSummary(item, index);
-    return { ...partner, comparison: compareValues(self?.values, partner.values) };
+    const comparison = compareValues(self?.values, partner.values);
+    // 違う点は、差の大きい順にそろえる（LINEと、アプリで、同じ並びにする）
+    return { ...partner, comparison: comparison ? { ...comparison, differ: byGap(comparison.differ) } : null };
   });
   return { self, partners };
 }
