@@ -74,6 +74,12 @@ describe("buildResultFlex", () => {
     expect(JSON.stringify(buildResultFlex({ top3: [school()] }))).not.toContain("価値観との相性");
   });
 
+  it("子どもの様子と結びつく一言（childHint）を、断定せずに出す。無ければ出さない（examination#1196）", () => {
+    const json = JSON.stringify(buildResultFlex({ top3: [school({ childHint: { words: ["電車", "虫"], fits: ["STEM・探究教育"] } })] }));
+    expect(json).toContain("お子さんの様子（電車・虫）から、STEM・探究教育に力を入れる学校が合うかもしれません");
+    expect(JSON.stringify(buildResultFlex({ top3: [school()] }))).not.toContain("お子さんの様子");
+  });
+
   it("画像があれば、heroに画像・出典の名前・出典のページへのボタンを付ける", () => {
     const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト", checkedAt: "2026-12-06" };
     const bubble = buildResultFlex({ top3: [school({ image })] }).contents.contents[0];

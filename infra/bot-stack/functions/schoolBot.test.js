@@ -418,6 +418,23 @@ describe("結果に、価値観との相性を載せる（examination#944）", (
   });
 });
 
+describe("結果に、子どもの様子と学校の特色の結びつけを載せる（examination#1196）", () => {
+  const sel = selection({ conditions: [cond("establishment", { anyOf: ["私立"] })] });
+  const schools = [school("A", { basic: { establishment: "私立" }, philosophy: { summary: null, tags: ["探究・科学"] } })];
+  const make = (selection) => buildResultSnapshot({ result: computeResults({ selection, schools }), selection, schools }).top3[0];
+  it("子どもの様子に、学校の特色と結びつく言葉があれば、childHint（言葉と領域）が付く。文の全体は、残さない", () => {
+    const diagnosis = buildDiagnosis({ answers: { "s-class-style": "b", "s-science": "a", "s-home": "a" }, childNote: "電車が大好きで、毎日図鑑を見ています" });
+    const entry = make({ ...sel, values: { parent: null, child: null, diagnosis } });
+    expect(entry.childHint).toEqual({ words: ["電車", "図鑑"], fits: ["STEM・探究教育"] });
+    expect(JSON.stringify(entry)).not.toContain("毎日図鑑を見ています");
+  });
+  it("子どもの様子が無い・言葉が当たらない・診断が無いときは null", () => {
+    expect(make(sel).childHint).toBeNull();
+    const noMatch = buildDiagnosis({ answers: { "s-science": "a" }, childNote: "よく笑う子です" });
+    expect(make({ ...sel, values: { parent: null, child: null, diagnosis: noMatch } }).childHint).toBeNull();
+  });
+});
+
 describe("結果に、年間の学費を載せる（examination#986）", () => {
   it("上位校に cost（年額・年度）が付く。分からない学校は null", () => {
     const sel = selection({ conditions: [cond("establishment", { anyOf: ["私立"] })] });
