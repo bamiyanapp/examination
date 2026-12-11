@@ -1,3 +1,10 @@
+# [1.157.0](https://github.com/bamiyanapp/examination/compare/v1.156.0...v1.157.0) (2026-12-11)
+
+
+### Features
+
+* **school-selection:** ×の反応を重ねて、避けたい傾向がはっきりしたら、Avoidに設定できる旨を案内する（[#1008](https://github.com/bamiyanapp/examination/issues/1008)） ([#1173](https://github.com/bamiyanapp/examination/issues/1173)) ([09f2c31](https://github.com/bamiyanapp/examination/commit/09f2c31a3cbf75295faee8d25101155536fac797))
+
 # [1.156.0](https://github.com/bamiyanapp/examination/compare/v1.155.0...v1.156.0) (2026-12-11)
 
 
