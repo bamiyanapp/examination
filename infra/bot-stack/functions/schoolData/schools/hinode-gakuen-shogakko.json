@@ -51,6 +51,33 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.hinode.ed.jp/elementary/education/feature/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.hinode.ed.jp/elementary/introduction/discipline/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.hinode.ed.jp/elementary/education/curriculum/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E5%87%BA%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJJ6MDX76GGGARZXZfOTSl1Nk",
@@ -60,5 +87,38 @@
     "credit": "日出学園小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJJ6MDX76GGGARZXZfOTSl1Nk"
+  "placeId": "ChIJJ6MDX76GGGARZXZfOTSl1Nk",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "情報の授業で、ICTツールを活用した探究型の授業を行う"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "1年から外国人講師の英会話（習熟度別）。3年から英文法"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "希望の進路目標に向け、学習意欲を高め、学力を伸ばす"
+    },
+    "arts": null,
+    "nature": {
+      "level": "strong",
+      "evidence": "自然教室（4年館山・5年那須・6年日光）。林間・臨海学校"
+    },
+    "social": null,
+    "autonomy": null,
+    "discipline": {
+      "level": "some",
+      "evidence": "人間教育の実践。教育理念として、人間形成を掲げる"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "磯の観察・登山・スキー・遠泳など、多彩な体験プログラム"
+    },
+    "safety": {
+      "level": "strong",
+      "evidence": "建学の精神は「少数主義・個性尊重・家族主義」"
+    }
+  }
 }

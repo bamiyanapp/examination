@@ -97,6 +97,24 @@
       "fields": [
         "access"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.meguroseibisho.ed.jp/about/edu.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.meguroseibisho.ed.jp/education/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -112,5 +130,38 @@
     "pageUrl": "https://www.meguroseibisho.ed.jp/",
     "credit": "サレジアン国際学園目黒星美小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "自然科学の基礎を体系的に学び、好奇心・探求心を身につける"
+    },
+    "english": null,
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "音楽は、聖歌を歌い、音楽づくり・演奏を経験する"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "合宿（フィールドワーク）。森の学校・美ら島学校・スキースクール"
+    },
+    "social": null,
+    "autonomy": {
+      "level": "some",
+      "evidence": "自らの知性を磨き、正しい判断力と選択能力を養う"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "「心の教育」を最も大切にする。ドン・ボスコの「理性・宗教・慈愛」"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "基礎体力をつけ、成功体験を重ねる"
+    },
+    "safety": {
+      "level": "strong",
+      "evidence": "一人ひとりをかけがえのない存在として大切にする教育"
+    }
   }
 }

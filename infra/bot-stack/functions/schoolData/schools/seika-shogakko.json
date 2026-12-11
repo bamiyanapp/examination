@@ -98,6 +98,24 @@
       "fields": [
         "progression"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seika-net.ed.jp/education/feature.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seika-net.ed.jp/education/subjects.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%B2%BE%E8%8F%AF%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJM4xBogVcGGARI-W4bOfxvQU",
@@ -107,5 +125,41 @@
     "pageUrl": "https://www.seika-net.ed.jp/",
     "credit": "精華小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "オリジナルのテキストの理科。「見る」ことを基礎にする"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "高学年は、英語で理科・社会を学ぶ"
+    },
+    "academics": {
+      "level": "strong",
+      "evidence": "全員が高い基礎学力を身につける、独自の授業とカリキュラム"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "音楽で、感性や思考力・好奇心を育む"
+    },
+    "nature": {
+      "level": "some",
+      "evidence": "体験学習を重視し、習得した知識を使えるようにする"
+    },
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "創立者の理想は、「自主自律」の強い心を持った子"
+    },
+    "discipline": {
+      "level": "some",
+      "evidence": "校訓を実践し、人間教育を行う"
+    },
+    "sports": {
+      "level": "strong",
+      "evidence": "毎朝「西グラウンド3周運動」から始まる"
+    },
+    "safety": null
   }
 }
