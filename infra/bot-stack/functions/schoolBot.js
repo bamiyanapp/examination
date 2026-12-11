@@ -9,6 +9,7 @@ const { ValidationError, validateStation, validateGender } = require("./schoolSe
 const { PHILOSOPHY_TAGS, EXAMS } = require("./schoolData/schema");
 const { startDiagnosis, handleDiagnosisMessage } = require("./schoolData/valuesBot");
 const { matchValues } = require("./schoolData/valuesMatch");
+const { childHintFor } = require("./schoolData/childNoteHints");
 const { scoreSchools, DEFAULT_WEIGHT, MIN_WEIGHT, MAX_WEIGHT } = require("./schoolData/scoring");
 
 // 条件を使わないときの答え。画面・ボタンでは「どちらでもよい」に統一する。以前の言い方（スキップ等）も、受け付ける
@@ -281,6 +282,8 @@ function buildResultSnapshot({ result, selection, schools = [] }) {
       cost: costOf(e.schoolId),
       // 価値観診断（examination#944）との相性。診断をしていなければ null
       values: byId.has(e.schoolId) ? matchValues(byId.get(e.schoolId), selection.values?.diagnosis) : null,
+      // 子どもの様子と学校の特色の結びつけ（examination#1196）。拾った言葉と合う領域だけを残す。文の全体は、結果に残さない
+      childHint: byId.has(e.schoolId) ? childHintFor(byId.get(e.schoolId), selection.values?.diagnosis?.childNote) : null,
       breakdown: e.breakdown.map((b) => ({ label: b.label, kind: b.kind, status: b.status, points: b.points ?? null })),
     })),
     excluded: result.excluded.slice(0, 10).map((e) => ({ name: e.name, reasons: e.reasons.map((r) => r.label) })),

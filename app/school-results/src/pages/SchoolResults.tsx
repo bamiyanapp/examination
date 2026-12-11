@@ -16,6 +16,8 @@ export interface ResultSchool {
   unknownMust: string[];
   commute: { minutes: number; status?: string } | null;
   values?: { score: number | null; fits: string[]; conflicts: string[]; unknown: string[] } | null;
+  // 子どもの様子と学校の特色の結びつけ（examination#1196）。無ければ null・未指定
+  childHint?: { words: string[]; fits: string[] } | null;
   stations?: { station: string; line: string | null; walkMinutes: number | null; note: string | null }[];
   image?: { url: string; pageUrl: string; credit: string } | null;
   sourceUrl?: string | null;
@@ -110,6 +112,11 @@ function SchoolCard({ school, rank, onReact }: { school: ResultSchool; rank: num
             {school.values.fits.length > 0 && <div>合う点: {school.values.fits.join("・")}</div>}
             {school.values.conflicts.length > 0 && <div className="text-danger">合わない点: {school.values.conflicts.join("・")}</div>}
             {school.values.unknown.length > 0 && <div className="text-warning-emphasis">要確認（学校のデータが不足）: {school.values.unknown.join("・")}</div>}
+          </div>
+        )}
+        {school.childHint && (
+          <div className="small mt-1 text-success-emphasis">
+            お子さんの様子（{school.childHint.words.join("・")}）から、{school.childHint.fits.join("・")}に力を入れる学校が合うかもしれません
           </div>
         )}
         <ul className="list-unstyled small mb-0 mt-1">

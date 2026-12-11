@@ -51,6 +51,12 @@ function stationLines(stations) {
 }
 
 // 価値観診断との相性（examination#944）。点数は、評価できた領域だけ。データが無い領域は、「要確認」と示す
+// 子どもの様子と学校の特色の結びつけ（examination#1196）。断定せず、「かもしれません」と言う
+function childHintLines(hint) {
+  if (!hint) return [];
+  return [text(`お子さんの様子（${hint.words.join("・")}）から、${hint.fits.join("・")}に力を入れる学校が合うかもしれません`, { size: "xs", wrap: true, color: "#1f6f66" })];
+}
+
 function valuesLines(values) {
   if (!values) return [];
   const head = values.score === null ? "価値観との相性: 評価できる項目がまだありません" : `価値観との相性: ${values.score}点`;
@@ -109,6 +115,7 @@ function schoolBubble(school, rank, photo) {
   body.push(...factLines(school));
   body.push(...stationLines(school.stations));
   body.push(...valuesLines(school.values));
+  body.push(...childHintLines(school.childHint));
   const lines = (school.breakdown ?? []).slice(0, MAX_BREAKDOWN_LINES).map(breakdownLine);
   if (lines.length > 0) body.push({ type: "box", layout: "vertical", margin: "md", spacing: "xs", contents: lines });
   if ((school.breakdown ?? []).length > MAX_BREAKDOWN_LINES) body.push(text(`ほか${school.breakdown.length - MAX_BREAKDOWN_LINES}件`, { size: "xs", color: "#6c757d" }));

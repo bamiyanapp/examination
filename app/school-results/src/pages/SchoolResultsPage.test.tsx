@@ -66,6 +66,13 @@ describe("SchoolResultsPage", () => {
     expect(screen.getByText("要確認（学校のデータが不足）: 体育・身体能力")).toBeInTheDocument();
   });
 
+  it("子どもの様子と結びつく一言（childHint）を出す。無ければ出さない（examination#1196）", async () => {
+    apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("A学校", { childHint: { words: ["電車"], fits: ["STEM・探究教育"] } }), school("B学校")])] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText(/お子さんの様子（電車）から、STEM・探究教育に力を入れる学校が合うかもしれません/)).toBeInTheDocument());
+    expect(screen.getAllByText(/お子さんの様子/)).toHaveLength(1);
+  });
+
   it("画像・Googleマップ・出典のリンクを出す", async () => {
     const image = { url: "https://img.example.jp/a.jpg", pageUrl: "https://a.example.jp/", credit: "A小学校公式サイト" };
     apiResponses.push(ok({ results: [result("2026-12-06T03:00:00.000Z", [school("A学校", { image, mapUrl: "https://www.google.com/maps/search/?api=1&query=x" })])] }));
