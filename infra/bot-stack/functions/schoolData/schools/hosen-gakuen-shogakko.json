@@ -35,7 +35,7 @@
       "行動観察",
       "面接"
     ],
-    "parentInterview": null,
+    "parentInterview": true,
     "competition": null,
     "schedule": "推薦は10月1日〜5日に出願、11月1日に選考。一般は10月15日〜11月9日に出願、11月14日に選考",
     "note": "選抜は、個人テスト・行動観察・面接。個人テストの内容は未確認"
@@ -67,6 +67,15 @@
       "status": "公式で確認",
       "fields": [
         "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.hosen.jp/guidance/recruit/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

@@ -5,7 +5,7 @@
   "area": null,
   "basic": {
     "establishment": "私立",
-    "coeducation": null,
+    "coeducation": "共学",
     "religion": null
   },
   "philosophy": {
@@ -98,6 +98,15 @@
       "status": "公式で確認",
       "fields": [
         "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://wakoe.wako.ed.jp/admission",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "basic"
       ]
     }
   ],
