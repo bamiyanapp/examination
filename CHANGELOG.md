@@ -1,3 +1,10 @@
+# [1.155.0](https://github.com/bamiyanapp/examination/compare/v1.154.0...v1.155.0) (2026-12-11)
+
+
+### Features
+
+* **school-results:** アプリの画面に、夫婦の価値観の比較（一致・違う点）を出す（[#997](https://github.com/bamiyanapp/examination/issues/997)） ([#1168](https://github.com/bamiyanapp/examination/issues/1168)) ([d09f25d](https://github.com/bamiyanapp/examination/commit/d09f25d348ce0854d9ce561186140e75aa614a5a))
+
 # [1.154.0](https://github.com/bamiyanapp/examination/compare/v1.153.0...v1.154.0) (2026-12-11)
 
 
