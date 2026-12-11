@@ -1,0 +1,24 @@
+{
+ "seimei-gakuen-shotogakko": {
+  "url": "https://www.seimei-gakuen.ed.jp/",
+  "miss": [
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "toko-gakuen-shogakko": {
+  "url": "https://www.tokoes.ed.jp/",
+  "miss": [
+   "coeducation"
+  ]
+ },
+ "wako-shogakko": {
+  "url": "https://wakoe.wako.ed.jp/",
+  "miss": [
+   "coeducation",
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ }
+}
