@@ -148,12 +148,15 @@ jobs:
       # 呼び出しを1つにすると、コミットメッセージ検証・標準化チェック・自動マージ判定の重複実行も無くなる
       # enable_e2e_path_selection（dev-standards#1705）: E2Eは本番APIを叩くため、無関係なPRでAI等の日次上限を
       # 消費しないよう、変更に関係するアプリだけ実行する。pathsは、自アプリ配下以外の、影響する共通ファイル
+      # examination#465（80%目標のラチェット引き上げ）。push-to-main run #48778776742 の実測値（4指標のうち、最小のもの）に、
+      # 約15ポイントのマージンを取って引き上げた: top 45（実測の最小 64.3%）・interview-questions 30（49.0%）・
+      # mock-interviews 45（60.6%）・allowed-emails 40（57.4%）。voice-practice 40（54.9%）・family-create 40（58.5%）は、据え置き
       e2e_packages: >-
-        [{"dir":"app/top","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        [{"dir":"app/top","coverage_threshold":45,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/voice-practice","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js","infra/bot-stack/functions/voiceChat*.js","infra/bot-stack/functions/aiApiLimit.js","infra/bot-stack/functions/aiClient*.js"]},
-        {"dir":"app/interview-questions","coverage_threshold":25,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
-        {"dir":"app/mock-interviews","coverage_threshold":20,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
-        {"dir":"app/allowed-emails","coverage_threshold":35,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/interview-questions","coverage_threshold":30,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/mock-interviews","coverage_threshold":45,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/allowed-emails","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/family-create","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]}]
       enable_e2e_path_selection: true
       # E2Eは、本番のAPIを叩く。AWSアカウントのLambdaの同時実行の上限が10のため、アプリを並列に実行すると、
