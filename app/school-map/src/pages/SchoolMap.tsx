@@ -18,12 +18,21 @@ export interface MapSchool {
   lat: number | null;
   lng: number | null;
   rank: number | null;
+  // 現在の条件での、点数と、外れた理由（必須条件で外れた学校だけ、理由が入る）。条件が未設定なら、どちらも null（examination#1187）
+  score?: number | null;
+  excludedReasons?: string[] | null;
 }
 
 const RANK_COLORS: Record<number, string> = { 1: "#d4a017", 2: "#9aa3ab", 3: "#b87333" };
 const DEFAULT_COLOR = "#1f6f66";
 const DEFAULT_CENTER = { lat: 35.68, lng: 139.55 };
 const FIT_PADDING = 48;
+
+const EXCLUDED_OPACITY = "0.35";
+
+function isExcluded(school: MapSchool): boolean {
+  return Array.isArray(school.excludedReasons) && school.excludedReasons.length > 0;
+}
 
 function SchoolDetail({ school }: { school: MapSchool }) {
   return (
@@ -32,7 +41,9 @@ function SchoolDetail({ school }: { school: MapSchool }) {
         <div className="fw-bold">
           {school.name}
           {school.rank !== null && <span className="ms-2 badge text-bg-warning">前回の結果 {school.rank}位</span>}
+          {isExcluded(school) && <span className="ms-2 badge text-bg-secondary">条件外</span>}
         </div>
+        {isExcluded(school) && <div className="small text-muted">必須条件を満たしません: {school.excludedReasons?.join(" / ")}</div>}
         <div className="small text-muted">{[school.area, school.establishment, school.coeducation].filter(Boolean).join(" / ")}</div>
         {school.stations.length > 0 && <div className="small mt-1">最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>}
         {typeof school.annualCost === "number" && (
@@ -57,9 +68,11 @@ function SchoolDetail({ school }: { school: MapSchool }) {
   );
 }
 
-function pinFor(maps: MapsLike, rank: number | null): HTMLElement {
+function pinFor(maps: MapsLike, rank: number | null, excluded: boolean): HTMLElement {
   const color = rank === null ? DEFAULT_COLOR : RANK_COLORS[rank] ?? DEFAULT_COLOR;
   const pin = new maps.marker.PinElement({ background: color, borderColor: "#ffffff", glyphColor: "#ffffff", glyph: rank === null ? "" : String(rank), scale: rank === null ? 1 : 1.3 });
+  // 必須条件で外れた学校は、薄く出す
+  if (excluded) pin.element.style.opacity = EXCLUDED_OPACITY;
   return pin.element;
 }
 
@@ -70,7 +83,7 @@ function plot(maps: MapsLike, el: HTMLElement, schools: MapSchool[], onSelect: (
   const markers = placed.map((school) => {
     const position = { lat: school.lat as number, lng: school.lng as number };
     bounds.extend(position);
-    const marker = new maps.marker.AdvancedMarkerElement({ map, position, title: school.name, content: pinFor(maps, school.rank), zIndex: school.rank === null ? 1 : 10 });
+    const marker = new maps.marker.AdvancedMarkerElement({ map, position, title: school.name, content: pinFor(maps, school.rank, isExcluded(school)), zIndex: school.rank !== null ? 10 : isExcluded(school) ? 0 : 1 });
     marker.addListener("click", () => onSelect(school.id));
     return marker;
   });
@@ -86,6 +99,7 @@ function FallbackList({ schools, onSelect }: { schools: MapSchool[]; onSelect: (
           <button type="button" className="btn btn-link p-0 text-start" onClick={() => onSelect(s.id)}>
             {s.rank !== null ? `${s.rank}位 ` : ""}
             {s.name}
+            {isExcluded(s) ? "（条件外）" : ""}
           </button>
         </li>
       ))}
@@ -139,6 +153,7 @@ export default function SchoolMap({ schools, mapsApiKey, loader = loadGoogleMaps
         <div ref={containerRef} role="region" aria-label="学校の地図" style={{ width: "100%", height: "60vh", minHeight: "20rem", borderRadius: "0.5rem", background: "#e2f0ee" }} />
       )}
       {state === "loading" && <p className="small text-muted mt-2">地図を読み込み中...</p>}
+      {state === "ready" && schools.some(isExcluded) && <p className="small text-muted mt-2">薄い印は、必須条件を満たさない学校です（タップで、理由が見られます）。</p>}
       {selected && <SchoolDetail school={selected} />}
       {state === "ready" && unplaced.length > 0 && <p className="small text-muted mt-2">位置を取れなかった学校（地図にはありません）: {unplaced.map((s) => s.name).join("・")}</p>}
     </div>

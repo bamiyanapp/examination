@@ -41,7 +41,7 @@ describe("schoolMapApi", () => {
     const body = JSON.parse(res.body);
     expect(res.statusCode).toBe(200);
     expect(body.schools.length).toBeGreaterThanOrEqual(26);
-    expect(body.schools[0]).toMatchObject({ lat: null, lng: null, rank: null });
+    expect(body.schools[0]).toMatchObject({ lat: null, lng: null, rank: null, score: null, excludedReasons: null });
     expect(body.mapsApiKey).toBeNull();
     expect(body.resultAt).toBeNull();
   });
@@ -59,5 +59,22 @@ describe("schoolMapApi", () => {
     expect(body.resultAt).toBe("2026-12-08T00:00:00.000Z");
     expect(body.schools.find((s) => s.id === "toin-gakuen-shogakko").rank).toBe(1);
     vi.restoreAllMocks();
+  });
+
+  it("条件があれば、現在の条件での点数と、外れた理由を付ける（examination#1187）", async () => {
+    authorize();
+    // 必須の条件: 設置形態が「国立」の学校だけ（登録済みの私立は、すべて外れる）
+    const conditions = [{ key: "establishment", kind: "must", params: { anyOf: ["国立"] }, weight: 3 }];
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({
+      Item: { nearestStation: { S: "" }, gender: { S: "" }, conditionsJson: { S: JSON.stringify(conditions) }, commuteJson: { S: "{}" } },
+    });
+    delete process.env.GOOGLE_MAPS_API_KEY;
+    const body = JSON.parse((await handler(request, {})).body);
+    const excluded = body.schools.filter((s) => Array.isArray(s.excludedReasons));
+    expect(excluded.length).toBeGreaterThan(0);
+    for (const school of excluded) {
+      expect(school.score).toBeNull();
+      expect(school.excludedReasons.length).toBeGreaterThan(0);
+    }
   });
 });
