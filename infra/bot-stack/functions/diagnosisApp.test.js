@@ -63,7 +63,15 @@ describe("applyAnswer", () => {
     expect(() => applyAnswer(null, { kind: "card", id: "c-inquiry", value: "meh" })).toThrow("反応が不正");
     expect(() => applyAnswer(null, { kind: "card", id: "ghost", value: "love" })).toThrow("未知の学校像");
     expect(() => applyAnswer(null, { kind: "other", id: "x", value: "y" })).toThrow("kind");
+    expect(() => applyAnswer(null, { kind: "levels", levels: { ghost: "want" } })).toThrow("未知の領域");
+    expect(() => applyAnswer(null, { kind: "levels", levels: { stem: "maybe" } })).toThrow("must / want / avoid");
+    expect(() => applyAnswer(null, { kind: "levels", levels: { stem: "must" } })).toThrow("確信度が高い領域だけ");
     expect(() => applyAnswer(null, [])).toThrow("JSONオブジェクト");
+  });
+
+  it("確定した扱い（Want）を記録できる。Must・Avoidは、確信度が高い領域だけ", () => {
+    const { input } = applyAnswer(null, { kind: "levels", levels: { stem: "want", sports: "want" } });
+    expect(input.levels).toEqual({ stem: "want", sports: "want" });
   });
 
   it("toState は、保存が無くても、空の診断から始める", () => {
