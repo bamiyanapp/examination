@@ -1,3 +1,10 @@
+# [1.161.0](https://github.com/bamiyanapp/examination/compare/v1.160.0...v1.161.0) (2026-12-11)
+
+
+### Features
+
+* **csp:** CSPをReport-Onlyで付け、E2EでCSP違反を検知する（[#719](https://github.com/bamiyanapp/examination/issues/719) 段階2b） ([#1185](https://github.com/bamiyanapp/examination/issues/1185)) ([5a20728](https://github.com/bamiyanapp/examination/commit/5a207281b0232dd3d4141e4d10dfcc2f8a19becb))
+
 # [1.160.0](https://github.com/bamiyanapp/examination/compare/v1.159.0...v1.160.0) (2026-12-11)
 
 
