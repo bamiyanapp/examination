@@ -1,3 +1,10 @@
+# [1.152.0](https://github.com/bamiyanapp/examination/compare/v1.151.0...v1.152.0) (2026-12-11)
+
+
+### Features
+
+* **school-selection:** 領域ごとのMust・Want・Avoidを、アプリの画面で編集する（段階5c） ([#1162](https://github.com/bamiyanapp/examination/issues/1162)) ([a1e1931](https://github.com/bamiyanapp/examination/commit/a1e19310256b09c593ea566f079eb6aa160faa4b)), closes [#1161](https://github.com/bamiyanapp/examination/issues/1161) [#942](https://github.com/bamiyanapp/examination/issues/942)
+
 # [1.151.0](https://github.com/bamiyanapp/examination/compare/v1.150.0...v1.151.0) (2026-12-11)
 
 
