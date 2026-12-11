@@ -617,6 +617,8 @@ jobs:
           npm ci
           mkdir -p ../site/vendor
           cp node_modules/bootstrap/dist/css/bootstrap.min.css ../site/vendor/bootstrap.min.css
+          # ダークモード切り替えのscript（各アプリのindex.htmlのインラインscriptから移した。examination#719）
+          cp theme-init.js ../site/vendor/theme-init.js
 
       # examination#72: 従来はCache-Controlを一切指定しておらず、S3オブジェクトに
       # ヘッダーが付与されないままだった。CloudFrontのDefaultCacheBehavior

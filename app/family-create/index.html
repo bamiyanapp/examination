@@ -8,19 +8,7 @@
     <!-- 共通のBootstrap（CSS）。cd.ymlが /vendor/ へ配置する（examination#704） -->
     <link href="/vendor/bootstrap.min.css" rel="stylesheet" />
     <title>おうち受験ラボ</title>
-    <script>
-      // OS設定に追従したダークモード切り替え（daisyUIのdark --prefersdark相当）。
-      // Bootstrap自体はdata-bs-theme属性でのダークモード切り替えを利用側に委ねている
-      // （dev-standards docs/shared-ui-components.md）
-      (function () {
-        var media = window.matchMedia("(prefers-color-scheme: dark)");
-        function applyTheme() {
-          document.documentElement.setAttribute("data-bs-theme", media.matches ? "dark" : "light");
-        }
-        applyTheme();
-        media.addEventListener("change", applyTheme);
-      })();
-    </script>
+    <script src="/vendor/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
