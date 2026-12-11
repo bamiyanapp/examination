@@ -28,7 +28,7 @@ describe("ValuesDiagnosisSection", () => {
     expect(screen.getByText(/Mustの提案:/).parentElement).toHaveTextContent("STEM・探究教育");
     expect(screen.getByText(/Avoidの提案:/).parentElement).toHaveTextContent("学力・進学実績");
     expect(screen.getAllByText("未確認").length).toBe(5);
-    expect(screen.getByText(/体を動かすのが好き/)).toBeInTheDocument();
+    expect(screen.getByDisplayValue("体を動かすのが好き")).toBeInTheDocument();
     expect(screen.getAllByText("（仮）").length).toBeGreaterThan(0);
   });
 
@@ -66,5 +66,35 @@ describe("ValuesDiagnosisSection", () => {
     render(<ValuesDiagnosisSection getToken={getToken} />);
     fireEvent.change(await screen.findByLabelText("STEM・探究教育の扱い"), { target: { value: "must" } });
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("確信度が高い領域だけ"));
+  });
+
+  it("子どもの様子を入力して保存できる。空にして保存すると、消す（null）", async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ values: { diagnosis: { profile: { importance, confidence }, childNote: "電車が大好き" } } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ kind: "done" }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ values: { diagnosis: { profile: { importance, confidence } } } }) });
+    render(<ValuesDiagnosisSection getToken={getToken} />);
+    const box = await screen.findByLabelText("👶 子どもの様子");
+    expect(box).toHaveValue("電車が大好き");
+    const save = screen.getByRole("button", { name: "保存" });
+    expect(save).toBeDisabled();
+    fireEvent.change(box, { target: { value: "" } });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ kind: "childNote", value: null });
+    await waitFor(() => expect(screen.getByLabelText("👶 子どもの様子")).toHaveValue(""));
+  });
+
+  it("診断が未実施でも、子どもの様子を入力・保存できる", async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ values: { parent: null, child: null } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ kind: "scenario" }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ values: { diagnosis: { childNote: "虫が好き" } } }) });
+    render(<ValuesDiagnosisSection getToken={getToken} />);
+    fireEvent.change(await screen.findByLabelText("👶 子どもの様子"), { target: { value: " 虫が好き " } });
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ kind: "childNote", value: "虫が好き" });
   });
 });

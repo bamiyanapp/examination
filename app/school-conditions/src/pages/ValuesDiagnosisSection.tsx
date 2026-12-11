@@ -122,6 +122,30 @@ function Summary({ profile }: { profile: Profile }) {
   );
 }
 
+const MAX_NOTE_LENGTH = 300;
+
+// 子どもの様子（最近夢中になっていること・好きなこと）の入力。空にして保存すると、消える
+function ChildNote({ saved, disabled, onSave }: { saved: string; disabled: boolean; onSave: (note: string) => void }) {
+  const [text, setText] = useState(saved);
+  const changed = text.trim() !== saved;
+  return (
+    <div className="mb-3">
+      <label htmlFor="child-note" className="form-label fw-bold">
+        👶 子どもの様子
+      </label>
+      <textarea id="child-note" className="form-control" rows={2} maxLength={MAX_NOTE_LENGTH} value={text} disabled={disabled} placeholder="最近夢中になっていること・好きなこと（例: 電車が大好き）" onChange={(e) => setText(e.target.value)} />
+      <div className="d-flex justify-content-between align-items-center mt-1">
+        <span className="text-muted small">
+          {text.length}/{MAX_NOTE_LENGTH}文字。診断の質問の参考にします
+        </span>
+        <button type="button" className="btn btn-sm btn-outline-primary" disabled={disabled || !changed} onClick={() => onSave(text.trim())}>
+          保存
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function ValuesDiagnosisSection({ getToken }: { getToken: () => Promise<string> }) {
   const [state, setState] = useState<{ status: "loading" } | { status: "error"; message: string } | { status: "ready"; diagnosis: Diagnosis | null }>({ status: "loading" });
 
@@ -130,11 +154,8 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // 領域ごとのMust・Want・Avoidを保存する（全領域の扱いを、まとめて送る）
-  async function changeLevel(current: Record<string, Level>, key: string, level: "" | Level) {
-    const next = { ...current };
-    if (level === "") delete next[key];
-    else next[key] = level;
+  // 診断の保存（領域ごとの扱い・子どもの様子）。保存したら、結果を読み直す
+  async function saveDiagnosis(body: Record<string, unknown>) {
     setSaving(true);
     setSaveError(null);
     try {
@@ -142,7 +163,7 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
       const res = await fetch(`${SCHOOL_SELECTION_API_URL}/diagnosis`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "levels", levels: next }),
+        body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `保存に失敗しました（${res.status}）`);
@@ -171,6 +192,14 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
     };
   }, [getToken, reloadKey]);
 
+  // 領域ごとのMust・Want・Avoidを保存する（全領域の扱いを、まとめて送る）
+  function changeLevel(current: Record<string, Level>, key: string, level: "" | Level) {
+    const next = { ...current };
+    if (level === "") delete next[key];
+    else next[key] = level;
+    return saveDiagnosis({ kind: "levels", levels: next });
+  }
+
   return (
     <section className="mt-5" aria-labelledby="values-diagnosis-heading">
       <h2 id="values-diagnosis-heading" className="h5 fw-bold">
@@ -183,6 +212,7 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
         </p>
       )}
       {state.status === "ready" && !state.diagnosis?.profile && <p className="text-muted">まだ診断していません。ここから、または、LINEで「診断」と送って、始められます。</p>}
+      {state.status === "ready" && <ChildNote key={state.diagnosis?.childNote ?? ""} saved={state.diagnosis?.childNote ?? ""} disabled={saving} onSave={(note) => saveDiagnosis({ kind: "childNote", value: note === "" ? null : note })} />}
       {state.status === "ready" && <DiagnosisAnswer getToken={getToken} hasDiagnosis={Boolean(state.diagnosis?.profile)} onChanged={() => setReloadKey((n) => n + 1)} />}
       {state.status === "ready" && state.diagnosis?.profile && (
         <>
@@ -191,11 +221,6 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
           {saveError && (
             <p className="text-danger" role="alert">
               {saveError}
-            </p>
-          )}
-          {state.diagnosis.childNote && (
-            <p className="mb-2">
-              <strong>👶 子どもの様子:</strong> {state.diagnosis.childNote}
             </p>
           )}
           <p className="text-muted small mb-0">（仮）は、確信が弱い項目です。続きは、ここか、LINEの「診断」で行えます。回答は、あなた自身のものだけを表示しています。</p>

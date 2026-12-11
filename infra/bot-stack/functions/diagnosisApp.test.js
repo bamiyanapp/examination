@@ -74,6 +74,14 @@ describe("applyAnswer", () => {
     expect(input.levels).toEqual({ stem: "want", sports: "want" });
   });
 
+  it("子どもの様子を記録できる（空にすると消える）。空文字・長すぎる文は、エラー", () => {
+    const { input } = applyAnswer(null, { kind: "childNote", value: "  電車が大好き  " });
+    expect(input.childNote).toBe("電車が大好き");
+    expect(applyAnswer(input, { kind: "childNote", value: null }).input.childNote).toBeNull();
+    expect(() => applyAnswer(null, { kind: "childNote", value: "   " })).toThrow("子どもの様子");
+    expect(() => applyAnswer(null, { kind: "childNote", value: "あ".repeat(301) })).toThrow("子どもの様子");
+  });
+
   it("toState は、保存が無くても、空の診断から始める", () => {
     expect(toState(null).order).toEqual([]);
   });
