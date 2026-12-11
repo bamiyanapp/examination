@@ -1,3 +1,10 @@
+# [1.154.0](https://github.com/bamiyanapp/examination/compare/v1.153.0...v1.154.0) (2026-12-11)
+
+
+### Features
+
+* **school-selection:** 夫婦の価値観を比べ、一致する点と話し合いのポイントを出す（[#997](https://github.com/bamiyanapp/examination/issues/997)） ([#1166](https://github.com/bamiyanapp/examination/issues/1166)) ([b27b5fc](https://github.com/bamiyanapp/examination/commit/b27b5fc17cd6dbba17886822af94cdc6ea64e46b)), closes [#1024](https://github.com/bamiyanapp/examination/issues/1024)
+
 # [1.153.0](https://github.com/bamiyanapp/examination/compare/v1.152.0...v1.153.0) (2026-12-11)
 
 
