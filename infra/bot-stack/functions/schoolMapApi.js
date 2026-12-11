@@ -2,7 +2,7 @@
 
 const { verifyBearerEmail } = require("./apiAuth");
 const { loadSchools } = require("./schoolData");
-const { toListItem } = require("./schoolListApi");
+const { toListItem, rankItems } = require("./schoolListApi");
 const { getSchoolSelection } = require("./schoolSelection");
 const { resolvePlaceLocations } = require("./placeLocations");
 
@@ -23,8 +23,12 @@ exports.handler = async (event) => {
   const schools = loadSchools();
   const [locations, selection] = await Promise.all([resolvePlaceLocations({ schools }), getSchoolSelection(auth.familySlug, auth.email)]);
   const ranks = rankOf(selection);
+  // 現在の条件での、点数・外れた理由（一覧と同じ採点。examination#1020 段階2）。条件が未設定なら、どちらも null
+  const scored = new Map(rankItems(schools, selection).items.map((item) => [item.id, item]));
   const items = schools.map((school) => ({
     ...toListItem(school),
+    score: scored.get(school.id)?.score ?? null,
+    excludedReasons: scored.get(school.id)?.excludedReasons ?? null,
     lat: locations.get(school.id)?.lat ?? null,
     lng: locations.get(school.id)?.lng ?? null,
     rank: ranks.get(school.id) ?? null,

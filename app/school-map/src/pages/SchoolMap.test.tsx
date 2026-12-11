@@ -77,6 +77,43 @@ describe("SchoolMap", () => {
     expect(fake.markers[0].options.zIndex).toBeGreaterThan(fake.markers[1].options.zIndex as number);
   });
 
+  it("必須条件で外れた学校は、薄い印にし、手前に出さない。凡例を添える（examination#1187）", async () => {
+    const fake = fakeMaps();
+    const schools = [school("a"), school("b", { excludedReasons: ["設置形態"] }), school("c", { rank: 1 })];
+    render(<SchoolMap schools={schools} mapsApiKey="k" loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(3));
+    const [a, b, c] = fake.markers;
+    expect((b.options.content as HTMLElement).style.opacity).toBe("0.35");
+    expect((a.options.content as HTMLElement).style.opacity).toBe("");
+    expect(b.options.zIndex).toBe(0);
+    expect(a.options.zIndex).toBe(1);
+    expect(c.options.zIndex).toBe(10);
+    expect(await screen.findByText(/薄い印は、必須条件を満たさない学校です/)).toBeInTheDocument();
+  });
+
+  it("条件が未設定（excludedReasons が null・未指定）なら、薄くせず、凡例も出さない", async () => {
+    const fake = fakeMaps();
+    render(<SchoolMap schools={[school("a", { excludedReasons: null }), school("b")]} mapsApiKey="k" loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(2));
+    expect((fake.markers[0].options.content as HTMLElement).style.opacity).toBe("");
+    expect(screen.queryByText(/薄い印は/)).not.toBeInTheDocument();
+  });
+
+  it("外れた学校をタップすると、「条件外」と、外れた理由を出す", async () => {
+    const fake = fakeMaps();
+    render(<SchoolMap schools={[school("a", { excludedReasons: ["設置形態", "通学時間"] })]} mapsApiKey="k" loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(1));
+    fake.markers[0].listeners.click();
+    expect(await screen.findByText("条件外")).toBeInTheDocument();
+    expect(screen.getByText(/必須条件を満たしません: 設置形態 \/ 通学時間/)).toBeInTheDocument();
+  });
+
+  it("地図が使えないときの一覧にも、「（条件外）」を付ける", () => {
+    render(<SchoolMap schools={[school("a"), school("b", { excludedReasons: ["設置形態"] })]} mapsApiKey={null} />);
+    expect(screen.getByRole("button", { name: "b小学校（条件外）" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "a小学校" })).toBeInTheDocument();
+  });
+
   it("マーカーをタップすると、学校の概要（順位・最寄駅・学費・リンク）を出す", async () => {
     const fake = fakeMaps();
     render(<SchoolMap schools={[school("a", { rank: 2 })]} mapsApiKey="k" loader={async () => fake.maps} />);
