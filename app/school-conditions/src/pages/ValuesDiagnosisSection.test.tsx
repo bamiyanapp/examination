@@ -17,7 +17,7 @@ describe("ValuesDiagnosisSection", () => {
   it("shows the guide when the diagnosis has not started", async () => {
     fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ values: { parent: null, child: null } }) });
     render(<ValuesDiagnosisSection getToken={getToken} />);
-    await waitFor(() => expect(screen.getByText(/LINEで「診断」と送ると/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/LINEで「診断」と送って/)).toBeInTheDocument());
   });
 
   it("shows the level per domain, the school image and the must/avoid proposals", async () => {

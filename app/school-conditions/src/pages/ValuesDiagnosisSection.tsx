@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../components/apiBase.ts";
+import DiagnosisAnswer from "./DiagnosisAnswer.tsx";
 
 // 価値観診断の結果（examination#1120・#942の段階5a）。読み取り専用。
 // LINE botの診断と同じ /school-selection API の values.diagnosis を読む。自分の回答だけを出す（#1024）。
@@ -105,6 +106,9 @@ function Summary({ profile }: { profile: Profile }) {
 export default function ValuesDiagnosisSection({ getToken }: { getToken: () => Promise<string> }) {
   const [state, setState] = useState<{ status: "loading" } | { status: "error"; message: string } | { status: "ready"; diagnosis: Diagnosis | null }>({ status: "loading" });
 
+  // 診断に答えたあと、結果を読み直す
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     getToken()
@@ -120,7 +124,7 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
     return () => {
       cancelled = true;
     };
-  }, [getToken]);
+  }, [getToken, reloadKey]);
 
   return (
     <section className="mt-5" aria-labelledby="values-diagnosis-heading">
@@ -133,7 +137,8 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
           {state.message}
         </p>
       )}
-      {state.status === "ready" && !state.diagnosis?.profile && <p className="text-muted">まだ診断していません。LINEで「診断」と送ると、始められます。</p>}
+      {state.status === "ready" && !state.diagnosis?.profile && <p className="text-muted">まだ診断していません。ここから、または、LINEで「診断」と送って、始められます。</p>}
+      {state.status === "ready" && <DiagnosisAnswer getToken={getToken} hasDiagnosis={Boolean(state.diagnosis?.profile)} onChanged={() => setReloadKey((n) => n + 1)} />}
       {state.status === "ready" && state.diagnosis?.profile && (
         <>
           <Summary profile={state.diagnosis.profile} />
@@ -143,7 +148,7 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
               <strong>👶 子どもの様子:</strong> {state.diagnosis.childNote}
             </p>
           )}
-          <p className="text-muted small mb-0">（仮）は、確信が弱い項目です。続きは、LINEの「診断」で行えます。回答は、あなた自身のものだけを表示しています。</p>
+          <p className="text-muted small mb-0">（仮）は、確信が弱い項目です。続きは、ここか、LINEの「診断」で行えます。回答は、あなた自身のものだけを表示しています。</p>
         </>
       )}
     </section>
