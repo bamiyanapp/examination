@@ -277,3 +277,37 @@ describe("GET・POST /school-selection/diagnosis（アプリから診断に答�
     expect(unauth.statusCode).toBe(403);
   });
 });
+
+describe("POST /school-selection/reaction（結果カードの反応ボタン。examination#1170）", () => {
+  const path = "/school-selection/reaction";
+
+  it("反応を記録して保存し、LINEと同じ案内の文を返す", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
+    ddbMock.on(PutItemCommand).resolves({});
+    ddbMock.on(UpdateItemCommand).resolves({});
+    const res = await handler(event("POST", { rawPath: path, body: JSON.stringify({ schoolId: "keio-yochisha", value: "love" }) }));
+    expect(res.statusCode).toBe(200);
+    const { message } = JSON.parse(res.body);
+    expect(message).toContain("への反応を、◎（いい）として記録しました。");
+    expect(ddbMock.commandCalls(PutItemCommand).length + ddbMock.commandCalls(UpdateItemCommand).length).toBeGreaterThan(0);
+  });
+
+  it("知らない学校は、保存せず、案内の文を返す", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
+    const res = await handler(event("POST", { rawPath: path, body: JSON.stringify({ schoolId: "ghost", value: "love" }) }));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).message).toContain("この学校が見つかりませんでした");
+    expect(ddbMock.commandCalls(PutItemCommand).length + ddbMock.commandCalls(UpdateItemCommand).length).toBe(0);
+  });
+
+  it("不正な入力（schoolId・value）・JSONでない本文は400。その他のメソッドは405。認証なしは403", async () => {
+    authorizedRequest();
+    expect((await handler(event("POST", { rawPath: path, body: JSON.stringify({ schoolId: "keio-yochisha", value: "meh" }) }))).statusCode).toBe(400);
+    expect((await handler(event("POST", { rawPath: path, body: JSON.stringify({ value: "love" }) }))).statusCode).toBe(400);
+    expect((await handler(event("POST", { rawPath: path, body: "{" }))).statusCode).toBe(400);
+    expect((await handler(event("GET", { rawPath: path }))).statusCode).toBe(405);
+    expect((await handler(event("POST", { rawPath: path, authorization: null, body: "{}" }))).statusCode).toBe(403);
+  });
+});

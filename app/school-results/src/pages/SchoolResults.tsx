@@ -38,7 +38,51 @@ function formatDate(iso: string): string {
   return date.toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
+// 学校への反応（LINEの結果カードと同じ。サーバー側の値: love・no・unknown）
+const REACTIONS: { value: string; label: string }[] = [
+  { value: "love", label: "◎ いい" },
+  { value: "no", label: "× 違う" },
+  { value: "unknown", label: "? わからない" },
+];
+
+// 反応のボタン。押すと、傾向を更新し、サーバーの案内の文を出す
+function ReactionRow({ schoolId, onReact }: { schoolId: string; onReact: (schoolId: string, value: string) => Promise<string> }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  async function react(value: string) {
+    setBusy(true);
+    setFailed(false);
+    try {
+      setMessage(await onReact(schoolId, value));
+    } catch (e) {
+      setFailed(true);
+      setMessage(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-2">
+      <div className="d-flex gap-2 flex-wrap">
+        {REACTIONS.map((reaction) => (
+          <button key={reaction.value} type="button" className="btn btn-outline-primary btn-sm" disabled={busy} onClick={() => react(reaction.value)}>
+            {reaction.label}
+          </button>
+        ))}
+      </div>
+      {message && (
+        <p className={`small mb-0 mt-1 ${failed ? "text-danger" : "text-muted"}`} role={failed ? "alert" : undefined} style={{ whiteSpace: "pre-line" }}>
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SchoolCard({ school, rank, onReact }: { school: ResultSchool; rank: number; onReact?: (schoolId: string, value: string) => Promise<string> }) {
   return (
     <div className="card mb-2">
       {school.image && (
@@ -93,6 +137,7 @@ function SchoolCard({ school, rank }: { school: ResultSchool; rank: number }) {
             {school.image && <span className="text-muted">画像: {school.image.credit}</span>}
           </div>
         )}
+        {onReact && <ReactionRow schoolId={school.schoolId} onReact={onReact} />}
       </div>
     </div>
   );
@@ -110,9 +155,11 @@ interface Props {
   onRecommend: () => void;
   isRecommending: boolean;
   error?: string;
+  // 学校への反応（◎・×・?）を送る。返す文は、サーバーの案内（examination#1170）
+  onReact?: (schoolId: string, value: string) => Promise<string>;
 }
 
-export default function SchoolResults({ results, onRecommend, isRecommending, error }: Props) {
+export default function SchoolResults({ results, onRecommend, isRecommending, error, onReact }: Props) {
   const [index, setIndex] = useState(0);
   const current = results[index] ?? results[0];
 
@@ -154,7 +201,7 @@ export default function SchoolResults({ results, onRecommend, isRecommending, er
           {current.top3.length === 0 ? (
             <p className="small">必須の条件を満たす学校が、見つかりませんでした。</p>
           ) : (
-            current.top3.map((school, i) => <SchoolCard key={school.schoolId} school={school} rank={i + 1} />)
+            current.top3.map((school, i) => <SchoolCard key={school.schoolId} school={school} rank={i + 1} onReact={index === 0 ? onReact : undefined} />)
           )}
           {current.excluded.length > 0 && (
             <p className="small text-muted">

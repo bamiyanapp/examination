@@ -215,4 +215,31 @@ describe("SchoolResultsPage", () => {
     expect(screen.getByText("価値観で、まだ比べられない領域")).toBeInTheDocument();
     expect(screen.queryByText(/重視度が違う領域/)).not.toBeInTheDocument();
   });
+
+  it("最新の結果のカードに、反応ボタン（◎・×・?）を出し、押すと案内の文を出して、結果を読み直す（examination#1170）", async () => {
+    const school = (id: string, name: string) => ({ schoolId: id, name, score: 80, coverage: 0.5, unknownMust: [], commute: null, breakdown: [] });
+    const latest = { computedAt: "2026-12-10T00:00:00.000Z", nearestStation: "", conditions: [], excluded: [], top3: [school("a", "A小")] };
+    const older = { computedAt: "2026-12-09T00:00:00.000Z", nearestStation: "", conditions: [], excluded: [], top3: [school("b", "B小")] };
+    apiResponses.push(ok({ results: [latest, older] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText(/1位 A小/)).toBeInTheDocument());
+    expect(screen.getAllByRole("button", { name: "◎ いい" })).toHaveLength(1);
+
+    apiResponses.push(ok({ message: "「A小」への反応を、◎（いい）として記録しました。\n傾向が変わったため、結果を更新しました（A小）。" }));
+    apiResponses.push(ok({ results: [{ ...latest, computedAt: "2026-12-11T00:00:00.000Z" }, latest, older] }));
+    fireEvent.click(screen.getByRole("button", { name: "◎ いい" }));
+    await waitFor(() => expect(screen.getByText(/傾向が変わったため、結果を更新しました/)).toBeInTheDocument());
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/school-selection/reaction"))!;
+    expect(JSON.parse(call[1].body)).toEqual({ schoolId: "a", value: "love" });
+    await waitFor(() => expect(screen.getAllByText(/（最新）/).length).toBeGreaterThan(0));
+  });
+
+  it("反応の送信に失敗したら、日本語の案内を出す", async () => {
+    apiResponses.push(ok({ results: [{ computedAt: "2026-12-10T00:00:00.000Z", nearestStation: "", conditions: [], excluded: [], top3: [{ schoolId: "a", name: "A小", score: 80, coverage: 0.5, unknownMust: [], commute: null, breakdown: [] }] }] }));
+    render(<SchoolResultsPage />);
+    await waitFor(() => screen.getByRole("button", { name: "× 違う" }));
+    apiResponses.push({ ok: false, status: 400, json: async () => ({ error: "schoolId と、value を指定してください" }) });
+    fireEvent.click(screen.getByRole("button", { name: "× 違う" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("指定してください"));
+  });
 });

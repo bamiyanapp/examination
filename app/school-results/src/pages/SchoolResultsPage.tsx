@@ -15,8 +15,8 @@ async function issueVoiceToken(): Promise<string> {
   return data.token;
 }
 
-async function request(token: string, path: string, init?: RequestInit): Promise<{ results?: SchoolResult[]; partners?: Partner[]; self?: Partner | null }> {
-  const res = await fetch(`${SCHOOL_SELECTION_API_URL}${path}`, { ...init, headers: { Authorization: `Bearer ${token}` } });
+async function request(token: string, path: string, init?: RequestInit): Promise<{ results?: SchoolResult[]; partners?: Partner[]; self?: Partner | null; message?: string }> {
+  const res = await fetch(`${SCHOOL_SELECTION_API_URL}${path}`, { ...init, headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${token}` } });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `おすすめの学校の処理に失敗しました（${res.status}）`);
   return data;
@@ -87,6 +87,19 @@ export default function SchoolResultsPage() {
     }
   }
 
+  // 結果カードの反応ボタン（examination#1170）。LINEと同じ処理で、傾向を更新する。案内の文を返し、結果を読み直す
+  async function handleReact(schoolId: string, value: string): Promise<string> {
+    const token = await getToken();
+    const data = await request(token, "/reaction", { method: "POST", body: JSON.stringify({ schoolId, value }), headers: { "Content-Type": "application/json" } });
+    try {
+      const fresh = await request(token, "");
+      setResults(Array.isArray(fresh.results) ? fresh.results : []);
+    } catch {
+      // 読み直しに失敗しても、反応の保存は済んでいる
+    }
+    return data.message ?? "";
+  }
+
   return (
     <main className="container py-5" style={{ maxWidth: "42rem" }}>
       <h1 className="h3 fw-bold">おすすめの学校</h1>
@@ -105,7 +118,7 @@ export default function SchoolResultsPage() {
           {error}
         </div>
       )}
-      {status === "loaded" && <SchoolResults results={results} onRecommend={handleRecommend} isRecommending={isRecommending} error={recommendError} />}
+      {status === "loaded" && <SchoolResults results={results} onRecommend={handleRecommend} isRecommending={isRecommending} error={recommendError} onReact={handleReact} />}
       {status === "loaded" && <PartnerSummary partners={partners} mine={mine} />}
     </main>
   );

@@ -175,6 +175,10 @@ functions:
       - httpApi:
           path: /school-selection/family
           method: GET
+      # アプリの結果カードの反応ボタン（examination#1170）
+      - httpApi:
+          path: /school-selection/reaction
+          method: POST
       # アプリから、価値観診断に答える（次の質問・回答の記録。examination#1155）
       - httpApi:
           path: /school-selection/diagnosis
