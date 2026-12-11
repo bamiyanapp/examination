@@ -1,3 +1,10 @@
+# [1.158.0](https://github.com/bamiyanapp/examination/compare/v1.157.0...v1.158.0) (2026-12-11)
+
+
+### Features
+
+* **line-bot:** 自由な質問で、直近の数往復の文脈を持つ（[#1017](https://github.com/bamiyanapp/examination/issues/1017) 段階2） ([#1176](https://github.com/bamiyanapp/examination/issues/1176)) ([d50f35f](https://github.com/bamiyanapp/examination/commit/d50f35f7167ba2f6627ab059d42c02eb108b54aa)), closes [#1175](https://github.com/bamiyanapp/examination/issues/1175)
+
 # [1.157.0](https://github.com/bamiyanapp/examination/compare/v1.156.0...v1.157.0) (2026-12-11)
 
 
