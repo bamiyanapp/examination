@@ -1,4 +1,8 @@
-import { test, expect } from "./coverageFixture.js"; // symlink
+import { mergeTests } from "@playwright/test";
+import { test as csp } from "./cspFixture.js"; // symlink（CSP違反があれば、テストを失敗させる。examination#719）
+import { test as coverage, expect } from "./coverageFixture.js"; // symlink
+
+const test = mergeTests(csp, coverage);
 import { loginAsE2ETestUser } from "./auth.js";
 import { captureScreenshot } from "./screenshot.js";
 
