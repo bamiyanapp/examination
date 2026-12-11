@@ -1,3 +1,10 @@
+# [1.165.0](https://github.com/bamiyanapp/examination/compare/v1.164.0...v1.165.0) (2026-12-11)
+
+
+### Features
+
+* **school-data:** 慶應義塾幼稚舎・日出学園の年間の学費を、公式サイトで確認して入れる（[#989](https://github.com/bamiyanapp/examination/issues/989) 第2弾） ([#1199](https://github.com/bamiyanapp/examination/issues/1199)) ([242a9b7](https://github.com/bamiyanapp/examination/commit/242a9b7d0974cc9c427ac3e881c770d970591089))
+
 # [1.164.0](https://github.com/bamiyanapp/examination/compare/v1.163.0...v1.164.0) (2026-12-11)
 
 
