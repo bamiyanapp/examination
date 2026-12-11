@@ -1,3 +1,10 @@
+# [1.148.0](https://github.com/bamiyanapp/examination/compare/v1.147.0...v1.148.0) (2026-12-11)
+
+
+### Features
+
+* **school-data:** 7校に教育内容（10領域）を、公式サイトの出典つきで足す（段階4b・第6弾） ([#1151](https://github.com/bamiyanapp/examination/issues/1151)) ([23c1174](https://github.com/bamiyanapp/examination/commit/23c11742999e7291b814f13f4ad2322eeff40ede)), closes [#943](https://github.com/bamiyanapp/examination/issues/943)
+
 # [1.147.0](https://github.com/bamiyanapp/examination/compare/v1.146.0...v1.147.0) (2026-12-11)
 
 
