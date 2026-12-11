@@ -103,6 +103,24 @@
       "fields": [
         "access"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.tamagawa.jp/academy/elementary_d/education/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.tamagawa.jp/academy/elementary_d/life/education.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%8E%89%E5%B7%9D%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E9%83%A8&query_place_id=ChIJuQyaGd77GGARH5pSCmElqtA",
@@ -112,5 +130,38 @@
     "pageUrl": "https://www.tamagawa.jp/academy/elementary_d/",
     "credit": "玉川学園小学部公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "strong",
+      "evidence": "探究型学習・体験学習を重視。STEM教育に力を入れる"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "国際バカロレア（IB）クラスがある。英語の授業が体系的"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "体験で学習意欲を高め、確かな基礎学力と自学自律を育む"
+    },
+    "arts": null,
+    "nature": {
+      "level": "strong",
+      "evidence": "広大なキャンパスで、四季の自然に触れる。「ホンモノ」の体験"
+    },
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "「自学自律」の精神を身につけることを掲げる"
+    },
+    "discipline": {
+      "level": "some",
+      "evidence": "人間教育として、礼拝の時間を設けている"
+    },
+    "sports": null,
+    "safety": {
+      "level": "some",
+      "evidence": "創立者の「12の教育信条」の一つが「個性尊重」"
+    }
   }
 }

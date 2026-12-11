@@ -142,6 +142,24 @@
       "fields": [
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seijogakuen.ed.jp/shoto/about/objective/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.seijogakuen.ed.jp/shoto/school-life/curriculum/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%88%90%E5%9F%8E%E5%AD%A6%E5%9C%92%E5%88%9D%E7%AD%89%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ7Qe79GTxGGARk-gBBmJVJis",
@@ -157,5 +175,41 @@
     "year": "2027年度入学（1年次）",
     "items": "授業料 年830,000円・施設維持費 年300,000円・空調費 年10,000円・父母の会費 年6,000円・クラス費 年10,000円・教材費 年38,000円",
     "note": "入学金250,000円（入学年次のみ）・給食費・制服などは含めない。クラス費・教材費は、2年次以降、学年により変わる。"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "算数科の公開授業研究会を、他校と開く。数学部がある"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "英語教育を充実させ、国際理解教育を推進する"
+    },
+    "academics": null,
+    "arts": {
+      "level": "strong",
+      "evidence": "情操教育・綜合教育の時間を特設し、鑑賞・表現の機会を設ける"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "「自然と親しむ教育」を掲げる。4〜6年は夏の学校・スキー学校"
+    },
+    "social": {
+      "level": "strong",
+      "evidence": "1〜6年が一緒にグループを作る、異年齢との関わりを大事にする"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "5・6年は希望で部を選ぶ選択授業。委員会活動がある"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "some",
+      "evidence": "スキー学校が昭和初期から続く。運動会を行う"
+    },
+    "safety": {
+      "level": "strong",
+      "evidence": "「個性尊重の教育」を掲げる。一人ひとりの発想や思考を大切にする"
+    }
   }
 }

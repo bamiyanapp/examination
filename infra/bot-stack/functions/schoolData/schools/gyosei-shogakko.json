@@ -50,6 +50,15 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.gyosei-e.ed.jp/education/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9A%81%E6%98%9F%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJO7RmlEGMGGARymZUNol7NX4",
@@ -59,5 +68,35 @@
     "credit": "暁星小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJO7RmlEGMGGARymZUNol7NX4"
+  "placeId": "ChIJO7RmlEGMGGARymZUNol7NX4",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科は、実験・観察・ものづくり・栽培などの実体験を重視"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "音楽・英語はチームティーチング。創立以来フランス語も学ぶ"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "図工は、3年生まで自由に表現する楽しさを知ることを目標とする"
+    },
+    "nature": {
+      "level": "some",
+      "evidence": "大自然の中で心身を鍛える、自然を教材とした学校行事"
+    },
+    "social": null,
+    "autonomy": null,
+    "discipline": {
+      "level": "strong",
+      "evidence": "カトリックの精神に基づく。ミサなどの宗教行事が、学校生活全般にある"
+    },
+    "sports": null,
+    "safety": {
+      "level": "some",
+      "evidence": "専科教員が副担任として入り、児童の様子を共有する"
+    }
+  }
 }
