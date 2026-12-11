@@ -1,3 +1,10 @@
+# [1.162.0](https://github.com/bamiyanapp/examination/compare/v1.161.0...v1.162.0) (2026-12-11)
+
+
+### Features
+
+* **school-map:** 必須条件で外れた学校を、地図上で薄く出す（[#1020](https://github.com/bamiyanapp/examination/issues/1020) 段階2の一部） ([#1188](https://github.com/bamiyanapp/examination/issues/1188)) ([c1b049d](https://github.com/bamiyanapp/examination/commit/c1b049d0b49da336f32198b85ecadeb7ac85f34f)), closes [#1187](https://github.com/bamiyanapp/examination/issues/1187)
+
 # [1.161.0](https://github.com/bamiyanapp/examination/compare/v1.160.0...v1.161.0) (2026-12-11)
 
 
