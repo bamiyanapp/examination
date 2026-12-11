@@ -54,6 +54,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://shotouka.koen-ejh.ed.jp/education/teacher.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://shotouka.koen-ejh.ed.jp/education/subject.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%85%89%E5%A1%A9%E5%A5%B3%E5%AD%90%E5%AD%A6%E9%99%A2%E5%88%9D%E7%AD%89%E7%A7%91&query_place_id=ChIJI03zfYnyGGARnH-iU6XRR6I",
@@ -63,5 +81,29 @@
     "credit": "光塩女子学院初等科公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJI03zfYnyGGARnH-iU6XRR6I"
+  "placeId": "ChIJI03zfYnyGGARnH-iU6XRR6I",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "1年から、主要教科を含む全教科を、専門の教師が指導する"
+    },
+    "english": null,
+    "academics": null,
+    "arts": null,
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "共同担任制。年齢・性格の違う教師が協力して担任する"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "自分のため、他のために、進んで働きかけられる子どもを育てる"
+    },
+    "discipline": null,
+    "sports": null,
+    "safety": {
+      "level": "strong",
+      "evidence": "共同担任制で、児童が自分の良いところを認め、個性的に成長する"
+    }
+  }
 }

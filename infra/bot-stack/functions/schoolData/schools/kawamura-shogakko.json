@@ -51,6 +51,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.kawamura.ac.jp/syougaku/about/policy.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.kawamura.ac.jp/syougaku/school/education.html",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%B7%9D%E6%9D%91%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJLzcHoEGNGGARg3UPaK-QaQk",
@@ -60,5 +78,44 @@
     "credit": "川村小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJLzcHoEGNGGARg3UPaK-QaQk"
+  "placeId": "ChIJLzcHoEGNGGARg3UPaK-QaQk",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "菜園を、理科・生活科の授業で使う"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "低学年から、複合授業「英語」がある"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "国語の基礎学力をつけることを、一番の目標にする"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "冬至会で、全校児童の芸術鑑賞会を行う"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "1〜6年が、毎年、蓼科山荘に2〜3泊。山登り・田植えなどの自然体験"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "上級生が下級生を手伝い、縦のつながりを深める"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "「心の教育」を重視し、主体的に行動する力を身につける"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "「感謝の心」を大切にした「心の教育」に重点を置く"
+    },
+    "sports": null,
+    "safety": {
+      "level": "some",
+      "evidence": "一人ひとりの思いに寄り添い、個性を大切にする"
+    }
+  }
 }

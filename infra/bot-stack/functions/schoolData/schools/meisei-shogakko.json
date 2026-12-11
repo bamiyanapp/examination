@@ -98,6 +98,24 @@
       "fields": [
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.meisei.ac.jp/es/education/features/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.meisei.ac.jp/es/education/class/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -113,5 +131,41 @@
     "pageUrl": "https://www.meisei.ac.jp/es/",
     "credit": "明星小学校公式サイト",
     "checkedAt": "2026-12-09"
+  },
+  "education": {
+    "stem": {
+      "level": "strong",
+      "evidence": "どの教科にも探究学習を取り入れ、「探究する心」を育む"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "4〜6年の希望者に、2泊3日のイングリッシュキャンプ。国際交流"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "学び合いを通して、確かな学力と深い思考力を育てる"
+    },
+    "arts": null,
+    "nature": {
+      "level": "some",
+      "evidence": "自然豊かな環境での体験活動と、共同生活"
+    },
+    "social": {
+      "level": "strong",
+      "evidence": "5・6年の「ゼミ探究」で、同じテーマの仲間と学ぶ。異学年交流"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "自ら答えにたどり着くプロセスを大切にし、「探究する心」を育む"
+    },
+    "discipline": {
+      "level": "some",
+      "evidence": "心の教育や生活指導で、他者を思いやる人間性を育む"
+    },
+    "sports": null,
+    "safety": {
+      "level": "strong",
+      "evidence": "児童一人ひとりの個性を丁寧に見守る。35人全員が参加できる授業"
+    }
   }
 }
