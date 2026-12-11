@@ -1,3 +1,10 @@
+# [1.159.0](https://github.com/bamiyanapp/examination/compare/v1.158.0...v1.159.0) (2026-12-11)
+
+
+### Features
+
+* **app:** アプリの画面から、学校・受験について質問できるようにする（[#1017](https://github.com/bamiyanapp/examination/issues/1017) 段階3） ([#1179](https://github.com/bamiyanapp/examination/issues/1179)) ([3d71e8d](https://github.com/bamiyanapp/examination/commit/3d71e8d91f70b5d1e89324b23890a080b9a32816)), closes [#1175](https://github.com/bamiyanapp/examination/issues/1175) [#1177](https://github.com/bamiyanapp/examination/issues/1177)
+
 # [1.158.0](https://github.com/bamiyanapp/examination/compare/v1.157.0...v1.158.0) (2026-12-11)
 
 
