@@ -36,7 +36,7 @@
       "行動観察",
       "面接"
     ],
-    "parentInterview": null,
+    "parentInterview": true,
     "competition": null,
     "schedule": "出願は2025年10月前半〜11月。選考は11月上旬〜11月下旬（推薦と一般I〜III日程）",
     "note": "2027年度入学の要項は未確認"
@@ -68,6 +68,15 @@
       "status": "公式で確認",
       "fields": [
         "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.kunigaku.ac.jp/elementary/admission/children.php",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],

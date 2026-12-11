@@ -72,7 +72,7 @@
       "行動観察",
       "面接"
     ],
-    "parentInterview": null,
+    "parentInterview": true,
     "competition": null,
     "schedule": "第1回11月1日・第2回11月4日",
     "note": "ペーパーは、数・言語・常識など。倍率は未確認"
@@ -152,6 +152,15 @@
       "status": "公式で確認",
       "fields": [
         "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.kokagakuen.ac.jp/koka/guideline",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
       ]
     }
   ],
