@@ -6,7 +6,8 @@ const { loadSchools } = require("./schoolData");
 const { listPartnerSummaries } = require("./partnerSummary");
 const { computeResults, buildResultSnapshot } = require("./schoolBot");
 const { currentStep, applyAnswer, describeStep } = require("./diagnosisApp");
-const { DiagnosisError } = require("./schoolData/valuesDiagnosis");
+const { applySchoolReaction } = require("./schoolReaction");
+const { DiagnosisError, REACTIONS: REACTION_VALUES } = require("./schoolData/valuesDiagnosis");
 
 function jsonResponse(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
@@ -28,6 +29,27 @@ async function recommend({ familySlug, email, schools = loadSchools() }) {
   const results = prependResult(selection.results, snapshot);
   await saveSchoolSelection({ familySlug, email, ...selection, results, updatedBy: email });
   return jsonResponse(200, { results });
+}
+
+// アプリの結果カードの反応ボタン（examination#1170）。LINEの反応と同じ処理（傾向の更新・結果の更新）を使う
+async function reaction({ familySlug, email, body }) {
+  let payload;
+  try {
+    payload = JSON.parse(body || "{}");
+  } catch {
+    return jsonResponse(400, { error: "リクエストの形式（JSON）が正しくありません" });
+  }
+  const { schoolId, value } = payload ?? {};
+  if (typeof schoolId !== "string" || schoolId === "" || !REACTION_VALUES.includes(value)) {
+    return jsonResponse(400, { error: `schoolId と、value（${REACTION_VALUES.join("・")}）を指定してください` });
+  }
+  try {
+    const message = await applySchoolReaction({ familySlug, email, schoolId, value }, { schools: loadSchools(), getSelection: getSchoolSelection, applyChanges, saveSelection: saveSchoolSelection });
+    return jsonResponse(200, { message });
+  } catch (error) {
+    if (error instanceof ValidationError || error instanceof DiagnosisError) return jsonResponse(400, { error: error.message });
+    throw error;
+  }
 }
 
 // アプリから診断に答える（examination#1155。#942 の段階5b）。ログイン本人の記録だけを読み書きする
@@ -75,6 +97,17 @@ async function save({ familySlug, email, body }) {
   }
 }
 
+const notAllowed = () => jsonResponse(405, { error: "このメソッドは使えません" });
+
+// /reaction（結果カードの反応）・/diagnosis（診断に答える）。該当しなければ null
+function subRouteOf(event, method, { familySlug, email }) {
+  const path = String(event.rawPath ?? "");
+  if (path.endsWith("/reaction")) return method === "POST" ? reaction({ familySlug, email, body: event.body }) : notAllowed();
+  if (!path.endsWith("/diagnosis")) return null;
+  if (method === "GET") return diagnosisStep({ familySlug, email });
+  return method === "POST" ? diagnosisAnswer({ familySlug, email, body: event.body }) : notAllowed();
+}
+
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
   const auth = await verifyBearerEmail(event);
@@ -84,11 +117,8 @@ exports.handler = async (event) => {
   // パートナーの要約（読み取り専用。examination#1024）
   if (method === "GET" && String(event.rawPath ?? "").endsWith("/family")) return jsonResponse(200, await listPartnerSummaries({ familySlug, email }));
 
-  if (String(event.rawPath ?? "").endsWith("/diagnosis")) {
-    if (method === "GET") return diagnosisStep({ familySlug, email });
-    if (method === "POST") return diagnosisAnswer({ familySlug, email, body: event.body });
-    return jsonResponse(405, { error: "このメソッドは使えません" });
-  }
+  const subRoute = subRouteOf(event, method, { familySlug, email });
+  if (subRoute) return subRoute;
 
   if (method === "GET") return jsonResponse(200, await getSchoolSelection(familySlug, email));
 
