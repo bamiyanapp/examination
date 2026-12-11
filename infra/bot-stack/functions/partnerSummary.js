@@ -4,6 +4,7 @@ const { collectItems } = require("./ddbPages");
 const { DynamoDBClient, ScanCommand } = require("@aws-sdk/client-dynamodb");
 const { SCHOOL_SELECTION_TABLE, personalKey } = require("./schoolSelection");
 const { describeCondition } = require("./schoolBot");
+const { compareValues, byGap } = require("./partnerCompare");
 
 // 家族のほかのメンバー（パートナー）の、条件・価値観の要約・前回の結果を返す（examination#1024 段階2）。読み取り専用。
 // 見せない: 診断の回答・反応・子どもの様子の自由入力（要約の重視度と確信度だけを見せる）。
@@ -59,7 +60,13 @@ async function listPartnerSummaries({ familySlug, email }) {
   const items = all.filter((item) => item.familySlug.S !== own);
   // 表示の順（パートナー・パートナー2）を、保存のたびに入れ替えないよう、キーで並べる
   items.sort((a, b) => a.familySlug.S.localeCompare(b.familySlug.S));
-  return { self: selfItem ? { ...toSummary(selfItem, 0), label: "自分" } : null, partners: items.slice(0, MAX_PARTNERS).map(toSummary) };
+  const self = selfItem ? { ...toSummary(selfItem, 0), label: "自分" } : null;
+  // 夫婦の価値観の比較（一致・違う点。どちらかが診断前なら null。examination#997）
+  const partners = items.slice(0, MAX_PARTNERS).map((item, index) => {
+    const partner = toSummary(item, index);
+    return { ...partner, comparison: compareValues(self?.values, partner.values) };
+  });
+  return { self, partners };
 }
 
 const { CATEGORIES } = require("./schoolData/valuesQuestions");
@@ -75,6 +82,21 @@ function topCategoryLabels(values) {
     .map(([key]) => CATEGORY_LABELS[key] ?? key);
 }
 
+// 話し合いのポイント（examination#997）。比較できない（どちらかが診断前）ときは、出さない
+function comparisonLines(comparison) {
+  if (!comparison) return [];
+  const lines = ["", "【話し合いのポイント】"];
+  lines.push(comparison.agree.length === 0 ? "一致している点: まだ分かっていません" : `一致している点: ${comparison.agree.join("、")}`);
+  if (comparison.differ.length === 0) {
+    lines.push("違う点: 分かっている範囲では、ありません");
+  } else {
+    lines.push("違う点（差の大きい順）:");
+    lines.push(...byGap(comparison.differ).map((d) => `・${d.label}（自分: ${d.self} ／ パートナー: ${d.partner}）`));
+  }
+  if (comparison.unknown.length > 0) lines.push(`まだ比べられない点: ${comparison.unknown.join("、")}`);
+  return lines;
+}
+
 function formatPartner(partner, self) {
   const lines = [`【${partner.label}】`];
   lines.push(partner.conditions.length === 0 ? "条件: まだ設定していません" : "条件:\n" + partner.conditions.map((c) => `・${c.text}`).join("\n"));
@@ -82,6 +104,7 @@ function formatPartner(partner, self) {
   lines.push(categories.length === 0 ? "価値観: まだ分かっていません" : `価値観で重視: ${categories.join("、")}`);
   const top = partner.latestResult?.top3 ?? [];
   lines.push(top.length === 0 ? "前回のおすすめ: まだありません" : "前回のおすすめ:\n" + top.map((s, i) => `${i + 1}位 ${s.name}（${s.score}点）`).join("\n"));
+  lines.push(...comparisonLines(partner.comparison));
   const mine = new Set((self?.latestResult?.top3 ?? []).map((s) => s.schoolId));
   const common = top.filter((s) => mine.has(s.schoolId)).map((s) => s.name);
   if (common.length > 0) lines.push(`両方の上位: ${common.join("、")}`);
