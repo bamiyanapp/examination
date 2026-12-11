@@ -1,10 +1,8 @@
 {
- "senzoku-gakuen-shogakko": "http://www.senzoku.ed.jp/",
- "tokyo-jogakkan-shogakko": "https://tjk.jp/p/",
- "bunkyo-univ-fuzoku-shogakko": "https://www.bunkyo.ac.jp/ps/",
- "shonan-shirayuri-shogakko": "https://syougakkou.shonan-shirayuri.ac.jp/",
- "st-cecilia-shogakko": "http://www.st-cecilia-e.ed.jp/",
- "nihon-univ-fujisawa-shogakko": "https://fujisawa.es.nihon-u.ac.jp/",
- "kunitachi-gakuen-shogakko": "https://www.kunigaku.ac.jp/elementary/",
- "nihon-joshi-univ-toyoake-shogakko": "https://www.jwu.ac.jp/elm/"
+ "seijo-gakuen-shotogakko": "https://www.seijogakuen.ed.jp/shoto/",
+ "tamagawa-gakuen-shogakubu": "https://www.tamagawa.jp/academy/elementary_d/",
+ "gyosei-shogakko": "http://www.gyosei-e.ed.jp/",
+ "rikkyo-jogakuin-shogakko": "https://es.rikkyojogakuin.ac.jp/",
+ "morimura-gakuen-shotobu": "https://www.morimura.ed.jp/",
+ "teikyo-univ-shogakko": "https://www.teikyo-sho.ed.jp/"
 }
