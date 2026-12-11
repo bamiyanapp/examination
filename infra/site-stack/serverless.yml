@@ -230,7 +230,7 @@ resources:
       Properties:
         ResponseHeadersPolicyConfig:
           Name: ${self:service}-${sls:stage}-security-headers
-          Comment: HSTS・nosniff・Referrer-Policy・X-Frame-Options（CSPは別途。examination#719）
+          Comment: HSTS・nosniff・Referrer-Policy・X-Frame-Options・CSP（Report-Only。examination#719）
           SecurityHeadersConfig:
             StrictTransportSecurity:
               AccessControlMaxAgeSec: 31536000
@@ -244,6 +244,27 @@ resources:
             FrameOptions:
               FrameOption: SAMEORIGIN
               Override: true
+          # CSPは、まず Report-Only（違反を、ブラウザが報告するだけで、遮断しない）で付ける（examination#719 段階2b）。
+          # E2Eの cspFixture が違反を検知する。違反が無いと確かめてから、本番の Content-Security-Policy にする（段階2c）。
+          # 地図（Maps JavaScript API）は maps.googleapis.com・maps.gstatic.com から読む。画像は、学校の校章（各校の公式サイト）を
+          # 外部から読むため https: を許可する。スタイルは、Reactのstyle属性のため 'unsafe-inline'。APIは bot-stack のAPI Gateway
+          CustomHeadersConfig:
+            Items:
+              - Header: Content-Security-Policy-Report-Only
+                Override: true
+                Value: >-
+                  default-src 'self';
+                  script-src 'self' https://maps.googleapis.com https://maps.gstatic.com;
+                  style-src 'self' 'unsafe-inline';
+                  img-src 'self' data: blob: https:;
+                  font-src 'self' data:;
+                  media-src 'self' blob:;
+                  connect-src 'self' https://*.execute-api.us-east-1.amazonaws.com https://maps.googleapis.com;
+                  worker-src 'self' blob:;
+                  manifest-src 'self';
+                  frame-ancestors 'self';
+                  base-uri 'self';
+                  object-src 'none'
 
     SiteDistribution:
       Type: AWS::CloudFront::Distribution

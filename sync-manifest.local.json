@@ -481,12 +481,28 @@
       "target": "app/top/e2e/coverageFixture.js"
     },
     {
+      "source": "shared/e2e/cspFixture.js",
+      "target": "app/top/e2e/cspFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspWatcher.js",
+      "target": "app/top/e2e/cspWatcher.js"
+    },
+    {
       "source": "shared/e2e/screenshot.js",
       "target": "app/voice-practice/e2e/screenshot.js"
     },
     {
       "source": "shared/e2e/coverageFixture.js",
       "target": "app/voice-practice/e2e/coverageFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspFixture.js",
+      "target": "app/voice-practice/e2e/cspFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspWatcher.js",
+      "target": "app/voice-practice/e2e/cspWatcher.js"
     },
     {
       "source": "shared/e2e/screenshot.js",
@@ -497,12 +513,28 @@
       "target": "app/interview-questions/e2e/coverageFixture.js"
     },
     {
+      "source": "shared/e2e/cspFixture.js",
+      "target": "app/interview-questions/e2e/cspFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspWatcher.js",
+      "target": "app/interview-questions/e2e/cspWatcher.js"
+    },
+    {
       "source": "shared/e2e/screenshot.js",
       "target": "app/mock-interviews/e2e/screenshot.js"
     },
     {
       "source": "shared/e2e/coverageFixture.js",
       "target": "app/mock-interviews/e2e/coverageFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspFixture.js",
+      "target": "app/mock-interviews/e2e/cspFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspWatcher.js",
+      "target": "app/mock-interviews/e2e/cspWatcher.js"
     },
     {
       "source": "shared/e2e/screenshot.js",
@@ -513,12 +545,28 @@
       "target": "app/allowed-emails/e2e/coverageFixture.js"
     },
     {
+      "source": "shared/e2e/cspFixture.js",
+      "target": "app/allowed-emails/e2e/cspFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspWatcher.js",
+      "target": "app/allowed-emails/e2e/cspWatcher.js"
+    },
+    {
       "source": "shared/e2e/screenshot.js",
       "target": "app/family-create/e2e/screenshot.js"
     },
     {
       "source": "shared/e2e/coverageFixture.js",
       "target": "app/family-create/e2e/coverageFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspFixture.js",
+      "target": "app/family-create/e2e/cspFixture.js"
+    },
+    {
+      "source": "shared/e2e/cspWatcher.js",
+      "target": "app/family-create/e2e/cspWatcher.js"
     },
     {
       "source": "shared/ui/ErrorBoundary.jsx",
