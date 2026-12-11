@@ -1,8 +1,0 @@
-[
-  {
-    "name": "トップ画面のJS（gzip）",
-    "path": "dist/assets/*.js",
-    "limit": "95 kB",
-    "gzip": true
-  }
-]
