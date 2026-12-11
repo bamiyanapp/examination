@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import ValuesDiagnosisSection from "./ValuesDiagnosisSection.tsx";
 
 let fetchMock: Mock;
@@ -36,5 +36,35 @@ describe("ValuesDiagnosisSection", () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({ error: "アクセスが許可されていません" }) });
     render(<ValuesDiagnosisSection getToken={getToken} />);
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("アクセスが許可されていません"));
+  });
+
+  it("領域ごとにMust・Want・Avoidを選べる。確信度が高くない領域では、Must・Avoidを選べない。選ぶと保存する", async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ values: { diagnosis: { profile: { importance, confidence }, levels: { sports: "want" } } } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ kind: "done" }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ values: { diagnosis: { profile: { importance, confidence }, levels: { sports: "want", stem: "must" } } } }) });
+    render(<ValuesDiagnosisSection getToken={getToken} />);
+    const stem = await screen.findByLabelText("STEM・探究教育の扱い");
+    const english = screen.getByLabelText("英語・国際教育の扱い");
+    expect(screen.getByLabelText("体育・身体能力の扱い")).toHaveValue("want");
+    expect((english.querySelector('option[value="must"]') as HTMLOptionElement).disabled).toBe(true);
+    expect((english.querySelector('option[value="want"]') as HTMLOptionElement).disabled).toBe(false);
+    expect((stem.querySelector('option[value="must"]') as HTMLOptionElement).disabled).toBe(false);
+
+    fireEvent.change(stem, { target: { value: "must" } });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(String(url)).toContain("/school-selection/diagnosis");
+    expect(JSON.parse(init.body)).toEqual({ kind: "levels", levels: { sports: "want", stem: "must" } });
+    await waitFor(() => expect(screen.getByLabelText("STEM・探究教育の扱い")).toHaveValue("must"));
+  });
+
+  it("保存に失敗したら、日本語の案内を出す", async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ values: { diagnosis: { profile: { importance, confidence } } } }) })
+      .mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ error: "stem: 確信度が高い領域だけ、Must・Avoidにできます" }) });
+    render(<ValuesDiagnosisSection getToken={getToken} />);
+    fireEvent.change(await screen.findByLabelText("STEM・探究教育の扱い"), { target: { value: "must" } });
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("確信度が高い領域だけ"));
   });
 });

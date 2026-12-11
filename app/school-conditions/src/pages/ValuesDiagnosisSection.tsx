@@ -34,9 +34,11 @@ interface Profile {
   answered?: number;
   reacted?: number;
 }
+type Level = "must" | "want" | "avoid";
 interface Diagnosis {
   childNote?: string | null;
   profile?: Profile;
+  levels?: Record<string, Level>;
 }
 
 function levelWord(value: number): string {
@@ -59,7 +61,15 @@ function proposeMustAvoid(profile: Profile): { must: string[]; avoid: string[] }
 
 const labelOf = (key: string) => CATEGORIES.find((c) => c.key === key)?.label ?? key;
 
-function Rows({ profile }: { profile: Profile }) {
+const LEVEL_OPTIONS: { value: "" | Level; label: string; strict: boolean }[] = [
+  { value: "", label: "指定しない", strict: false },
+  { value: "must", label: "Must（必ず）", strict: true },
+  { value: "want", label: "Want（できれば）", strict: false },
+  { value: "avoid", label: "Avoid（避けたい）", strict: true },
+];
+
+// 領域ごとの、Must・Want・Avoidの選択。Must・Avoidは、確信度が高い領域だけ（サーバー側でも守る）
+function Rows({ profile, levels, disabled, onLevel }: { profile: Profile; levels: Record<string, Level>; disabled: boolean; onLevel: (key: string, level: "" | Level) => void }) {
   return (
     <ul className="list-group mb-3">
       {CATEGORIES.map(({ key, label, emoji }) => {
@@ -70,14 +80,23 @@ function Rows({ profile }: { profile: Profile }) {
             <span>
               {emoji} {label}
             </span>
-            {known ? (
-              <span>
-                <strong>{levelWord(value)}</strong>
-                {profile.confidence[key] === "high" ? "" : <span className="text-muted small">（仮）</span>}
-              </span>
-            ) : (
-              <span className="text-muted">未確認</span>
-            )}
+            <span className="d-flex align-items-center gap-2">
+              {known ? (
+                <span>
+                  <strong>{levelWord(value)}</strong>
+                  {profile.confidence[key] === "high" ? "" : <span className="text-muted small">（仮）</span>}
+                </span>
+              ) : (
+                <span className="text-muted">未確認</span>
+              )}
+              <select className="form-select form-select-sm w-auto" aria-label={`${label}の扱い`} value={levels[key] ?? ""} disabled={disabled} onChange={(e) => onLevel(key, e.target.value as "" | Level)}>
+                {LEVEL_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value} disabled={option.strict && profile.confidence[key] !== "high" && levels[key] !== option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </span>
           </li>
         );
       })}
@@ -108,6 +127,32 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
 
   // 診断に答えたあと、結果を読み直す
   const [reloadKey, setReloadKey] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // 領域ごとのMust・Want・Avoidを保存する（全領域の扱いを、まとめて送る）
+  async function changeLevel(current: Record<string, Level>, key: string, level: "" | Level) {
+    const next = { ...current };
+    if (level === "") delete next[key];
+    else next[key] = level;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const token = await getToken();
+      const res = await fetch(`${SCHOOL_SELECTION_API_URL}/diagnosis`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "levels", levels: next }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `保存に失敗しました（${res.status}）`);
+      setReloadKey((n) => n + 1);
+    } catch (e) {
+      setSaveError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -142,7 +187,12 @@ export default function ValuesDiagnosisSection({ getToken }: { getToken: () => P
       {state.status === "ready" && state.diagnosis?.profile && (
         <>
           <Summary profile={state.diagnosis.profile} />
-          <Rows profile={state.diagnosis.profile} />
+          <Rows profile={state.diagnosis.profile} levels={state.diagnosis.levels ?? {}} disabled={saving} onLevel={(key, level) => changeLevel(state.diagnosis?.levels ?? {}, key, level)} />
+          {saveError && (
+            <p className="text-danger" role="alert">
+              {saveError}
+            </p>
+          )}
           {state.diagnosis.childNote && (
             <p className="mb-2">
               <strong>👶 子どもの様子:</strong> {state.diagnosis.childNote}

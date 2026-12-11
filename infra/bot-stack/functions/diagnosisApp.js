@@ -51,14 +51,16 @@ function describeStep(state) {
 
 const currentStep = (saved) => describeStep(toState(saved));
 
-// 回答・反応を足した、保存する入力と、次にすること。body: { kind: "scenario"|"card", id, value, rephrase? }
+// 回答・反応・確定した扱い（Must/Want/Avoid）を足した、保存する入力と、状態。
+// body: { kind: "scenario"|"card", id, value, rephrase? } または { kind: "levels", levels: { 領域: "must"|"want"|"avoid" } }
 function applyAnswer(saved, body) {
   if (body === null || typeof body !== "object" || Array.isArray(body)) throw new d.DiagnosisError("JSONオブジェクトで渡してください");
   const state = toState(saved);
   let next;
   if (body.kind === "scenario") next = d.recordAnswer(state, String(body.id), body.value, { rephrase: body.rephrase === true });
   else if (body.kind === "card") next = d.recordReaction(state, String(body.id), body.value);
-  else throw new d.DiagnosisError("kind は scenario か card で指定してください");
+  else if (body.kind === "levels") next = d.recordLevels(state, body.levels);
+  else throw new d.DiagnosisError("kind は scenario・card・levels のいずれかで指定してください");
   return { input: toInput(next), state: next };
 }
 
