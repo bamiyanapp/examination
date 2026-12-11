@@ -123,6 +123,33 @@
       "fields": [
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://teikyo-sho.ed.jp/guideline",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://teikyo-sho.ed.jp/curriculum",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://teikyo-sho.ed.jp/satoyama",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%B8%9D%E4%BA%AC%E5%A4%A7%E5%AD%A6%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJF_YB_xDjGGARZ3N7o1KK3As",
@@ -138,5 +165,38 @@
     "year": "2027年度入学（出願のご案内）",
     "items": "授業料 年624,000円・施設拡充費 年230,000円・学級費 年130,000円・保険料 年4,000円・旅行積立金 年20,000円・後援会年会費 年24,000円",
     "note": "入学金200,000円・給食費（約83,000円。食数により前後）・スクールバス代（月4,000円。乗降駅による）・制服などは含めない。"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "プログラミングの授業がある。里山教育・レゴの学び"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "1年から週2時間、ネイティブの英語授業。5年から英文法"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "基礎学力の定着を目指す、15〜20名の少人数指導"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "陶芸窯を使った造形活動。合唱団の活動"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "里山教育に取り組む。3年からセカンドスクール（宿泊学習）"
+    },
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "自ら考え、判断し、行動する「生き抜く力」を育てる"
+    },
+    "discipline": {
+      "level": "some",
+      "evidence": "日々の生活や道徳指導で、礼儀を育てる。進んで挨拶する子を目指す"
+    },
+    "sports": null,
+    "safety": null
   }
 }

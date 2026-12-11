@@ -47,6 +47,24 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.rikkyojogakuin.ac.jp/about/foundation/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.rikkyojogakuin.ac.jp/education/subject/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%AB%8B%E6%95%99%E5%A5%B3%E5%AD%A6%E9%99%A2%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJtbY6cyLuGGARlt_kHQtkh8k",
@@ -56,5 +74,35 @@
     "credit": "立教女学院小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJtbY6cyLuGGARlt_kHQtkh8k"
+  "placeId": "ChIJtbY6cyLuGGARlt_kHQtkh8k",
+  "education": {
+    "stem": null,
+    "english": {
+      "level": "strong",
+      "evidence": "英語教育・理数教育は、少人数のクラスで行う"
+    },
+    "academics": null,
+    "arts": null,
+    "nature": {
+      "level": "some",
+      "evidence": "金砂郷での田植え・稲刈り、南三陸町での農業・漁業体験"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "協働的に探求し学び合う場。立教女学院の学びを、友達と高め合う"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "自ら学び、よく考えて行動できる子を育てる"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "キリスト教の教えに基づいた心の教育。毎朝の礼拝がある"
+    },
+    "sports": null,
+    "safety": {
+      "level": "strong",
+      "evidence": "ありのままの自分を愛し、個性を輝かせる子どもを育てる"
+    }
+  }
 }
