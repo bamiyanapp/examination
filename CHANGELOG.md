@@ -1,3 +1,10 @@
+# [1.163.0](https://github.com/bamiyanapp/examination/compare/v1.162.0...v1.163.0) (2026-12-11)
+
+
+### Features
+
+* **school-data:** 未確認項目を、公式サイトで補完する（共学・保護者面接。[#864](https://github.com/bamiyanapp/examination/issues/864) 第1弾） ([#1192](https://github.com/bamiyanapp/examination/issues/1192)) ([b3b6ee0](https://github.com/bamiyanapp/examination/commit/b3b6ee065dd86453ddc05af2a5eb65aced819d10)), closes [#1191](https://github.com/bamiyanapp/examination/issues/1191)
+
 # [1.162.0](https://github.com/bamiyanapp/examination/compare/v1.161.0...v1.162.0) (2026-12-11)
 
 
