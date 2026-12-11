@@ -6,6 +6,8 @@
 const { schoolCategories } = require("./schoolData/valuesMatch");
 const { CATEGORIES } = require("./schoolData/valuesQuestions");
 const { REACTIONS } = require("./schoolData/valuesDiagnosis");
+const { prependResult } = require("./schoolSelection");
+const { computeResults, buildResultSnapshot } = require("./schoolBot");
 
 const POSTBACK_PREFIX = "school-reaction";
 // ボタンの表示と、記録する値（◎=love・×=no・?=unknown）
@@ -79,9 +81,29 @@ async function applySchoolReaction({ familySlug, email, schoolId, value }, { sch
   const selection = await getSelection(familySlug, email);
   const saved = selection?.values?.diagnosis ?? {};
   const weights = value === "unknown" ? {} : weightsOf(school);
-  const current = applyWithFallback(selection, buildInput(saved, schoolId, value, weights), applyChanges);
+  const applied = applyWithFallback(selection, buildInput(saved, schoolId, value, weights), applyChanges);
+  // 傾向が動いたときは、結果を計算し直して、履歴に残す（段階3b-2）。条件が無ければ、結果は出せないため、そのまま
+  const trendChanged = value !== "unknown" && Object.keys(weights).length > 0;
+  const refreshed = trendChanged ? refreshResults(applied, schools) : null;
+  const current = refreshed ? { ...applied, results: refreshed.results } : applied;
   await saveSelection({ familySlug, email, ...current, updatedBy: email });
-  return confirmation({ school, value, weights, profile: current.values?.diagnosis?.profile });
+  const reply = confirmation({ school, value, weights, profile: current.values?.diagnosis?.profile });
+  return [reply, refreshNote(value, refreshed)].filter(Boolean).join("\n");
+}
+
+// 傾向が変わったあとの結果を、計算し直す。条件が未設定なら null（更新しない）
+function refreshResults(selection, schools) {
+  if ((selection.conditions ?? []).length === 0) return null;
+  const result = computeResults({ selection, schools });
+  const snapshot = { computedAt: new Date().toISOString(), ...buildResultSnapshot({ result, selection, schools }) };
+  return { results: prependResult(selection.results, snapshot), names: snapshot.top3.map((e) => e.name) };
+}
+
+// 反応のあとの案内。◎・×で結果を更新したときは、その旨と上位校。「わからない」のときは、別の質問へ誘う
+function refreshNote(value, refreshed) {
+  if (value === "unknown") return "判断がつかないときは、「診断」と送ると、別の質問で、傾向を確かめられます。";
+  if (!refreshed) return null;
+  return `傾向が変わったため、結果を更新しました（${refreshed.names.join("・")}）。「結果」と送ると、最新のカードを見られます。`;
 }
 
 module.exports = { applySchoolReaction, parseReactionPostback, postbackData, REACTION_BUTTONS, weightsOf, POSTBACK_PREFIX };

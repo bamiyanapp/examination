@@ -66,7 +66,50 @@ describe("applySchoolReaction", () => {
     const reply = await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: "inq", value: "unknown" }, d);
     expect(reply).toContain("?（わからない）");
     expect(reply).toContain("まだ、はっきりしません");
+    expect(reply).toContain("「診断」と送ると、別の質問で、傾向を確かめられます");
     expect(d.saved[0].values.diagnosis.schoolReactions.inq).toEqual({ value: "unknown", weights: {} });
+    expect(d.saved[0].results).toBeUndefined();
+  });
+
+  describe("傾向が変わったら、結果を更新して、履歴に残す", () => {
+    const full = (id, name, tags) => ({
+      id,
+      name,
+      basic: { establishment: "私立", coeducation: null, religion: null },
+      philosophy: { summary: null, tags },
+      access: { stations: null, schoolBus: null },
+      life: { afterSchool: null, lunch: null, uniform: null },
+      progression: { internalRate: null, internalRateScope: null, attitude: null, juniorHighExamSupport: null, note: null },
+      admission: { year: null, capacity: null, fee: null, exams: null, parentInterview: null, competition: null, schedule: null, note: null },
+    });
+    const pool = [full("inq", "探究の学校", ["探究・科学", "自然・体験"]), full("other", "別の学校", null)];
+    const withConditions = { values: { parent: null, child: null }, conditions: [{ key: "establishment", kind: "want", weight: 3, params: { anyOf: ["私立"] } }], commute: {}, results: [{ computedAt: "old", top3: [] }] };
+
+    it("◎で傾向が変わり、条件があれば、結果を計算し直して、履歴の先頭に足す。上位校を案内する", async () => {
+      const d = { ...deps(withConditions), schools: pool };
+      const reply = await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: "inq", value: "love" }, d);
+      expect(reply).toContain("傾向が変わったため、結果を更新しました（");
+      expect(reply).toContain("探究の学校");
+      expect(reply).toContain("「結果」と送ると、最新のカードを見られます");
+      const { results } = d.saved[0];
+      expect(results).toHaveLength(2);
+      expect(results[1].computedAt).toBe("old");
+      expect(results[0].top3.map((e) => e.name)).toContain("探究の学校");
+    });
+
+    it("条件が未設定なら、結果は更新しない（反応と傾向だけ保存する）", async () => {
+      const d = { ...deps({ values: { parent: null, child: null } }), schools: pool };
+      const reply = await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: "inq", value: "love" }, d);
+      expect(reply).not.toContain("結果を更新しました");
+      expect(d.saved[0].results).toBeUndefined();
+    });
+
+    it("教育内容のデータが少ない学校への反応は、傾向が動かないため、結果は更新しない", async () => {
+      const d = { ...deps(withConditions), schools: pool };
+      const reply = await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: "other", value: "love" }, d);
+      expect(reply).not.toContain("結果を更新しました");
+      expect(d.saved[0].results).toHaveLength(1);
+    });
   });
 
   it("教育内容のデータが少ない学校は、その旨を添える", async () => {
