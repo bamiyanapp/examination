@@ -1,3 +1,10 @@
+# [1.160.0](https://github.com/bamiyanapp/examination/compare/v1.159.0...v1.160.0) (2026-12-11)
+
+
+### Features
+
+* **csp:** 各アプリのインラインscriptを、共有の外部ファイルに移す（[#719](https://github.com/bamiyanapp/examination/issues/719) 段階2a） ([#1180](https://github.com/bamiyanapp/examination/issues/1180)) ([ea28fde](https://github.com/bamiyanapp/examination/commit/ea28fdef82f61e63f33b94a7486fa3065950361a))
+
 # [1.159.0](https://github.com/bamiyanapp/examination/compare/v1.158.0...v1.159.0) (2026-12-11)
 
 
