@@ -1,3 +1,10 @@
+# [1.151.0](https://github.com/bamiyanapp/examination/compare/v1.150.0...v1.151.0) (2026-12-11)
+
+
+### Features
+
+* **school-conditions:** アプリの画面から、価値観診断に答える（段階5c） ([#1159](https://github.com/bamiyanapp/examination/issues/1159)) ([0a388d3](https://github.com/bamiyanapp/examination/commit/0a388d3c4f3c3ca34a74521b0dc580f2091945bb)), closes [#1158](https://github.com/bamiyanapp/examination/issues/1158) [#942](https://github.com/bamiyanapp/examination/issues/942)
+
 # [1.150.0](https://github.com/bamiyanapp/examination/compare/v1.149.0...v1.150.0) (2026-12-11)
 
 
