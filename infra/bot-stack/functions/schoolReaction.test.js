@@ -61,6 +61,29 @@ describe("applySchoolReaction", () => {
     expect(diagnosis.profile.importance.stem).toBeLessThan(50);
   });
 
+  it("×を重ねて、この学校の特色の領域が、はっきり弱くなったら、Avoid（避けたい）に設定できる旨を案内する", async () => {
+    const schoolsMany = [
+      { id: "s1", name: "探究の学校1", philosophy: { tags: ["探究・科学"] } },
+      { id: "s2", name: "探究の学校2", philosophy: { tags: ["探究・科学"] } },
+      { id: "s3", name: "探究の学校3", philosophy: { tags: ["探究・科学"] } },
+      { id: "s4", name: "探究の学校4", philosophy: { tags: ["探究・科学"] } },
+    ];
+    let selection = { values: { parent: null, child: null } };
+    let reply = "";
+    for (const id of ["s1", "s2", "s3", "s4"]) {
+      const d = { ...deps(selection), schools: schoolsMany };
+      reply = await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: id, value: "no" }, d);
+      selection = { ...selection, values: d.saved[0].values };
+    }
+    expect(reply).toContain("避けたい傾向がはっきりしてきました");
+    expect(reply).toContain("Avoid（避けたい）に設定できます");
+  });
+
+  it("◎や?では、Avoidの案内は出さない。確信度が足りない（×が少ない）ときも、出さない", async () => {
+    expect(await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: "inq", value: "love" }, deps())).not.toContain("Avoid");
+    expect(await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: "inq", value: "no" }, deps())).not.toContain("Avoid");
+  });
+
   it("?わからないは、傾向を動かさない（反応は、保存する）", async () => {
     const d = deps();
     const reply = await applySchoolReaction({ familySlug: "f", email: "a@example.com", schoolId: "inq", value: "unknown" }, d);
