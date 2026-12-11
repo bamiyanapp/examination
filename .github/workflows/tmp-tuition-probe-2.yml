@@ -1,0 +1,17 @@
+name: tmp-tuition-probe-2
+on:
+  push:
+    branches: [claude/tuition-probe-2]
+    paths: [".github/workflows/tmp-tuition-probe-2.yml", "tmp-tuition-probe2/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tmp-tuition-probe2/probe.mjs
