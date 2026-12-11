@@ -1,3 +1,10 @@
+# [1.164.0](https://github.com/bamiyanapp/examination/compare/v1.163.0...v1.164.0) (2026-12-11)
+
+
+### Features
+
+* **school-selection:** 結果カードに、子どもの様子と学校の特色を結びつけた一言を足す（[#945](https://github.com/bamiyanapp/examination/issues/945) 残り・[#1196](https://github.com/bamiyanapp/examination/issues/1196)） ([#1197](https://github.com/bamiyanapp/examination/issues/1197)) ([65564df](https://github.com/bamiyanapp/examination/commit/65564df134da896318da815ac3aca30bec93aab9))
+
 # [1.163.0](https://github.com/bamiyanapp/examination/compare/v1.162.0...v1.163.0) (2026-12-11)
 
 
