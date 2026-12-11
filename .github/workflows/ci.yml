@@ -136,6 +136,23 @@ jobs:
       # 図を含むMarkdownを追加したら、ここへ登録する
       enable_mermaid_render: true
       mermaid_doc_paths: "docs/values-diagnosis-design.md\ndocs/school-map-design.md"
+      # リンク切れ・孤立文書の検知（examination#705）。README.mdの「ドキュメント目次」から、全ての文書へ辿れることを保つ。
+      # CHANGELOG.mdは、semantic-releaseが生成するため、対象に含めない
+      enable_dead_link_check: true
+      dead_link_check_paths: |
+        README.md
+        infra/README.md
+        docs/**/*.md
+        app/*/README.md
+      enable_doc_reachability_check: true
+      doc_reachability_entry_points: README.md
+      doc_reachability_paths: |
+        infra/README.md
+        docs/**/*.md
+        app/*/README.md
+      # バンドルサイズの退行検知（examination#705）。frontend_dirは単一値のため、app/topの1つを計測する
+      # （app/top/.size-limit.json。現状は約79 kB（gzip）に対して、上限95 kB）。他のアプリへの展開は、dev-standards側のmatrix対応が要る
+      enable_bundle_size_check: true
       enable_text_lint: true
       text_lint_paths: "docs/*.md\nREADME.md\nCLAUDE.md\n.claude/skills/**/*.md"
       # examination#414（examination#404の子Issue）。frontend-e2e-testジョブは
