@@ -1,3 +1,10 @@
+# [1.153.0](https://github.com/bamiyanapp/examination/compare/v1.152.0...v1.153.0) (2026-12-11)
+
+
+### Features
+
+* **school-selection:** 子どもの様子を、アプリの画面で入力・編集する（[#945](https://github.com/bamiyanapp/examination/issues/945)） ([#1164](https://github.com/bamiyanapp/examination/issues/1164)) ([bb0042b](https://github.com/bamiyanapp/examination/commit/bb0042ba2ad667d9872f81849d920298575edb12))
+
 # [1.152.0](https://github.com/bamiyanapp/examination/compare/v1.151.0...v1.152.0) (2026-12-11)
 
 
