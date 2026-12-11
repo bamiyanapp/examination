@@ -186,4 +186,33 @@ describe("SchoolResultsPage", () => {
     expect(screen.getByText("STEM・探究教育（自分 90／パートナー 40）")).toBeInTheDocument();
     expect(screen.queryByText(/芸術・表現教育（自分/)).not.toBeInTheDocument();
   });
+
+  it("サーバーの価値観の比較（comparison）があれば、一致・違う点（差の大きい順）・まだ比べられない点を出す（examination#997）", async () => {
+    apiResponses.push(ok({ results: [] }));
+    const base = { updatedAt: "", conditions: [], latestResult: null, values: null };
+    familyResponse = ok({
+      self: { ...base, label: "自分", conditions: [{ key: "schoolBus", kind: "want", weight: 3, text: "希望 スクールバス" }] },
+      partners: [
+        {
+          ...base,
+          label: "パートナー",
+          comparison: {
+            agree: ["STEM・探究教育"],
+            differ: [
+              { label: "体育・身体能力", self: "弱い", partner: "強い" },
+              { label: "英語・国際教育", self: "ふつう", partner: "強い" },
+            ],
+            unknown: ["芸術・表現教育"],
+          },
+        },
+      ],
+    });
+    render(<SchoolResultsPage />);
+    await waitFor(() => expect(screen.getByText("価値観で、一致している領域")).toBeInTheDocument());
+    expect(screen.getByText("STEM・探究教育")).toBeInTheDocument();
+    const items = screen.getAllByText(/自分: .*／パートナー: /).map((el) => el.textContent);
+    expect(items).toEqual(["体育・身体能力（自分: 弱い／パートナー: 強い）", "英語・国際教育（自分: ふつう／パートナー: 強い）"]);
+    expect(screen.getByText("価値観で、まだ比べられない領域")).toBeInTheDocument();
+    expect(screen.queryByText(/重視度が違う領域/)).not.toBeInTheDocument();
+  });
 });

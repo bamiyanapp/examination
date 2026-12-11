@@ -13,6 +13,8 @@ export interface Partner {
   conditions: PartnerCondition[];
   values: { importance: Record<string, number | null>; confidence: Record<string, string>; answered: number } | null;
   latestResult: { computedAt: string | null; top3: { schoolId: string; name: string; score: number }[] } | null;
+  // 価値観の比較（サーバー側。examination#997）。一致・違う点（差の大きい順）・まだ比べられない点。比べられなければ null
+  comparison?: { agree: string[]; differ: { label: string; self: string; partner: string }[]; unknown: string[] } | null;
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {

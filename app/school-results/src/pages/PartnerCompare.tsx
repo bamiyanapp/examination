@@ -25,8 +25,16 @@ export default function PartnerCompare({ mine, partner }: { mine: Partner | null
       <List title="自分だけの条件" items={result.onlyMine} />
       <List title="パートナーだけの条件" items={result.onlyPartner} />
       <List title="重みが違う条件" items={result.differentWeight} />
-      <List title="価値観で、重視度が違う領域（話し合いのポイント）" items={result.valueGaps.map((g) => `${g.label}（自分 ${g.mine}／パートナー ${g.partner}）`)} />
-      {!hasAnyDifference(result) && result.commonTop.length === 0 && <p className="text-muted mb-0">違いも、共通の候補も、まだ見つかっていません。</p>}
+      {partner.comparison ? (
+        <>
+          <List title="価値観で、一致している領域" items={partner.comparison.agree} />
+          <List title="価値観で、違う領域（話し合いのポイント。差の大きい順）" items={partner.comparison.differ.map((d) => `${d.label}（自分: ${d.self}／パートナー: ${d.partner}）`)} />
+          <List title="価値観で、まだ比べられない領域" items={partner.comparison.unknown} />
+        </>
+      ) : (
+        <List title="価値観で、重視度が違う領域（話し合いのポイント）" items={result.valueGaps.map((g) => `${g.label}（自分 ${g.mine}／パートナー ${g.partner}）`)} />
+      )}
+      {!hasAnyDifference(result) && result.commonTop.length === 0 && !partner.comparison && <p className="text-muted mb-0">違いも、共通の候補も、まだ見つかっていません。</p>}
     </div>
   );
 }
