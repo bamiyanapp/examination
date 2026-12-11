@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tmp-tuition-probe2/probe.mjs
+      - run: node tmp-tuition-probe2/pages.mjs
