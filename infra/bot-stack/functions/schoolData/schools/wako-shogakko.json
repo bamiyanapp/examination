@@ -81,8 +81,50 @@
       "fields": [
         "access"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://wakoe.wako.ed.jp/education",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://wakoe.wako.ed.jp/about",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%92%8C%E5%85%89%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ1xB0jpHzGGARI8mkbXora9o",
-  "placeId": "ChIJ1xB0jpHzGGARI8mkbXora9o"
+  "placeId": "ChIJ1xB0jpHzGGARI8mkbXora9o",
+  "education": {
+    "stem": null,
+    "english": null,
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "言葉を中心に、自分の考えを表現する力を育てる"
+    },
+    "nature": null,
+    "social": {
+      "level": "strong",
+      "evidence": "「仲間と協働して物事を動かす力」を掲げる"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "子どもたちが主体的に学び、考え・選択し・判断することを重んじる"
+    },
+    "discipline": null,
+    "sports": null,
+    "safety": {
+      "level": "strong",
+      "evidence": "一人ひとりの個性が尊重される学校づくりを進める"
+    }
+  }
 }

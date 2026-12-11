@@ -131,6 +131,33 @@
       "fields": [
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://elementaryschool.shinagawa-shouei.ac.jp/feature/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://elementaryschool.shinagawa-shouei.ac.jp/feature/intelligence/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://elementaryschool.shinagawa-shouei.ac.jp/schoolguide/about/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -152,5 +179,47 @@
     "year": "2026年度（参考。2027年度は一部変更される）",
     "items": "月額校納金75,000円×12か月（授業料 45,000円・維持費 17,000円・PTA会費 2,000円・後援会費 1,500円・積立金 4,500円・諸経費 5,000円）",
     "note": "月額の納付月数（12か月）は、公式の記載から確認できず、12か月と仮定した。入学時の入学金250,000円・施設費200,000円・入学準備金50,000円、スクールバス代（希望者・有料）・給食費は含めない"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "多重知能理論に基づく学習。理科・社会、データサイエンスも扱う"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "「話す・聞く・読む・書く」の4スキルを高め、実践的に使う。国際交流"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "1・2年は、国語と算数を中心に基礎学力を固める"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・詩歌・ダンス・絵画・造形など、多様な表現で出力する"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "「50の体験 100人の大人との出会い」を掲げ、多くの体験をする"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "幼・小・中・高が同じ敷地で、異年齢交流・委員会活動を行う"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "児童主体の学びへ。「協働と探究で未来を切り拓く」を理念とする"
+    },
+    "discipline": {
+      "level": "some",
+      "evidence": "裏千家の茶道のお稽古（2年以上）。礼儀作法を身につける"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "広大な敷地と運動施設。運動会や山登りの行事がある"
+    },
+    "safety": {
+      "level": "strong",
+      "evidence": "「多重知能理論」により、一人ひとりの個性を伸ばす教育を行う"
+    }
   }
 }

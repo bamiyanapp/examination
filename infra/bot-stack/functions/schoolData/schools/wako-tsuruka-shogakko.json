@@ -118,6 +118,24 @@
       "fields": [
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://wakoe2.wako.ed.jp/about/policy",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://wakoe2.wako.ed.jp/鶴小の教育/subjects",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "image": {
@@ -133,5 +151,41 @@
     "year": "公式サイトの記載（年度は未確認）",
     "items": "月額 54,830円×12か月（授業料 42,000円・教育充実費 6,300円・親和会費 900円・積立金 4,380円・学級費 1,250円）",
     "note": "月額の納付月数（12か月）は、公式の記載から確認できず、12か月と仮定した。入学時の入学金200,000円・施設設備資金100,000円（2年次・3年次は各150,000円）・親和会入会金2,000円、スクールバス代・給食費は含めない"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "算数は、現実の問題や自然・社会の現象を、数に置き換えて解き明かす"
+    },
+    "english": null,
+    "academics": {
+      "level": "some",
+      "evidence": "目指す姿の一つが「たしかな学力をもち、ものごとをしっかり考える子ども」"
+    },
+    "arts": {
+      "level": "some",
+      "evidence": "音楽は、合唱・合奏・身体表現など多様な方法で、創造的に表現する"
+    },
+    "nature": {
+      "level": "strong",
+      "evidence": "1年アイヌ文化、2年パンづくり、3年カイコの飼育、4年川学習などの体験"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "仲間から求められる経験で、一体感や達成感を育む"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "目指す姿の一つが「自主的で規律感のある子ども」。教育課程を自主編成"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "some",
+      "evidence": "運動会は、高学年がリードして行う。木工などの工作・技術室がある"
+    },
+    "safety": {
+      "level": "some",
+      "evidence": "「深い子ども理解」に基づく教育課程。親和会で保護者と協力"
+    }
   }
 }
