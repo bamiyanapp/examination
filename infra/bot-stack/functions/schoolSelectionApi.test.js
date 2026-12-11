@@ -238,3 +238,42 @@ describe("schoolSelectionApi handler", () => {
     });
   });
 });
+
+describe("GET・POST /school-selection/diagnosis（アプリから診断に答える。examination#1155）", () => {
+  const path = "/school-selection/diagnosis";
+
+  it("GET: 診断が無ければ、最初の質問を返す（重みは返さない）", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
+    const res = await handler(event("GET", { rawPath: path }));
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.kind).toBe("scenario");
+    expect(res.body).not.toContain("weights");
+  });
+
+  it("POST: 回答を記録して保存し、次にすることを返す。保存先は、ログイン本人の記録", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: savedItem() });
+    ddbMock.on(PutItemCommand).resolves({});
+    ddbMock.on(UpdateItemCommand).resolves({});
+    const first = JSON.parse((await handler(event("GET", { rawPath: path }))).body).scenario;
+    const res = await handler(event("POST", { rawPath: path, body: JSON.stringify({ kind: "scenario", id: first.id, value: first.options[0].id }) }));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).progress.answered).toBe(1);
+    expect(ddbMock.commandCalls(PutItemCommand).length + ddbMock.commandCalls(UpdateItemCommand).length).toBeGreaterThan(0);
+  });
+
+  it("POST: 不正な入力・JSONでない本文は400。その他のメソッドは405。認証なしは403", async () => {
+    authorizedRequest();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({});
+    const bad = await handler(event("POST", { rawPath: path, body: JSON.stringify({ kind: "scenario", id: "ghost", value: "a" }) }));
+    expect(bad.statusCode).toBe(400);
+    const notJson = await handler(event("POST", { rawPath: path, body: "{" }));
+    expect(notJson.statusCode).toBe(400);
+    const method = await handler(event("DELETE", { rawPath: path }));
+    expect(method.statusCode).toBe(405);
+    const unauth = await handler(event("GET", { rawPath: path, authorization: null }));
+    expect(unauth.statusCode).toBe(403);
+  });
+});
