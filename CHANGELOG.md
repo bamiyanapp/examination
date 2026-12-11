@@ -1,3 +1,10 @@
+# [1.150.0](https://github.com/bamiyanapp/examination/compare/v1.149.0...v1.150.0) (2026-12-11)
+
+
+### Features
+
+* **school-selection:** アプリから診断に答えるAPIを足す（段階5b） ([#1156](https://github.com/bamiyanapp/examination/issues/1156)) ([84d81f7](https://github.com/bamiyanapp/examination/commit/84d81f74eb24688bd539d95330a8d7d59485d543)), closes [#1155](https://github.com/bamiyanapp/examination/issues/1155) [#942](https://github.com/bamiyanapp/examination/issues/942)
+
 # [1.149.0](https://github.com/bamiyanapp/examination/compare/v1.148.0...v1.149.0) (2026-12-11)
 
 
