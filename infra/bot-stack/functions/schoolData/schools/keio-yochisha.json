@@ -68,6 +68,15 @@
       "fields": [
         "education"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.yochisha.keio.ac.jp/admissions/qa/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%85%B6%E6%87%89%E7%BE%A9%E5%A1%BE%E5%B9%BC%E7%A8%9A%E8%88%8E&query_place_id=ChIJZf2EGhOLGGARVDSQRPNx14o",
@@ -110,5 +119,11 @@
       "level": "some",
       "evidence": "6年間クラス替えなし・担任持ち上がりで一人ひとりを見守る"
     }
+  },
+  "cost": {
+    "annualTotal": 1305000,
+    "year": "2026年度入学（1年生）",
+    "items": "授業料 年1,060,000円・教育充実費 年220,000円・文化費 年25,000円",
+    "note": "入学金340,000円（入学時のみ）・給食費 年120,000円・クラス費などの諸経費（入学後に別途）は含めない。金額は、在学中も改定されることがある。"
   }
 }

@@ -78,6 +78,15 @@
       "fields": [
         "education"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.hinode.ed.jp/elementary/admission/tuition/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "cost"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E5%87%BA%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJJ6MDX76GGGARZXZfOTSl1Nk",
@@ -120,5 +129,11 @@
       "level": "strong",
       "evidence": "建学の精神は「少数主義・個性尊重・家族主義」"
     }
+  },
+  "cost": {
+    "annualTotal": 637144,
+    "year": "2024年度（参考。初年度）",
+    "items": "授業料 年360,000円・教育充実費 年180,000円・学習諸費・図書費 年19,800円・光熱費 年12,000円・預り金 年65,344円",
+    "note": "入学時のみの入学金150,000円・施設設備費200,000円・振興会入会費30,000円・同窓会入会費10,000円、制服・体操服・学用品は含めない。2年次以降は、年額 633,580円（授業料・教育充実費・学習諸費等・預り金）。ページの金額は、2024年度の参考値。預り金は、安全対策費・校外学習費等に充てられる。"
   }
 }
