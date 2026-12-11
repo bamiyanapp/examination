@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS } from "./freeQuestion.js";
+import { findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_HISTORY_TURNS, MAX_INPUT_CHARS, MAX_REPLY_CHARS } from "./freeQuestion.js";
 
 // 受験や学校についての、自由な質問（examination#1017。段階1）
 
@@ -121,5 +121,51 @@ describe("answerFreeQuestion", () => {
     expect(d.callGemini.mock.calls[0][0][1].content).toHaveLength(MAX_INPUT_CHARS);
     expect(reply).toHaveLength(MAX_REPLY_CHARS + 1);
     expect(reply.endsWith("…")).toBe(true);
+  });
+});
+
+describe("askFreeQuestion（直近の往復の文脈。examination#1175）", () => {
+  const deps = (over = {}) => ({ schools, callGemini: vi.fn().mockResolvedValue("お答えです"), checkLimit: vi.fn().mockResolvedValue(true), dailyLimit: 100, ...over });
+
+  it("直近の往復を、system の後ろ、新しい質問の前に、AIへ渡す。答えを足した往復を返す", async () => {
+    const d = deps();
+    const history = [{ q: "国本小学校は、どんな学校？", a: "データによると…" }];
+    const result = await askFreeQuestion({ text: "そこは、スクールバスはある？", email: "a@example.com", history }, d);
+    const messages = d.callGemini.mock.calls[0][0];
+    expect(messages.map((m) => m.role)).toEqual(["system", "user", "assistant", "user"]);
+    expect(messages[1].content).toBe("国本小学校は、どんな学校？");
+    expect(messages[3].content).toBe("そこは、スクールバスはある？");
+    expect(result.ok).toBe(true);
+    expect(result.history).toEqual([...history, { q: "そこは、スクールバスはある？", a: "お答えです" }]);
+  });
+
+  it("直前の話題の学校も、根拠のデータに含める（今の質問に、学校名が無くても）", async () => {
+    const d = deps();
+    await askFreeQuestion({ text: "そこは、どう？", email: "a@example.com", history: [{ q: "国本小学校について", a: "…" }] }, d);
+    expect(d.callGemini.mock.calls[0][0][0].content).toContain("国本小学校");
+  });
+
+  it("往復は、最大3つ。古いものから捨てる。壊れた形は、無視する", () => {
+    const four = [1, 2, 3, 4].map((n) => ({ q: `q${n}`, a: `a${n}` }));
+    expect(normalizeHistory(four).map((t) => t.q)).toEqual(["q2", "q3", "q4"]);
+    expect(nextHistory(four, "q5", "a5").map((t) => t.q)).toEqual(["q3", "q4", "q5"]);
+    expect(normalizeHistory([{ q: 1 }, null, "x", { q: "ok", a: "ok" }])).toEqual([{ q: "ok", a: "ok" }]);
+    expect(normalizeHistory(undefined)).toEqual([]);
+    expect(MAX_HISTORY_TURNS).toBe(3);
+  });
+
+  it("上限・エラーでは、ok: false。文脈（直近の往復）は、そのまま返す（足さない）", async () => {
+    const history = [{ q: "前の質問", a: "前の答え" }];
+    const limited = await askFreeQuestion({ text: "質問", email: "a@example.com", history }, deps({ checkLimit: vi.fn().mockResolvedValue(false) }));
+    expect(limited).toMatchObject({ ok: false, history });
+    expect(limited.text).toContain("上限（100回）");
+    const failed = await askFreeQuestion({ text: "質問", email: "a@example.com", history }, deps({ callGemini: vi.fn().mockRejectedValue(new Error("boom")) }));
+    expect(failed).toMatchObject({ ok: false, history });
+    expect(failed.text).toContain("回答の生成に失敗しました");
+  });
+
+  it("入力が空なら null。文脈なしの answerFreeQuestion は、従来どおり、文だけを返す", async () => {
+    expect(await askFreeQuestion({ text: "  ", email: "a@example.com" }, deps())).toBeNull();
+    expect(await answerFreeQuestion({ text: "質問", email: "a@example.com" }, deps())).toBe("お答えです");
   });
 });

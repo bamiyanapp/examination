@@ -26,7 +26,7 @@ const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner
 // 「メニュー」のボタン（examination#860）
 const { recordIo } = require("./ioLog");
 // 受験や学校についての、自由な質問への応答（examination#1017）
-const { answerFreeQuestion } = require("./freeQuestion");
+const { askFreeQuestion } = require("./freeQuestion");
 // 結果カードの反応ボタン（postback。examination#1122）
 const { applySchoolReaction, parseReactionPostback } = require("./schoolReaction");
 const { getSchoolSelection, applyChanges, saveSchoolSelection } = require("./schoolSelection");
@@ -107,6 +107,8 @@ async function getSession(lineUserId) {
     practiceState: result.Item.practiceState?.S ? JSON.parse(result.Item.practiceState.S) : undefined,
     // 小学校選びの会話状態（examination#833）
     schoolState: result.Item.schoolState?.S ? JSON.parse(result.Item.schoolState.S) : undefined,
+    // 自由な質問の、直近の往復（examination#1175）
+    freeHistory: result.Item.freeHistory?.S ? JSON.parse(result.Item.freeHistory.S) : undefined,
   };
 }
 
@@ -119,6 +121,7 @@ async function saveSession(lineUserId, session) {
   if (session.draftQuestion) item.draftQuestion = { S: JSON.stringify(session.draftQuestion) };
   if (session.practiceState) item.practiceState = { S: JSON.stringify(session.practiceState) };
   if (session.schoolState) item.schoolState = { S: JSON.stringify(session.schoolState) };
+  if (session.freeHistory?.length > 0) item.freeHistory = { S: JSON.stringify(session.freeHistory) };
   await ddb.send(new PutItemCommand({ TableName: BOT_SESSIONS_TABLE, Item: item }));
 }
 
@@ -194,6 +197,8 @@ const ROLE_ALIASES = {
 // 面接練習を終了する合図（examination#76: マルチターン会話方式のため、以前のような
 // 1往復で自動終了する設計ではなく、明示的な終了コマンドが必要になった）
 const PRACTICE_EXIT_PATTERN = /^(終了|やめる|やめます|おわり|終わり)$/;
+// 自由な質問の会話を終える合図（examination#1175）
+const FREE_EXIT_PATTERN = PRACTICE_EXIT_PATTERN;
 
 async function handlePracticeAskRole(lineUserId) {
   await saveSession(lineUserId, { mode: "practice_select_role" });
@@ -412,6 +417,7 @@ async function handleTextMessage(lineUserId, text, ctx = {}) {
   // 「メニュー」だけを送ったときに、ボタンを出す。会話中（面接練習・質問登録・小学校選び）は、
   // 「メニュー」を回答や、小学校選びのコマンドとして扱うため、何も始まっていないときだけ
   if (text === MENU_KEYWORD && session.mode === "idle") {
+    if (session.freeHistory?.length > 0) await clearSession(lineUserId);
     return MENU_REPLY;
   }
   if (text.includes("面接練習")) {
@@ -424,33 +430,47 @@ async function handleTextMessage(lineUserId, text, ctx = {}) {
   if (schoolEntry !== null) {
     return handleSchool(lineUserId, null, schoolEntry, linkedEmail, allowedRecord.familySlug);
   }
-  if (session.mode === "school") {
-    return handleSchool(lineUserId, session.schoolState, text, linkedEmail, allowedRecord.familySlug);
+  return handleBySession({ lineUserId, session, text, linkedEmail, familySlug: allowedRecord.familySlug });
+}
+
+// 会話中の状態（mode）ごとの処理。どれにも当てはまらなければ、自由な質問（直近の往復の文脈つき）
+async function handleBySession({ lineUserId, session, text, linkedEmail, familySlug }) {
+  switch (session.mode) {
+    case "school":
+      return handleSchool(lineUserId, session.schoolState, text, linkedEmail, familySlug);
+    case "practice_select_role":
+      return handlePracticeRoleSelected(lineUserId, text, linkedEmail, familySlug);
+    case "practice":
+      return handlePracticeTurn(lineUserId, session, text, linkedEmail);
+    case "register":
+      return handleRegisterExtract(lineUserId, text, lineUserId, familySlug);
+    case "register_confirm":
+      return handleRegisterConfirm(lineUserId, session, text);
+    default:
+      return handleIdle({ lineUserId, session, text, linkedEmail });
   }
-  if (session.mode === "practice_select_role") {
-    return handlePracticeRoleSelected(lineUserId, text, linkedEmail, allowedRecord.familySlug);
+}
+
+// 何も始まっていないとき。自由な質問の会話中なら、終える言葉で、文脈を消す（examination#1175）
+async function handleIdle({ lineUserId, session, text, linkedEmail }) {
+  if (session.freeHistory?.length > 0 && FREE_EXIT_PATTERN.test(text)) {
+    await clearSession(lineUserId);
+    return { text: "質問を終えました。また聞きたいことがあれば、いつでも送ってください。", menu: true };
   }
-  if (session.mode === "practice") {
-    return handlePracticeTurn(lineUserId, session, text, linkedEmail);
-  }
-  if (session.mode === "register") {
-    return handleRegisterExtract(lineUserId, text, lineUserId, allowedRecord.familySlug);
-  }
-  if (session.mode === "register_confirm") {
-    return handleRegisterConfirm(lineUserId, session, text);
-  }
-  return handleFreeQuestion(text, linkedEmail);
+  return handleFreeQuestion(lineUserId, text, linkedEmail, session.freeHistory);
 }
 
 // どのコマンド・会話中の状態にも当てはまらない発言は、受験や学校についての自由な質問として扱う（examination#1017）。
 // コマンド・会話中の動作は、変えない。AIの1日の上限の対象。入力が空のときだけ、使い方の案内を返す
-async function handleFreeQuestion(text, email) {
-  const answer = await answerFreeQuestion(
-    { text, email },
+async function handleFreeQuestion(lineUserId, text, email, history) {
+  const result = await askFreeQuestion(
+    { text, email, history },
     { schools: loadSchools(), callGemini, checkLimit: incrementAndCheckAiApiUsage, dailyLimit: AI_API_DAILY_LIMIT },
   );
-  if (answer) {
-    return { text: answer, menu: true };
+  if (result) {
+    // 答えられたときだけ、直近の往復を残す（「そこは、どう？」のような続きの質問のため。examination#1175）。上限・エラーでは、残っている文脈を、そのままにする
+    if (result.ok) await saveSession(lineUserId, { mode: "idle", freeHistory: result.history });
+    return { text: result.ok && result.history.length === 1 ? `${result.text}\n\n（続けて質問できます。終えるときは「終了」と送ってください）` : result.text, menu: true };
   }
   return {
     text:
