@@ -47,6 +47,33 @@
         "basic",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://primary.seigakuin.ed.jp/christian/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://primary.seigakuin.ed.jp/subject/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://primary.seigakuin.ed.jp/curriculum/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%81%96%E5%AD%A6%E9%99%A2%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJNRCNqJONGGARk3Q6Oe4dZ5U",
@@ -56,5 +83,38 @@
     "credit": "聖学院小学校公式サイト",
     "checkedAt": "2026-12-10"
   },
-  "placeId": "ChIJNRCNqJONGGARk3Q6Oe4dZ5U"
+  "placeId": "ChIJNRCNqJONGGARk3Q6Oe4dZ5U",
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科は教科専任の教師。自然に親しむ心を育てる"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "英語は教科専任の教師。「English Bible Time」がある"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "音楽・図工は教科専任の教師。音楽会を行う"
+    },
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "宗教委員会のボランティア活動。友だちを大切にする"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "5・6年は児童会の委員会に所属し、礼拝の司会などを担う"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "毎日の礼拝で神様の愛に感謝する、キリスト教の学校"
+    },
+    "sports": null,
+    "safety": {
+      "level": "some",
+      "evidence": "「子どもが安心して、そこにいられる」ことを掲げる"
+    }
+  }
 }

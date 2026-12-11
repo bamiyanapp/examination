@@ -86,8 +86,68 @@
         "life",
         "progression"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.swu.ac.jp/education/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.swu.ac.jp/inquiry/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://es.swu.ac.jp/international/",
+      "retrievedOn": "2026-12-11",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%98%AD%E5%92%8C%E5%A5%B3%E5%AD%90%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%98%AD%E5%92%8C%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJj1aXhKP0GGARE5k_EBMp69U",
-  "placeId": "ChIJj1aXhKP0GGARE5k_EBMp69U"
+  "placeId": "ChIJj1aXhKP0GGARE5k_EBMp69U",
+  "education": {
+    "stem": {
+      "level": "strong",
+      "evidence": "探究的な学びを強化。「探究コース」を設けている"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "英語イマージョン。国語・道徳・社会以外を、外国人教員が英語で教える"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "進路指導を「キャリア教育」と捉える"
+    },
+    "arts": null,
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "他者と協働して、持続可能な社会に貢献できる人づくり"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "主体性を培う教育。「Lead Yourself（自分リーダーシップ）」が柱"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "some",
+      "evidence": "富士登山マラソンを完走する取り組みがある"
+    },
+    "safety": {
+      "level": "strong",
+      "evidence": "一人ひとりの光を理解・尊重し、ともに輝ける人間に育てる"
+    }
+  }
 }
