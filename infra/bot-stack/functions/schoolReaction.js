@@ -5,7 +5,7 @@
 
 const { schoolCategories } = require("./schoolData/valuesMatch");
 const { CATEGORIES } = require("./schoolData/valuesQuestions");
-const { REACTIONS } = require("./schoolData/valuesDiagnosis");
+const { REACTIONS, proposeMustAvoid } = require("./schoolData/valuesDiagnosis");
 const { prependResult } = require("./schoolSelection");
 const { computeResults, buildResultSnapshot } = require("./schoolBot");
 
@@ -70,7 +70,17 @@ function confirmation({ school, value, weights, profile }) {
   const note = Object.keys(weights).length === 0 && value !== "unknown" ? "（この学校は、教育内容のデータが少なく、傾向には、あまり反映されません）" : "";
   const lines = [`「${school.name}」への反応を、${REACTION_WORD[value]}として記録しました。${note}`];
   if (profile) lines.push(trendLine(profile));
+  const avoid = value === "no" && profile ? avoidHint(weights, profile) : null;
+  if (avoid) lines.push(avoid);
   return lines.join("\n");
+}
+
+// ×の反応で、この学校の特色の領域が、はっきり弱くなった（確信度が高く、重視度が低い）ときは、Avoid（避けたい）にするかを案内する。
+// 確定は、アプリの診断結果の、領域ごとの扱いで行う（examination#1008）
+function avoidHint(weights, profile) {
+  const { avoid } = proposeMustAvoid(profile);
+  const labels = CATEGORIES.filter(({ key }) => key in weights && avoid.includes(key)).map(({ key }) => LABEL_OF[key]);
+  return labels.length === 0 ? null : `${labels.join("・")}は、避けたい傾向がはっきりしてきました。アプリの診断結果で、Avoid（避けたい）に設定できます。`;
 }
 
 // deps: { schools, getSelection(familySlug, email), applyChanges(selection, patch), saveSelection(fields) }
