@@ -1,3 +1,10 @@
+# [1.145.0](https://github.com/bamiyanapp/examination/compare/v1.144.0...v1.145.0) (2026-12-11)
+
+
+### Features
+
+* **school-selection:** 反応で傾向が変わったら、結果を計算し直して履歴に残す（段階3b-2） ([#1145](https://github.com/bamiyanapp/examination/issues/1145)) ([441e409](https://github.com/bamiyanapp/examination/commit/441e409e4572cf8c7cb52c7265673d03076be6a6)), closes [#1008](https://github.com/bamiyanapp/examination/issues/1008)
+
 # [1.144.0](https://github.com/bamiyanapp/examination/compare/v1.143.0...v1.144.0) (2026-12-10)
 
 
