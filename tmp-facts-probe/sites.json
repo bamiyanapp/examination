@@ -1,8 +1,234 @@
 {
+ "aoyama-gakuin-shotobu": {
+  "url": "https://www.age.aoyama.ed.jp/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "bunkyo-univ-fuzoku-shogakko": {
+  "url": "https://www.bunkyo.ac.jp/ps/",
+  "miss": [
+   "coeducation",
+   "schoolBus"
+  ]
+ },
+ "gakushuin-shotoka": {
+  "url": "https://www.gakushuin.ac.jp/prim/",
+  "miss": [
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "gyosei-shogakko": {
+  "url": "http://www.gyosei-e.ed.jp/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "hinode-gakuen-shogakko": {
+  "url": "https://elementary.hinode.ed.jp/",
+  "miss": [
+   "coeducation",
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "hosen-gakuen-shogakko": {
+  "url": "https://www.hosen.jp/",
+  "miss": [
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "kawamura-shogakko": {
+  "url": "https://www.kawamura.ac.jp/syougaku/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "keio-yochisha": {
+  "url": "https://www.yochisha.keio.ac.jp/",
+  "miss": [
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "koen-joshigakuin-shotoka": {
+  "url": "https://shotouka.koen-ejh.ed.jp/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "kokagakuen-shogakko": {
+  "url": "https://es.kokagakuen.ac.jp/",
+  "miss": [
+   "parentInterview"
+  ]
+ },
+ "kunimoto-shogakko": {
+  "url": "https://www.kunimoto.ac.jp/primary/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "kunitachi-gakuen-shogakko": {
+  "url": "https://www.kunigaku.ac.jp/elementary/",
+  "miss": [
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "meisei-gakuen-shogakko": {
+  "url": "https://www.myojogakuen.ed.jp/",
+  "miss": [
+   "coeducation",
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "meisei-shogakko": {
+  "url": "https://www.meisei.ac.jp/es/",
+  "miss": [
+   "coeducation",
+   "schoolBus"
+  ]
+ },
+ "morimura-gakuen-shotobu": {
+  "url": "https://www.morimura.ed.jp/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "nihon-joshi-univ-toyoake-shogakko": {
+  "url": "https://www.jwu.ac.jp/elm/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "nihon-univ-fujisawa-shogakko": {
+  "url": "https://fujisawa.es.nihon-u.ac.jp/",
+  "miss": [
+   "coeducation",
+   "schoolBus"
+  ]
+ },
+ "rikkyo-jogakuin-shogakko": {
+  "url": "https://es.rikkyojogakuin.ac.jp/",
+  "miss": [
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "rikkyo-shogakko": {
+  "url": "https://prim.rikkyo.ac.jp/",
+  "miss": [
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "sagami-joshi-univ-shogakubu": {
+  "url": "https://www.sagami-wu.ac.jp/sho/",
+  "miss": [
+   "coeducation",
+   "schoolBus"
+  ]
+ },
+ "salesian-kokusai-gakuen-meguro-hoshimi-shogakko": {
+  "url": "https://www.meguroseibisho.ed.jp/",
+  "miss": [
+   "coeducation",
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "seido-dominico-gakuen-shogakko": {
+  "url": "https://www.dominic.ed.jp/",
+  "miss": [
+   "parentInterview"
+  ]
+ },
+ "seigakuin-shogakko": {
+  "url": "https://primary.seigakuin.ed.jp/",
+  "miss": [
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "seika-shogakko": {
+  "url": "http://www.seika-net.ed.jp/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "seikei-shogakko": {
+  "url": "https://www.seikei.ac.jp/elementary/",
+  "miss": [
+   "exams",
+   "schoolBus"
+  ]
+ },
  "seimei-gakuen-shotogakko": {
   "url": "https://www.seimei-gakuen.ed.jp/",
   "miss": [
    "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "seishin-joshigakuin-shotoka": {
+  "url": "https://www.tky-sacred-heart.ed.jp/",
+  "miss": [
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "senzoku-gakuen-shogakko": {
+  "url": "http://www.senzoku.ed.jp/",
+  "miss": [
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "shonan-shirayuri-shogakko": {
+  "url": "https://syougakkou.shonan-shirayuri.ac.jp/",
+  "miss": [
+   "coeducation",
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
+ "showa-joshi-univ-fuzoku-showa-shogakko": {
+  "url": "https://es.swu.ac.jp/",
+  "miss": [
+   "coeducation",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "soshin-shogakko": {
+  "url": "https://www.soshin.ac.jp/elementary/",
+  "miss": [
+   "parentInterview",
+   "exams",
+   "schoolBus"
+  ]
+ },
+ "st-cecilia-shogakko": {
+  "url": "http://www.st-cecilia-e.ed.jp/",
+  "miss": [
+   "schoolBus"
+  ]
+ },
+ "tamagawa-gakuen-shogakubu": {
+  "url": "https://www.tamagawa.jp/academy/elementary_d/",
+  "miss": [
+   "coeducation",
    "schoolBus"
   ]
  },
@@ -12,12 +238,25 @@
    "coeducation"
   ]
  },
+ "tokyo-jogakkan-shogakko": {
+  "url": "https://tjk.jp/p/",
+  "miss": [
+   "parentInterview",
+   "schoolBus"
+  ]
+ },
  "wako-shogakko": {
   "url": "https://wakoe.wako.ed.jp/",
   "miss": [
    "coeducation",
    "parentInterview",
    "exams",
+   "schoolBus"
+  ]
+ },
+ "waseda-jitsugyo-shotobu": {
+  "url": "https://www.wasedajg.ed.jp/",
+  "miss": [
    "schoolBus"
   ]
  }
