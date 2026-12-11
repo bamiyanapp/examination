@@ -1,3 +1,10 @@
+# [1.156.0](https://github.com/bamiyanapp/examination/compare/v1.155.0...v1.156.0) (2026-12-11)
+
+
+### Features
+
+* **school-results:** アプリの結果カードに、学校への反応ボタン（◎・×・?）を足す ([#1171](https://github.com/bamiyanapp/examination/issues/1171)) ([6a1698a](https://github.com/bamiyanapp/examination/commit/6a1698a3e6e124c27a1b5423a6e2ddab7a28205f)), closes [#1170](https://github.com/bamiyanapp/examination/issues/1170) [#942](https://github.com/bamiyanapp/examination/issues/942) [#1008](https://github.com/bamiyanapp/examination/issues/1008)
+
 # [1.155.0](https://github.com/bamiyanapp/examination/compare/v1.154.0...v1.155.0) (2026-12-11)
 
 
