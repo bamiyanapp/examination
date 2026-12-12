@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import crypto from "crypto";
 import { mockClient } from "aws-sdk-client-mock";
-import { DynamoDBClient, GetItemCommand, PutItemCommand, DeleteItemCommand } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, GetItemCommand, PutItemCommand, DeleteItemCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { createRequire } from "node:module";
 import { handler } from "./lineWebhook.js";
 
-const { handleTextMessage } = createRequire(import.meta.url)("./lineWebhook.js");
+const { handleTextMessage, freeQuestionDeps } = createRequire(import.meta.url)("./lineWebhook.js");
 
 // このハンドラは、テキストメッセージを1件でも処理すると最終的にreplyMessage
 // （geminiConversation.js経由でNode組み込みのhttpsを直接requireする）を呼ぶため、
@@ -178,5 +178,73 @@ describe("質問を終えたときの、条件との乖離の確認", () => {
     const reply = await handleTextMessage("U1", "見直さない");
     expect(reply.text).toBe("条件は、そのままにします。");
     expect(reply.menu).toBe(true);
+  });
+});
+
+
+// 質問の会話の途中での、ずれの確認（examination#1210）。AIの呼び出しは、差し替える
+describe("質問に答えたあとに、条件・志向とのずれがあれば、その場で提案する", () => {
+  const original = freeQuestionDeps.callGemini;
+  afterEach(() => {
+    freeQuestionDeps.callGemini = original;
+  });
+  const conditions = [{ key: "establishment", kind: "want", params: { anyOf: ["私立"] }, weight: 3 }];
+  function setup({ session, conds = conditions }) {
+    ddbMock.on(GetItemCommand, { TableName: "examination-line-links" }).resolves({ Item: { email: { S: "family@example.com" } } });
+    ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: { familySlug: { S: "tanaka" } } });
+    ddbMock.on(GetItemCommand, { TableName: "examination-bot-sessions" }).resolves(session ? { Item: session } : {});
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({
+      Item: { nearestStation: { S: "喜多見" }, gender: { S: "" }, conditionsJson: { S: JSON.stringify(conds) }, commuteJson: { S: "{}" } },
+    });
+    ddbMock.on(UpdateItemCommand).resolves({ Attributes: { count: { N: "1" } } });
+    freeQuestionDeps.callGemini = async () => "スクールバスは、学校によって違います。";
+  }
+  const savedSession = () => ddbMock.commandCalls(PutItemCommand).map((c) => c.args[0].input.Item).find((i) => i.lineUserId?.S === "U1");
+
+  it("「終了」を待たず、答えの後ろに、見直しの提案と選択肢を付ける。提案した項目を、会話に覚えさせる", async () => {
+    setup({ session: { mode: { S: "free_question" } } });
+    const reply = await handleTextMessage("U1", "スクールバスはありますか？");
+    expect(reply.text).toContain("スクールバスは、学校によって違います。");
+    expect(reply.text).toContain("ずれがあるかもしれません");
+    expect(reply.text).toContain("「スクールバス」について質問されましたが、条件にありません");
+    expect(reply.choices).toEqual(["条件を見直す:スクールバス", "見直さない"]);
+    expect(JSON.parse(savedSession().freeSuggested.S)).toEqual(["condition:schoolBus"]);
+    expect(savedSession().mode.S).toBe("free_question");
+  });
+
+  it("すでに提案した項目は、繰り返さない（通常の答えと、メニューのボタンを返す）", async () => {
+    setup({
+      session: {
+        mode: { S: "free_question" },
+        freeHistory: { S: JSON.stringify([{ q: "スクールバスはありますか？", a: "…" }]) },
+        freeSuggested: { S: JSON.stringify(["condition:schoolBus"]) },
+      },
+    });
+    const reply = await handleTextMessage("U1", "もう少し詳しく教えて");
+    expect(reply.text).toBe("スクールバスは、学校によって違います。");
+    expect(reply.menu).toBe(true);
+    expect(reply.choices).toBeUndefined();
+  });
+
+  it("ずれが無ければ、従来どおり、答えだけを返す（最初の1往復は、続けて質問できる旨を添える）", async () => {
+    setup({ session: { mode: { S: "free_question" } }, conds: [{ key: "schoolBus", kind: "want", params: { wanted: true }, weight: 3 }] });
+    const reply = await handleTextMessage("U1", "スクールバスはありますか？");
+    expect(reply.text).toContain("スクールバスは、学校によって違います。");
+    expect(reply.text).toContain("続けて質問できます");
+    expect(reply.menu).toBe(true);
+  });
+
+  it("ずれの確認に失敗しても、答えは返す", async () => {
+    setup({ session: { mode: { S: "free_question" } } });
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).rejects(new Error("boom"));
+    const reply = await handleTextMessage("U1", "スクールバスはありますか？");
+    expect(reply.text).toContain("スクールバスは、学校によって違います。");
+    expect(reply.choices).toBeUndefined();
+  });
+
+  it("「志向を見直す:領域名」を選ぶと、学校選びの会話として、その領域を聞き直す", async () => {
+    setup({ session: undefined });
+    const reply = await handleTextMessage("U1", "志向を見直す:学力・進学実績");
+    expect(reply.text).toContain("価値観診断が、まだありません");
   });
 });

@@ -27,7 +27,7 @@ const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner
 const { recordIo } = require("./ioLog");
 // 受験や学校についての、自由な質問への応答（examination#1017）
 const { askFreeQuestion, looksLikeSchoolQuestion } = require("./freeQuestion");
-const { analyzeConditionDrift } = require("./conditionDrift");
+const { analyzeDrift, reviewChoice, REVIEW_PREFIX } = require("./conditionDrift");
 const { LABELS: SCHOOL_CONDITION_LABELS } = require("./schoolBot");
 // 結果カードの反応ボタン（postback。examination#1122）
 const { applySchoolReaction, parseReactionPostback } = require("./schoolReaction");
@@ -111,6 +111,8 @@ async function getSession(lineUserId) {
     schoolState: result.Item.schoolState?.S ? JSON.parse(result.Item.schoolState.S) : undefined,
     // 自由な質問の、直近の往復（examination#1175）
     freeHistory: result.Item.freeHistory?.S ? JSON.parse(result.Item.freeHistory.S) : undefined,
+    // 質問の会話の中で、すでに見直しを提案した項目（繰り返さないため。examination#1210）
+    freeSuggested: result.Item.freeSuggested?.S ? JSON.parse(result.Item.freeSuggested.S) : undefined,
   };
 }
 
@@ -124,6 +126,7 @@ async function saveSession(lineUserId, session) {
   if (session.practiceState) item.practiceState = { S: JSON.stringify(session.practiceState) };
   if (session.schoolState) item.schoolState = { S: JSON.stringify(session.schoolState) };
   if (session.freeHistory?.length > 0) item.freeHistory = { S: JSON.stringify(session.freeHistory) };
+  if (session.freeSuggested?.length > 0) item.freeSuggested = { S: JSON.stringify(session.freeSuggested) };
   await ddb.send(new PutItemCommand({ TableName: BOT_SESSIONS_TABLE, Item: item }));
 }
 
@@ -204,7 +207,6 @@ const FREE_EXIT_PATTERN = PRACTICE_EXIT_PATTERN;
 // 学校についての質問（examination#1201）。選択肢のボタンの文言＝送られる言葉。質問の待ち受け中のセッションのmode
 const FREE_QUESTION_ENTRY = "学校について質問する";
 const FREE_QUESTION_MODE = "free_question";
-const REVIEW_PREFIX = "条件を見直す:";
 const REVIEW_DECLINE = "見直さない";
 const FREE_QUESTION_ENDED = { text: "質問を終えました。また聞きたいことがあれば、いつでも送ってください。", menu: true };
 // したいことが読み取れない発言への返信。選択肢（クイックリプライ）から、やりたいことを選べる
@@ -475,7 +477,7 @@ async function handleIdle({ lineUserId, session, text, linkedEmail, familySlug }
     return endFreeQuestion({ lineUserId, session, linkedEmail, familySlug });
   }
   if (session.freeHistory?.length > 0 || looksLikeSchoolQuestion(text, loadSchools())) {
-    return handleFreeQuestion(lineUserId, text, linkedEmail, session.freeHistory);
+    return handleFreeQuestion({ lineUserId, session, text, linkedEmail, familySlug });
   }
   return FREE_QUESTION_CHOICES_REPLY;
 }
@@ -485,7 +487,7 @@ async function handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail, 
   if (FREE_EXIT_PATTERN.test(text)) {
     return endFreeQuestion({ lineUserId, session, linkedEmail, familySlug });
   }
-  return handleFreeQuestion(lineUserId, text, linkedEmail, session.freeHistory);
+  return handleFreeQuestion({ lineUserId, session, text, linkedEmail, familySlug });
 }
 
 // 学校についての質問まわりの、選択肢のことば。当てはまらなければ null（examination#1201・#1204）
@@ -494,7 +496,7 @@ async function handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail, 
 // - 「見直さない」: そのままにする
 async function handleQuestionCommand({ lineUserId, text, linkedEmail, familySlug }) {
   if (text === FREE_QUESTION_ENTRY) return handleFreeQuestionEntry(lineUserId);
-  if (text.startsWith(REVIEW_PREFIX)) return handleSchool(lineUserId, null, text, linkedEmail, familySlug);
+  if (Object.values(REVIEW_PREFIX).some((prefix) => text.startsWith(prefix))) return handleSchool(lineUserId, null, text, linkedEmail, familySlug);
   if (text === REVIEW_DECLINE) return { text: "条件は、そのままにします。", menu: true };
   return null;
 }
@@ -508,7 +510,7 @@ async function endFreeQuestion({ lineUserId, session, linkedEmail, familySlug })
   let suggestions = [];
   try {
     const selection = await getSchoolSelection(familySlug, linkedEmail);
-    suggestions = analyzeConditionDrift({ history, selection, schools: loadSchools(), labels: SCHOOL_CONDITION_LABELS });
+    suggestions = analyzeDrift({ history, selection, schools: loadSchools(), labels: SCHOOL_CONDITION_LABELS, suggested: session.freeSuggested ?? [] });
   } catch (error) {
     console.error("Failed to check condition drift", error.message);
   }
@@ -516,7 +518,7 @@ async function endFreeQuestion({ lineUserId, session, linkedEmail, familySlug })
   const lines = suggestions.map((s) => `・${s.reason}`).join("\n");
   return {
     text: `質問を終えました。\n\nお話の内容と、いまの条件に、ずれがないか確認しました。見直したほうがよい項目があります。\n${lines}\n\n見直したい項目を、選んでください。`,
-    choices: [...suggestions.map((s) => `${REVIEW_PREFIX}${s.label}`), REVIEW_DECLINE],
+    choices: [...suggestions.map(reviewChoice), REVIEW_DECLINE],
   };
 }
 
@@ -528,19 +530,44 @@ async function handleFreeQuestionEntry(lineUserId) {
   };
 }
 
-// どのコマンド・会話中の状態にも当てはまらない発言は、受験や学校についての自由な質問として扱う（examination#1017）。
-// コマンド・会話中の動作は、変えない。AIの1日の上限の対象。入力が空のときだけ、使い方の案内を返す
-async function handleFreeQuestion(lineUserId, text, email, history) {
-  const result = await askFreeQuestion(
-    { text, email, history },
-    { schools: loadSchools(), callGemini, checkLimit: incrementAndCheckAiApiUsage, dailyLimit: AI_API_DAILY_LIMIT },
-  );
-  if (result) {
-    // 答えられたときだけ、直近の往復を残す（「そこは、どう？」のような続きの質問のため。examination#1175）。上限・エラーでは、残っている文脈を、そのままにする
-    if (result.ok) await saveSession(lineUserId, { mode: FREE_QUESTION_MODE, freeHistory: result.history });
-    return { text: result.ok && result.history.length === 1 ? `${result.text}\n\n（続けて質問できます。終えるときは「終了」と送ってください）` : result.text, menu: true };
+// 質問の答えを作るAIの呼び出し。テストで、差し替えるための入れ物（CommonJSのrequireは、vi.mockで差し替えられない。examination#1210）
+const freeQuestionDeps = { callGemini };
+
+// 質問の答えのあとに、条件・診断の志向とのずれを確認する（examination#1210）。すでに提案した項目は、繰り返さない。
+// 確認に失敗しても、答えは返す（提案なしにする）
+async function driftSuggestionsFor({ history, linkedEmail, familySlug, suggested }) {
+  try {
+    const selection = await getSchoolSelection(familySlug, linkedEmail);
+    return analyzeDrift({ history, selection, schools: loadSchools(), labels: SCHOOL_CONDITION_LABELS, suggested });
+  } catch (error) {
+    console.error("Failed to check drift in conversation", error.message);
+    return [];
   }
-  return FREE_QUESTION_CHOICES_REPLY;
+}
+
+// 答えの後ろに添える、見直しの提案の文
+const driftNotice = (suggestions) => {
+  const lines = suggestions.map((s) => "・" + s.reason).join("\n");
+  return `──────\nお話の内容と、これまでの条件・志向に、ずれがあるかもしれません。\n${lines}\n見直すときは、下から選んでください。そのまま、質問を続けても大丈夫です。`;
+};
+
+// どのコマンド・会話中の状態にも当てはまらない発言は、受験や学校についての自由な質問として扱う（examination#1017）。
+// コマンド・会話中の動作は、変えない。AIの1日の上限の対象。入力が空のときだけ、選択肢を返す。
+// 答えたあと、会話の内容と、保存済みの条件・診断の志向に、ずれがあれば、その場で、見直しの提案（選択肢つき）を添える（examination#1210）
+async function handleFreeQuestion({ lineUserId, session, text, linkedEmail, familySlug }) {
+  const result = await askFreeQuestion(
+    { text, email: linkedEmail, history: session.freeHistory },
+    { schools: loadSchools(), callGemini: (messages) => freeQuestionDeps.callGemini(messages), checkLimit: incrementAndCheckAiApiUsage, dailyLimit: AI_API_DAILY_LIMIT },
+  );
+  if (!result) return FREE_QUESTION_CHOICES_REPLY;
+  if (!result.ok) return { text: result.text, menu: true };
+  // 答えられたときだけ、直近の往復を残す（「そこは、どう？」のような続きの質問のため。examination#1175）。上限・エラーでは、残っている文脈は、そのまま
+  const suggestions = await driftSuggestionsFor({ history: result.history, linkedEmail, familySlug, suggested: session.freeSuggested ?? [] });
+  const freeSuggested = [...(session.freeSuggested ?? []), ...suggestions.map((s) => s.id)];
+  await saveSession(lineUserId, { mode: FREE_QUESTION_MODE, freeHistory: result.history, freeSuggested });
+  if (suggestions.length > 0) return { text: `${result.text}\n\n${driftNotice(suggestions)}`, choices: [...suggestions.map(reviewChoice), REVIEW_DECLINE] };
+  const hint = result.history.length === 1 ? "\n\n（続けて質問できます。終えるときは「終了」と送ってください）" : "";
+  return { text: `${result.text}${hint}`, menu: true };
 }
 
 // 結果カードの反応ボタン（postback）。形式が違う・連携していない場合は、案内を返す。戻り値が null なら、返信しない
@@ -596,6 +623,7 @@ async function processLineEvent(lineEvent) {
 
 // テスト用に公開する（examination#1201）。LINEの署名検証・返信を通さず、発言から返信の値までを確かめる
 exports.handleTextMessage = handleTextMessage;
+exports.freeQuestionDeps = freeQuestionDeps;
 
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
