@@ -77,4 +77,18 @@ function matchValues(school, diagnosis) {
   return { score, fits: labels(fits), conflicts: labels([...missed, ...conflicts]), unknown: labels(unknown) };
 }
 
-module.exports = { TAG_CATEGORY, matchValues, schoolCategories, categoryState };
+/**
+ * 1校について、診断の志向と合わない領域。「必ず取り入れたい」（must）のに、確認できる範囲で特色が無い領域（missed）と、
+ * 「避けたい」のに、特色がある領域（conflict）（examination#1210。会話の途中の、ずれの確認用）。診断が無ければ []
+ * @returns {{key: string, kind: "missed"|"conflict"}[]}
+ */
+function valueConflictKeys(school, diagnosis) {
+  if (!diagnosis?.profile || (diagnosis.order?.length ?? 0) + (diagnosis.reactionOrder?.length ?? 0) === 0) return [];
+  const known = schoolCategories(school);
+  const { wants, avoids, levels } = wantsAndAvoids(diagnosis);
+  const missed = wants.filter((key) => levels[key] === "must" && categoryState(school, key, known) === "absent").map((key) => ({ key, kind: "missed" }));
+  const conflicts = avoids.filter((key) => categoryState(school, key, known) === "has").map((key) => ({ key, kind: "conflict" }));
+  return [...missed, ...conflicts];
+}
+
+module.exports = { TAG_CATEGORY, matchValues, valueConflictKeys, schoolCategories, categoryState, LABEL_OF };

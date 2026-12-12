@@ -492,3 +492,44 @@ describe("1つの項目の見直し（examination#1204）", () => {
     expect(quickReplyChoices(first.state)).toContain("どちらでもよい");
   });
 });
+
+
+describe("診断の志向の、1つの領域の見直し（examination#1210）", () => {
+  const diagnosis = buildDiagnosis({ answers: { "s-exam": "b", "s-homework": "b", "s-class-style": "b" }, levels: { academics: "avoid" } });
+  const sel = selection({ values: { parent: null, child: null, diagnosis } });
+
+  it("「志向を見直す:領域名」で、その領域の、いまの扱いを示し、選択肢を出す。確信度が高い領域は、必須・避けたいも選べる", () => {
+    const r = send("志向を見直す:学力・進学実績", null, sel);
+    expect(r.reply).toContain("いまは「避けたい」");
+    expect(r.state).toMatchObject({ step: "value_level", valueKey: "academics" });
+    expect(quickReplyChoices(r.state)).toEqual(expect.arrayContaining(["必須", "希望", "避けたい", "指定しない"]));
+  });
+  it("確信度が高くない領域は、必須・避けたいを出さない（診断の規則と同じ）", () => {
+    const r = send("志向を見直す:英語・国際教育", null, sel);
+    expect(r.state.valueChoices).toEqual(["希望", "指定しない"]);
+  });
+  it("選ぶと、その領域だけを変えて保存する（ほかの領域・回答は、そのまま）", () => {
+    const first = send("志向を見直す:学力・進学実績", null, sel);
+    const done = send("希望", first.state, sel);
+    expect(done.patch.values.diagnosis.levels).toEqual({ academics: "want" });
+    expect(done.patch.values.diagnosis.answers).toEqual(diagnosis.answers);
+    expect(done.state).toMatchObject({ step: "menu", valueKey: null });
+    expect(done.reply).toContain("保存しました");
+  });
+  it("「指定しない」で、その領域の指定を外す", () => {
+    const first = send("志向を見直す:学力・進学実績", null, sel);
+    const done = send("指定しない", first.state, sel);
+    expect(done.patch.values.diagnosis.levels).toEqual({});
+  });
+  it("選択肢にないことばは、保存せず、聞き直す", () => {
+    const first = send("志向を見直す:学力・進学実績", null, sel);
+    const again = send("たぶん", first.state, sel);
+    expect(again.patch).toBeNull();
+    expect(again.state.step).toBe("value_level");
+    expect(again.reply).toContain("次から選んでください");
+  });
+  it("診断が無い・知らない領域のときは、案内を返す", () => {
+    expect(send("志向を見直す:学力・進学実績", null, selection()).reply).toContain("価値観診断が、まだありません");
+    expect(send("志向を見直す:存在しない", null, sel).reply).toContain("見つかりませんでした");
+  });
+});

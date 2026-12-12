@@ -8,6 +8,9 @@
 const { ValidationError, validateStation, validateGender } = require("./schoolSelection");
 const { PHILOSOPHY_TAGS, EXAMS } = require("./schoolData/schema");
 const { startDiagnosis, handleDiagnosisMessage } = require("./schoolData/valuesBot");
+const { applyAnswer } = require("./diagnosisApp");
+const { CATEGORIES } = require("./schoolData/valuesQuestions");
+const { computeProfile } = require("./schoolData/valuesDiagnosis");
 const { matchValues } = require("./schoolData/valuesMatch");
 const { childHintFor } = require("./schoolData/childNoteHints");
 const { scoreSchools, DEFAULT_WEIGHT, MIN_WEIGHT, MAX_WEIGHT } = require("./schoolData/scoring");
@@ -459,6 +462,45 @@ function reviewCondition(label, selection) {
   return stay(`【見直し】${head}${QUESTIONS[index].ask()}\n（こだわらない条件は「どちらでもよい」）`, base({ step: "cond_params", condIndex: index, skipped: [], single: true, pending: null }));
 }
 
+// 診断の志向の、1つの領域だけの見直し（examination#1210）。質問の会話の途中で、診断の志向とのずれが見つかったとき、その領域を聞き直す。
+// 「志向を見直す:領域名」。必須・希望・避けたい・指定しない から選ぶ。確信度が高くない領域は、必須・避けたいを出さない（診断の規則と同じ）
+const VALUE_REVIEW_COMMAND = /^志向を見直す:(.+)$/;
+const VALUE_LEVEL_WORDS = { 必須: "must", 希望: "want", 避けたい: "avoid", 指定しない: null };
+const LEVEL_NAME = { must: "必須", want: "希望", avoid: "避けたい" };
+const VALUE_KEY_OF_LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.label, c.key]));
+
+function valueChoicesFor(diagnosis, key) {
+  const high = computeProfile(diagnosis).confidence[key] === "high";
+  return high ? ["必須", "希望", "避けたい", "指定しない"] : ["希望", "指定しない"];
+}
+
+function reviewValue(label, selection) {
+  const diagnosis = selection.values?.diagnosis ?? null;
+  const key = VALUE_KEY_OF_LABEL[label.trim()];
+  if (!diagnosis) return stay("価値観診断が、まだありません。「診断」と送ると、始められます。", base());
+  if (!key) return stay("その領域は、見つかりませんでした。「診断」と送ると、診断を見直せます。", base());
+  const current = LEVEL_NAME[diagnosis.levels?.[key]] ?? "指定していません";
+  const choices = valueChoicesFor(diagnosis, key);
+  return stay(`【志向の見直し】「${label.trim()}」は、いまは「${current}」です。どれにしますか？\n（${choices.join("・")}）`, base({ step: "value_level", valueKey: key, valueChoices: choices }));
+}
+
+function handleValueLevel(text, state, selection) {
+  const diagnosis = selection.values?.diagnosis ?? null;
+  const choices = state.valueChoices ?? [];
+  if (!diagnosis || !choices.includes(text)) return stay(`次から選んでください。（${choices.join("・")}）`, state);
+  const levels = { ...(diagnosis.levels ?? {}) };
+  if (VALUE_LEVEL_WORDS[text] === null) delete levels[state.valueKey];
+  else levels[state.valueKey] = VALUE_LEVEL_WORDS[text];
+  let input;
+  try {
+    ({ input } = applyAnswer(diagnosis, { kind: "levels", levels }));
+  } catch (error) {
+    return stay(`変えられませんでした。${error.message}`, base({ ...state, step: "menu", valueKey: null, valueChoices: null }));
+  }
+  const label = CATEGORIES.find((c) => c.key === state.valueKey)?.label ?? "";
+  return { ...stay(`保存しました。「${label}」は「${text}」にしました。\n「結果」と送ると、条件に合う上位3校を選び直せます。`, base({ ...state, step: "menu", valueKey: null, valueChoices: null })), patch: { values: { diagnosis: input } } };
+}
+
 // 会話の始まり（state が無い）のとき。診断・パートナーは、最寄駅が無くても始められる。最寄駅が無ければ、先に聞く
 function startSchoolConversation({ input, selection, schools }) {
   if (input === "診断" || input === "パートナー") return handleCommand(input, base(), selection, schools);
@@ -475,6 +517,8 @@ function handleSchoolMessage({ text, state, selection, schools }) {
   const input = normalize(text);
   const review = REVIEW_COMMAND.exec(input);
   if (review) return reviewCondition(review[1], selection);
+  const valueReview = VALUE_REVIEW_COMMAND.exec(input);
+  if (valueReview) return reviewValue(valueReview[1], selection);
   if (state === null || state === undefined) return startSchoolConversation({ input, selection, schools });
   const current = base(state);
   if (GLOBAL_COMMANDS.has(input)) return handleCommand(input, current, selection, schools);
@@ -487,6 +531,8 @@ function handleSchoolMessage({ text, state, selection, schools }) {
       return handleCondParams(input, current, selection);
     case "cond_level":
       return handleCondLevel(input, current, selection);
+    case "value_level":
+      return handleValueLevel(input, current, selection);
     case "diag":
       return handleDiagnosis(input, current, selection);
     default:
@@ -529,6 +575,8 @@ function quickReplyChoices(state) {
       return [...LEVEL_CHOICES, "メニュー"];
     case "diag":
       return state.diag?.choices ?? [];
+    case "value_level":
+      return [...(state.valueChoices ?? []), "メニュー"];
     case "cond_params": {
       const question = QUESTIONS[state.condIndex];
       return question ? [...(CHOICES_BY_KEY[question.key] ?? []), ANY, "メニュー"] : [];
