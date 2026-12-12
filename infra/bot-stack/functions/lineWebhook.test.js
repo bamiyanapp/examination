@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import crypto from "crypto";
 import { mockClient } from "aws-sdk-client-mock";
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, GetItemCommand, PutItemCommand, DeleteItemCommand } from "@aws-sdk/client-dynamodb";
+import { createRequire } from "node:module";
 import { handler } from "./lineWebhook.js";
+
+const { handleTextMessage } = createRequire(import.meta.url)("./lineWebhook.js");
 
 // このハンドラは、テキストメッセージを1件でも処理すると最終的にreplyMessage
 // （geminiConversation.js経由でNode組み込みのhttpsを直接requireする）を呼ぶため、
@@ -72,5 +75,46 @@ describe("lineWebhook handler", () => {
 
     expect(response).toEqual({ statusCode: 200, body: "OK" });
     expect(ddbMock.calls()).toHaveLength(0);
+  });
+});
+
+
+// 学校についての質問（examination#1201）。したいことが読み取れない発言には、選択肢を出す。AIは呼ばない（ネットワークを使わない経路だけを確かめる）
+describe("学校についての質問の入口（選択肢・待ち受け）", () => {
+  function linked(session) {
+    ddbMock.on(GetItemCommand, { TableName: "examination-line-links" }).resolves({ Item: { email: { S: "family@example.com" } } });
+    ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: { familySlug: { S: "tanaka" } } });
+    ddbMock.on(GetItemCommand, { TableName: "examination-bot-sessions" }).resolves(session ? { Item: session } : {});
+  }
+  const savedSession = () => ddbMock.commandCalls(PutItemCommand).map((c) => c.args[0].input.Item).find((i) => i.lineUserId?.S === "U1");
+
+  it("したいことが読み取れない発言には、AIを呼ばず、選択肢（学校について質問する・学校選び・面接練習・質問を登録）を返す", async () => {
+    linked(null);
+    const reply = await handleTextMessage("U1", "こんにちは");
+    expect(reply.text).toContain("読み取れませんでした");
+    expect(reply.choices).toEqual(["学校について質問する", "学校選び", "面接練習", "質問を登録"]);
+    expect(ddbMock.commandCalls(PutItemCommand)).toHaveLength(0);
+  });
+
+  it("選択肢の「学校について質問する」を選ぶと、質問の待ち受け（mode: free_question）に入る", async () => {
+    linked(null);
+    const reply = await handleTextMessage("U1", "学校について質問する");
+    expect(reply.text).toContain("聞きたいことを送ってください");
+    expect(savedSession().mode.S).toBe("free_question");
+  });
+
+  it("質問の待ち受け中に「終了」を送ると、待ち受けを終え、メニューのボタンを返す", async () => {
+    linked({ mode: { S: "free_question" } });
+    const reply = await handleTextMessage("U1", "終了");
+    expect(reply.text).toContain("質問を終えました");
+    expect(reply.menu).toBe(true);
+    expect(ddbMock.commandCalls(DeleteItemCommand)).toHaveLength(1);
+  });
+
+  it("質問の待ち受け中に「メニュー」を送ると、待ち受けを終え、メニューを返す", async () => {
+    linked({ mode: { S: "free_question" } });
+    const reply = await handleTextMessage("U1", "メニュー");
+    expect(reply.menu).toBe(true);
+    expect(ddbMock.commandCalls(DeleteItemCommand)).toHaveLength(1);
   });
 });

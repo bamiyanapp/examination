@@ -7,6 +7,8 @@ const MENU_ITEMS = [
   { label: "学校選び", text: "学校選び" },
   { label: "面接練習", text: "面接練習" },
 ];
+// クイックリプライだけに足すボタン。リッチメニュー（画像の領域が3つ。scripts/line-rich-menu.js）は、MENU_ITEMSから作るため、含めない（examination#1201）
+const QUICK_REPLY_ONLY_ITEMS = [{ label: "学校について質問する", text: "学校について質問する" }];
 
 // LINEミニアプリ（おうち受験ラボ。examination#893）。LIFF IDは、公開されている値（秘密ではない）。
 // リッチメニュー（scripts/line-rich-menu.js）と、クイックリプライの「アプリを開く」ボタンが、同じURLを開く
@@ -27,7 +29,7 @@ function menuQuickReply() {
   return {
     items: [
       { type: "action", action: { type: "uri", label: MINI_APP_LABEL, uri: MINI_APP_URL } },
-      ...MENU_ITEMS.map(({ label, text }) => ({ type: "action", action: { type: "message", label, text } })),
+      ...[...MENU_ITEMS, ...QUICK_REPLY_ONLY_ITEMS].map(({ label, text }) => ({ type: "action", action: { type: "message", label, text } })),
     ],
   };
 }

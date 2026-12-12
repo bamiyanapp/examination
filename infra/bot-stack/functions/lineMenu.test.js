@@ -12,13 +12,14 @@ describe("lineMenu", () => {
   it("メニューの返信は、ボタンを持つ", () => {
     const message = toMessage(MENU_REPLY);
     expect(message.type).toBe("text");
-    expect(message.quickReply.items.map((i) => i.action.label)).toEqual(["アプリを開く", "学校選び", "面接練習"]);
+    expect(message.quickReply.items.map((i) => i.action.label)).toEqual(["アプリを開く", "学校選び", "面接練習", "学校について質問する"]);
   });
 
   it("ボタンを押すと、各機能の開始キーワードが送られる", () => {
     for (const item of menuQuickReply().items.slice(1)) {
       expect(item.action).toMatchObject({ type: "message" });
-      expect(MENU_ITEMS.map((m) => m.text)).toContain(item.action.text);
+      // 学校についての質問は、クイックリプライだけのボタン（リッチメニューには、領域が無い。examination#1201）
+      expect([...MENU_ITEMS.map((m) => m.text), "学校について質問する"]).toContain(item.action.text);
     }
   });
 
