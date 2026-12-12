@@ -235,6 +235,21 @@ LINE botはLINEアカウント自体に閲覧許可の概念を持たない（�
   - LINE bot（`lineWebhook.js`）は練習開始時（ロール選択の直後）にサーバー側で`getFamilyProfile()`から値を解決する。以前あった「シチュエーション」「志望先の特色」「その他前提情報」をLINE上で追加入力させる3ステップは撤去し、ロール選択の直後に練習が始まる
 - 家族向けサイトのためユーザーごとではなく家族（`familySlug`）単位で1件のみ保持する（複数家族対応は上記「複数家族対応」参照）
 
+## 手動で実行するworkflow
+
+スマートフォンのGitHub（Actionsタブ → workflow名 → Run workflow）から、手動で実行する。結果は、Job Summaryで見られる。通常のデプロイの流れには、影響しない。
+
+| workflow | 目的 | 実行する場面 |
+| --- | --- | --- |
+| Backup DynamoDB (on demand) | 利用者データのテーブルの、オンデマンドバックアップを取る | 構成変更・一括更新・移行の前 |
+| Restore DynamoDB (point in time) | PITRで、過去の状態を、新しいテーブルへ復元する（元のテーブルは、変更しない） | データを誤って消した・壊したとき。手順は、上の「復旧の手順」 |
+| Test ops alert to LINE | 運用アラートの経路（SNS → LINE）に、テストの1件を送る | アラートの通知先・経路を変えたあとの確認 |
+| Register LINE rich menu | LINE botのリッチメニューを登録する。何度実行しても同じ結果になる | リッチメニューのボタンの文言・画像を変えたとき |
+| Setup E2E test fixtures | E2E用のテスト専用ユーザー・家族を作る。既にあれば、何もしない | E2Eを新しい環境で動かすとき（前提: Secret `E2E_TEST_USER_PASSWORD`） |
+| Measure PWA navigation latency | 起動時の白画面（#175）の診断。HTMLが届くまでの時間を測る | #175 の調査のとき。#175 が閉じたら、削除する |
+
+役目を終えた、一度きりの移行・診断のworkflowは、残さずに削除する（#707）。ログを取得するworkflowは、情報の露出経路になるため、使い終わったら削除する。
+
 ## 必要なGitHub Secrets / Variables
 
 参照側リポジトリ（このリポジトリ）の Settings → Secrets and variables → Actions で設定する。
