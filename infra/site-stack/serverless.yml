@@ -246,6 +246,8 @@ resources:
               Override: true
           # CSPは、まず Report-Only（違反を、ブラウザが報告するだけで、遮断しない）で付ける（examination#719 段階2b）。
           # E2Eの cspFixture が違反を検知する。違反が無いと確かめてから、本番の Content-Security-Policy にする（段階2c）。
+          # 先読み（SpeculationRules。インラインの <script type="speculationrules"> を作る）のため、script-src に 'inline-speculation-rules' が要る。
+          # 段階2bの最初のE2Eで、全アプリのCSP違反として検知された（examination#719）。
           # 地図（Maps JavaScript API）は maps.googleapis.com・maps.gstatic.com から読む。画像は、学校の校章（各校の公式サイト）を
           # 外部から読むため https: を許可する。スタイルは、Reactのstyle属性のため 'unsafe-inline'。APIは bot-stack のAPI Gateway
           CustomHeadersConfig:
@@ -254,7 +256,7 @@ resources:
                 Override: true
                 Value: >-
                   default-src 'self';
-                  script-src 'self' https://maps.googleapis.com https://maps.gstatic.com;
+                  script-src 'self' 'inline-speculation-rules' https://maps.googleapis.com https://maps.gstatic.com;
                   style-src 'self' 'unsafe-inline';
                   img-src 'self' data: blob: https:;
                   font-src 'self' data:;
