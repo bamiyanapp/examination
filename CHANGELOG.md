@@ -1,3 +1,10 @@
+# [1.167.0](https://github.com/bamiyanapp/examination/compare/v1.166.0...v1.167.0) (2026-12-12)
+
+
+### Features
+
+* **line-bot:** 質問の会話を終えたとき、条件との乖離を確認し、見直しを提案する（[#1017](https://github.com/bamiyanapp/examination/issues/1017)） ([#1205](https://github.com/bamiyanapp/examination/issues/1205)) ([29a11db](https://github.com/bamiyanapp/examination/commit/29a11dbce634f977216e701d6ebe50339d6b04e3)), closes [#1204](https://github.com/bamiyanapp/examination/issues/1204)
+
 # [1.166.0](https://github.com/bamiyanapp/examination/compare/v1.165.0...v1.166.0) (2026-12-12)
 
 
