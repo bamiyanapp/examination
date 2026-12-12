@@ -1,3 +1,10 @@
+# [1.166.0](https://github.com/bamiyanapp/examination/compare/v1.165.0...v1.166.0) (2026-12-12)
+
+
+### Features
+
+* **line-bot:** 学校についての質問を、LINE botに集約し、意図が読み取れないときは選択肢を出す（[#1017](https://github.com/bamiyanapp/examination/issues/1017)） ([#1202](https://github.com/bamiyanapp/examination/issues/1202)) ([c8a1d32](https://github.com/bamiyanapp/examination/commit/c8a1d324a48caab19eb7c6311f34f4f0755bd5db)), closes [#1201](https://github.com/bamiyanapp/examination/issues/1201)
+
 # [1.165.0](https://github.com/bamiyanapp/examination/compare/v1.164.0...v1.165.0) (2026-12-11)
 
 
