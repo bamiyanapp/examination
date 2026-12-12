@@ -448,3 +448,47 @@ describe("結果に、年間の学費を載せる（examination#986）", () => {
     expect(byId.B.cost).toBeNull();
   });
 });
+
+
+describe("1つの項目の見直し（examination#1204）", () => {
+  it("「条件を見直す:項目名」で、その項目だけを聞き直す。いまの設定も添える", () => {
+    const sel = selection({ conditions: [cond("establishment", { anyOf: ["国立"] }, "must")] });
+    const r = send("条件を見直す:設置形態", null, sel);
+    expect(r.state).toMatchObject({ step: "cond_params", condIndex: keyIndex("establishment"), single: true });
+    expect(r.reply).toContain("【見直し】");
+    expect(r.reply).toContain("いまの設定:");
+    expect(r.patch).toBeNull();
+  });
+  it("条件に無い項目は、「いまは、この項目を条件にしていません」と添える。全角のコロンでも、受け付ける", () => {
+    const r = send("条件を見直す：スクールバス", null, selection({ conditions: [cond("establishment", { anyOf: ["私立"] })] }));
+    expect(r.reply).toContain("いまは、この項目を条件にしていません");
+    expect(r.state.condIndex).toBe(keyIndex("schoolBus"));
+  });
+  it("知らない項目名は、聞き直さず、案内を返す", () => {
+    const r = send("条件を見直す:存在しない項目", null);
+    expect(r.reply).toContain("見つかりませんでした");
+    expect(r.state.step).toBe("menu");
+  });
+  it("答えて、必須か希望かを選ぶと、保存して終える。続きの質問へは進まない", () => {
+    const first = send("条件を見直す:スクールバス", null, selection());
+    const params = send("はい", first.state, selection());
+    expect(params.state.step).toBe("cond_level");
+    const done = send("必須", params.state, selection());
+    expect(done.patch.conditions).toEqual([expect.objectContaining({ key: "schoolBus", kind: "must" })]);
+    expect(done.state).toMatchObject({ step: "menu", single: false });
+    expect(done.reply).toContain("保存しました");
+    expect(done.reply).not.toContain("【");
+  });
+  it("「どちらでもよい」と答えると、その条件を外して終える", () => {
+    const sel = selection({ conditions: [cond("schoolBus", { wanted: true })] });
+    const first = send("条件を見直す:スクールバス", null, sel);
+    const done = send("どちらでもよい", first.state, sel);
+    expect(done.patch.conditions).toEqual([]);
+    expect(done.state).toMatchObject({ step: "menu", single: false });
+    expect(done.reply).toContain("使わないことにしました");
+  });
+  it("見直しの質問にも、選択肢（クイックリプライ）が付く", () => {
+    const first = send("条件を見直す:スクールバス", null, selection());
+    expect(quickReplyChoices(first.state)).toContain("どちらでもよい");
+  });
+});

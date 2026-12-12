@@ -118,3 +118,65 @@ describe("学校についての質問の入口（選択肢・待ち受け）", (
     expect(ddbMock.commandCalls(DeleteItemCommand)).toHaveLength(1);
   });
 });
+
+
+// 質問を終えたときの、条件の見直しの提案（examination#1204）。AIは呼ばない（ネットワークを使わない経路だけを確かめる）
+describe("質問を終えたときの、条件との乖離の確認", () => {
+  const history = [{ q: "スクールバスはありますか？", a: "データにありません" }];
+  const freeSession = { mode: { S: "free_question" }, freeHistory: { S: JSON.stringify(history) } };
+  const selectionItem = (conditions) => ({
+    nearestStation: { S: "喜多見" },
+    gender: { S: "" },
+    conditionsJson: { S: JSON.stringify(conditions) },
+    commuteJson: { S: "{}" },
+  });
+  function setup({ session, conditions }) {
+    ddbMock.on(GetItemCommand, { TableName: "examination-line-links" }).resolves({ Item: { email: { S: "family@example.com" } } });
+    ddbMock.on(GetItemCommand, { TableName: "examination-allowed-emails" }).resolves({ Item: { familySlug: { S: "tanaka" } } });
+    ddbMock.on(GetItemCommand, { TableName: "examination-bot-sessions" }).resolves({ Item: session });
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({ Item: selectionItem(conditions) });
+  }
+
+  it("条件に無い項目について質問していれば、見直しの提案と選択肢（項目を選ぶ・見直さない）を返す", async () => {
+    setup({ session: freeSession, conditions: [{ key: "establishment", kind: "want", params: { anyOf: ["私立"] }, weight: 3 }] });
+    const reply = await handleTextMessage("U1", "終了");
+    expect(reply.text).toContain("質問を終えました");
+    expect(reply.text).toContain("ずれがないか確認しました");
+    expect(reply.text).toContain("「スクールバス」について質問されましたが、条件にありません");
+    expect(reply.choices).toEqual(["条件を見直す:スクールバス", "見直さない"]);
+    expect(ddbMock.commandCalls(DeleteItemCommand)).toHaveLength(1);
+  });
+
+  it("ずれが無い（質問した項目が、すでに条件にある）ときは、従来どおり、終えた旨だけ返す", async () => {
+    setup({ session: freeSession, conditions: [{ key: "schoolBus", kind: "want", params: { wanted: true }, weight: 3 }] });
+    const reply = await handleTextMessage("U1", "終了");
+    expect(reply.text).toBe("質問を終えました。また聞きたいことがあれば、いつでも送ってください。");
+    expect(reply.menu).toBe(true);
+  });
+
+  it("条件が未設定のときは、提案しない", async () => {
+    setup({ session: freeSession, conditions: [] });
+    const reply = await handleTextMessage("U1", "終了");
+    expect(reply.text).toContain("質問を終えました");
+    expect(reply.choices).toBeUndefined();
+  });
+
+  it("提案の選択肢「条件を見直す:項目名」を選ぶと、その項目を聞き直す（学校選びの会話として、保存する）", async () => {
+    setup({ session: undefined, conditions: [{ key: "establishment", kind: "want", params: { anyOf: ["私立"] }, weight: 3 }] });
+    ddbMock.on(GetItemCommand, { TableName: "examination-bot-sessions" }).resolves({});
+    const reply = await handleTextMessage("U1", "条件を見直す:スクールバス");
+    expect(reply.text).toContain("【見直し】");
+    expect(reply.text).toContain("スクールバス");
+    const saved = ddbMock.commandCalls(PutItemCommand).map((c) => c.args[0].input.Item).find((i) => i.lineUserId?.S === "U1");
+    expect(saved.mode.S).toBe("school");
+    expect(JSON.parse(saved.schoolState.S)).toMatchObject({ step: "cond_params", single: true });
+  });
+
+  it("「見直さない」を選ぶと、そのままにする（メニューのボタンを返す）", async () => {
+    setup({ session: undefined, conditions: [] });
+    ddbMock.on(GetItemCommand, { TableName: "examination-bot-sessions" }).resolves({});
+    const reply = await handleTextMessage("U1", "見直さない");
+    expect(reply.text).toBe("条件は、そのままにします。");
+    expect(reply.menu).toBe(true);
+  });
+});
