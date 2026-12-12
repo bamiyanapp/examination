@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_HISTORY_TURNS, MAX_INPUT_CHARS, MAX_REPLY_CHARS } from "./freeQuestion.js";
+import { looksLikeSchoolQuestion, findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_HISTORY_TURNS, MAX_INPUT_CHARS, MAX_REPLY_CHARS } from "./freeQuestion.js";
 
 // 受験や学校についての、自由な質問（examination#1017。段階1）
 
@@ -167,5 +167,66 @@ describe("askFreeQuestion（直近の往復の文脈。examination#1175）", () 
   it("入力が空なら null。文脈なしの answerFreeQuestion は、従来どおり、文だけを返す", async () => {
     expect(await askFreeQuestion({ text: "  ", email: "a@example.com" }, deps())).toBeNull();
     expect(await answerFreeQuestion({ text: "質問", email: "a@example.com" }, deps())).toBe("お答えです");
+  });
+});
+
+
+describe("looksLikeSchoolQuestion（examination#1201）", () => {
+  it("学校名・受験の話題のことばを含む発言は、学校についての質問とみなす", () => {
+    expect(looksLikeSchoolQuestion("成城学園の雰囲気は？", [seijo])).toBe(true);
+    expect(looksLikeSchoolQuestion("小学校受験の面接で聞かれることは？", [seijo])).toBe(true);
+    expect(looksLikeSchoolQuestion("学費はどのくらい？", [])).toBe(true);
+  });
+  it("あいさつ・独り言など、したいことが読み取れない発言は、質問とみなさない", () => {
+    for (const text of ["こんにちは", "ありがとう", "うーん", "今日は雨ですね", "", "  ", null, undefined]) {
+      expect(looksLikeSchoolQuestion(text, [seijo])).toBe(false);
+    }
+  });
+});
+
+
+describe("学校名の別の呼び名（examination#1201）", () => {
+  const school = (name, aliases = []) => ({ ...teikyo, id: name, name, aliases });
+  const ids = (text, list) => findMentionedSchools(text, list).map((x) => x.id);
+
+  it("帝京大学小学校は、「帝京」「帝京小学校」「帝京大学」でも見つかる", () => {
+    const list = [school("帝京大学小学校")];
+    for (const text of ["帝京について教えて", "帝京小学校の入試は？", "帝京大学の雰囲気は？", "帝京大学小学校の学費は？"]) {
+      expect(ids(text, list)).toEqual(["帝京大学小学校"]);
+    }
+  });
+  it("大学・学園・学院・付属などを、順に除いた呼び名を持つ", () => {
+    expect(nameVariants(school("文教大学付属小学校"))).toEqual(expect.arrayContaining(["文教大学付属", "文教大学", "文教", "文教小学校"]));
+    expect(nameVariants(school("立教女学院小学校"))).toEqual(expect.arrayContaining(["立教女学院", "立教", "立教小学校"]));
+    expect(nameVariants(school("成城学園初等学校"))).toEqual(expect.arrayContaining(["成城学園", "成城", "成城小学校", "成城学園小学校"]));
+  });
+  it("「学部」まで除いて、中途半端な呼び名（玉川学園小）にしない", () => {
+    const variants = nameVariants(school("玉川学園小学部"));
+    expect(variants).toEqual(expect.arrayContaining(["玉川学園", "玉川"]));
+    expect(variants).not.toContain("玉川学園小");
+  });
+  it("一般的すぎることば（国立・私立など）は、呼び名にしない。国立と私立の違いを聞いても、国立学園を拾わない", () => {
+    const list = [school("国立学園小学校")];
+    expect(nameVariants(list[0])).not.toContain("国立");
+    expect(ids("国立と私立の違いは？", list)).toEqual([]);
+    expect(ids("国立学園について教えて", list)).toEqual(["国立学園小学校"]);
+  });
+  it("短い呼び名が、複数の学校に当てはまるときは、どれも拾う（最大3校）", () => {
+    const list = [school("明星学園小学校"), school("明星小学校")];
+    expect(ids("明星の違いは？", list).sort()).toEqual(["明星学園小学校", "明星小学校"]);
+  });
+  it("別の学校の正式な校名と同じ呼び名は、その学校のものにしない。正式な校名で聞けば、その学校だけを拾う", () => {
+    const list = [school("明星学園小学校"), school("明星小学校"), school("立教女学院小学校"), school("立教小学校")];
+    expect(ids("明星小学校の学費は？", list)).toEqual(["明星小学校"]);
+    expect(ids("明星学園小学校の学費は？", list)).toEqual(["明星学園小学校"]);
+    expect(ids("立教女学院小学校の入試は？", list)).toEqual(["立教女学院小学校"]);
+    expect(ids("立教小学校の入試は？", list)).toEqual(["立教小学校"]);
+  });
+  it("両方の名前を挙げたときは、両方を拾う（立教と立教女学院）", () => {
+    const list = [school("立教女学院小学校"), school("立教小学校")];
+    expect(ids("立教と立教女学院の違いは？", list).sort()).toEqual(["立教女学院小学校", "立教小学校"]);
+  });
+  it("学校名を含む質問は、学校の話題として、質問とみなす（帝京）", () => {
+    expect(looksLikeSchoolQuestion("帝京ってどんな感じ？", [school("帝京大学小学校")])).toBe(true);
   });
 });

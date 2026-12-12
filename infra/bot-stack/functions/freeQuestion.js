@@ -10,25 +10,65 @@ const MAX_MENTIONED_SCHOOLS = 3;
 const MIN_NAME_CHARS = 2;
 const MAX_REPLY_CHARS = 700;
 
-// 校名の末尾の「小学校」等を除いた短い呼び名（例: 成城学園初等学校 → 成城学園）。質問では、短い呼び名が使われやすい
-const NAME_SUFFIXES = ["小学校", "初等学校", "初等科", "初等部", "小学部", "学部"];
+// 校名の別の呼び名（examination#1201）。質問では、正式な校名より短い呼び名（帝京・帝京小学校など）が使われやすい。
+// 1) 校名の末尾の「小学校」等を除く（帝京大学小学校 → 帝京大学）
+// 2) さらに、末尾の「大学・学園・学院・付属」などを、順に除く（帝京大学 → 帝京。文教大学付属 → 文教大学 → 文教）
+// 3) 短くした呼び名に「小学校」を付けた形も足す（帝京小学校・成城小学校）
+const NAME_SUFFIXES = ["小学校", "初等学校", "初等科", "初等部", "小学部", "学部"].sort((x, y) => y.length - x.length);
+const INSTITUTION_TAILS = ["女子大学", "大学", "女学院", "女子学院", "学園", "学院", "学校", "付属", "附属"].sort((x, y) => y.length - x.length);
+// 呼び名にしない、一般的すぎることば（国立学園 → 「国立」は、国立・私立の「国立」と区別できない）
+const GENERIC_NAMES = new Set(["国立", "私立", "公立", "日本", "東京", "大学", "学園", "学院", "学校", "小学校"]);
+
+function shortenedForms(base) {
+  const forms = [];
+  let current = base;
+  for (let guard = 0; guard < 3; guard += 1) {
+    const tail = INSTITUTION_TAILS.find((t) => current.endsWith(t) && current.length - t.length >= MIN_NAME_CHARS);
+    if (!tail) break;
+    current = current.slice(0, -tail.length);
+    forms.push(current);
+  }
+  return forms;
+}
 
 function nameVariants(school) {
   const names = [school.name, ...(school.aliases ?? [])];
-  const shorts = names.flatMap((name) => NAME_SUFFIXES.filter((s) => name.endsWith(s)).map((s) => name.slice(0, -s.length)));
-  return [...new Set([...names, ...shorts])].filter((n) => n.length >= MIN_NAME_CHARS);
+  // 末尾に当てはまる呼び名のうち、最も長いものだけを除く（玉川学園小学部 → 玉川学園。「学部」まで除いて、「玉川学園小」にしない）
+  const bases = names.flatMap((name) => {
+    const suffix = NAME_SUFFIXES.find((s) => name.endsWith(s));
+    return suffix ? [name.slice(0, -suffix.length)] : [];
+  });
+  const cores = [...new Set(bases.flatMap((base) => [base, ...shortenedForms(base)]))];
+  const withSchool = cores.filter((core) => !GENERIC_NAMES.has(core)).map((core) => `${core}小学校`);
+  const all = [...names, ...cores.filter((core) => !GENERIC_NAMES.has(core)), ...withSchool];
+  return [...new Set(all)].filter((n) => n.length >= MIN_NAME_CHARS);
 }
 
-// 質問に出てきた学校を探す（校名・別名・短い呼び名）。長い呼び名で一致したものを先に、最大3校
+// 質問に出てきた学校を探す（校名・別名・短い呼び名）。長い呼び名で一致したものを先に、最大3校。
+// - 別の学校の正式な校名・別名と同じ呼び名（明星学園の「明星小学校」は、明星小学校の正式な校名）は、その学校のものにしない
+// - 拾った学校の呼び名が出てくる範囲は、ほかの学校の判定から除く（「立教女学院小学校」の中の「立教」で、立教小学校も拾わない）。
+//   同じ呼び名に当たる学校は、どれも拾う（「明星」は、明星学園と明星の両方）（examination#1201）
 function findMentionedSchools(text, schools, max = MAX_MENTIONED_SCHOOLS) {
-  const hits = [];
-  for (const school of schools) {
-    const matched = nameVariants(school)
-      .filter((n) => text.includes(n))
-      .sort((a, b) => b.length - a.length)[0];
-    if (matched) hits.push({ school, length: matched.length });
+  const official = (school) => [school.name, ...(school.aliases ?? [])];
+  const officialNames = new Set(schools.flatMap(official));
+  const variantsOf = (school) => nameVariants(school).filter((n) => official(school).includes(n) || !officialNames.has(n));
+  const pending = schools.map((school) => ({ school, variants: variantsOf(school) }));
+  const found = [];
+  let remaining = String(text ?? "");
+  while (found.length < max) {
+    const matches = pending
+      .map((entry) => ({ entry, matched: entry.variants.filter((n) => remaining.includes(n)).sort((x, y) => y.length - x.length)[0] }))
+      .filter((m) => m.matched);
+    if (matches.length === 0) break;
+    const longest = matches.reduce((best, m) => (m.matched.length > best.matched.length ? m : best));
+    const same = matches.filter((m) => m.matched === longest.matched);
+    for (const m of same) {
+      if (found.length < max) found.push(m.entry.school);
+      pending.splice(pending.indexOf(m.entry), 1);
+    }
+    remaining = remaining.split(longest.matched).join("　");
   }
-  return hits.sort((a, b) => b.length - a.length).slice(0, max).map((h) => h.school);
+  return found;
 }
 
 const show = (value, fallback = "未確認") => (value === null || value === undefined || value === "" ? fallback : value);
@@ -165,4 +205,17 @@ async function answerFreeQuestion(input, deps) {
   return result ? result.text : null;
 }
 
-module.exports = { findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS, MAX_HISTORY_TURNS };
+// 学校・受験の話題か（examination#1201）。学校名を含む、または、受験・学校の話題のことばを含む発言を、質問とみなす。
+// どちらにも当てはまらない発言（あいさつ・独り言など）は、したいことが読み取れないものとして、選択肢を出す（AIを呼ばない）
+const TOPIC_WORDS = [
+  "学校", "受験", "入試", "入学", "考査", "面接", "願書", "出願", "倍率", "学費", "授業料", "通学", "説明会", "校風", "教育",
+  "附属", "付属", "国立", "私立", "共学", "別学", "内部進学", "スクールバス", "給食", "行事", "偏差値", "合格", "志望", "併願", "兄弟", "きょうだい",
+];
+function looksLikeSchoolQuestion(text, schools) {
+  const input = String(text ?? "").trim();
+  if (!input) return false;
+  return TOPIC_WORDS.some((word) => input.includes(word)) || findMentionedSchools(input, schools).length > 0;
+}
+
+module.exports = {
+  looksLikeSchoolQuestion, findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS, MAX_HISTORY_TURNS };

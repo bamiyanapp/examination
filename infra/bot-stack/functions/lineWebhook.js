@@ -26,7 +26,7 @@ const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner
 // 「メニュー」のボタン（examination#860）
 const { recordIo } = require("./ioLog");
 // 受験や学校についての、自由な質問への応答（examination#1017）
-const { askFreeQuestion } = require("./freeQuestion");
+const { askFreeQuestion, looksLikeSchoolQuestion } = require("./freeQuestion");
 // 結果カードの反応ボタン（postback。examination#1122）
 const { applySchoolReaction, parseReactionPostback } = require("./schoolReaction");
 const { getSchoolSelection, applyChanges, saveSchoolSelection } = require("./schoolSelection");
@@ -199,6 +199,15 @@ const ROLE_ALIASES = {
 const PRACTICE_EXIT_PATTERN = /^(終了|やめる|やめます|おわり|終わり)$/;
 // 自由な質問の会話を終える合図（examination#1175）
 const FREE_EXIT_PATTERN = PRACTICE_EXIT_PATTERN;
+// 学校についての質問（examination#1201）。選択肢のボタンの文言＝送られる言葉。質問の待ち受け中のセッションのmode
+const FREE_QUESTION_ENTRY = "学校について質問する";
+const FREE_QUESTION_MODE = "free_question";
+const FREE_QUESTION_ENDED = { text: "質問を終えました。また聞きたいことがあれば、いつでも送ってください。", menu: true };
+// したいことが読み取れない発言への返信。選択肢（クイックリプライ）から、やりたいことを選べる
+const FREE_QUESTION_CHOICES_REPLY = {
+  text: "何をしたいか、読み取れませんでした。次から選んでください。\n学校や受験について聞きたいときは、「学校について質問する」を選ぶか、学校名や知りたいことを書いて送ってください。",
+  choices: [FREE_QUESTION_ENTRY, "学校選び", "面接練習", "質問を登録"],
+};
 
 async function handlePracticeAskRole(lineUserId) {
   await saveSession(lineUserId, { mode: "practice_select_role" });
@@ -416,10 +425,12 @@ async function handleTextMessage(lineUserId, text, ctx = {}) {
 
   // 「メニュー」だけを送ったときに、ボタンを出す。会話中（面接練習・質問登録・小学校選び）は、
   // 「メニュー」を回答や、小学校選びのコマンドとして扱うため、何も始まっていないときだけ
-  if (text === MENU_KEYWORD && session.mode === "idle") {
-    if (session.freeHistory?.length > 0) await clearSession(lineUserId);
+  if (text === MENU_KEYWORD && (session.mode === "idle" || session.mode === FREE_QUESTION_MODE)) {
+    if (session.mode === FREE_QUESTION_MODE || session.freeHistory?.length > 0) await clearSession(lineUserId);
     return MENU_REPLY;
   }
+  // 選択肢の「学校について質問する」。質問の待ち受けに入る（examination#1201）
+  if (text === FREE_QUESTION_ENTRY) return handleFreeQuestionEntry(lineUserId);
   if (text.includes("面接練習")) {
     return handlePracticeAskRole(lineUserId);
   }
@@ -446,18 +457,41 @@ async function handleBySession({ lineUserId, session, text, linkedEmail, familyS
       return handleRegisterExtract(lineUserId, text, lineUserId, familySlug);
     case "register_confirm":
       return handleRegisterConfirm(lineUserId, session, text);
+    case FREE_QUESTION_MODE:
+      return handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail });
     default:
       return handleIdle({ lineUserId, session, text, linkedEmail });
   }
 }
 
-// 何も始まっていないとき。自由な質問の会話中なら、終える言葉で、文脈を消す（examination#1175）
+// 何も始まっていないとき（examination#1201）。学校・受験の話題の発言は、質問として答える。
+// したいことが読み取れない発言（あいさつ・独り言など）は、AIを呼ばず、選択肢を出す。選択肢の1つで、質問を選べる
 async function handleIdle({ lineUserId, session, text, linkedEmail }) {
   if (session.freeHistory?.length > 0 && FREE_EXIT_PATTERN.test(text)) {
     await clearSession(lineUserId);
-    return { text: "質問を終えました。また聞きたいことがあれば、いつでも送ってください。", menu: true };
+    return FREE_QUESTION_ENDED;
+  }
+  if (session.freeHistory?.length > 0 || looksLikeSchoolQuestion(text, loadSchools())) {
+    return handleFreeQuestion(lineUserId, text, linkedEmail, session.freeHistory);
+  }
+  return FREE_QUESTION_CHOICES_REPLY;
+}
+
+// 質問の待ち受け中（選択肢で「学校について質問する」を選んだあと）。話題は問わず、質問として答える。終える言葉で抜ける
+async function handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail }) {
+  if (FREE_EXIT_PATTERN.test(text)) {
+    await clearSession(lineUserId);
+    return FREE_QUESTION_ENDED;
   }
   return handleFreeQuestion(lineUserId, text, linkedEmail, session.freeHistory);
+}
+
+// 「学校について質問する」を選んだとき。次の発言から、質問として答える
+async function handleFreeQuestionEntry(lineUserId) {
+  await saveSession(lineUserId, { mode: FREE_QUESTION_MODE });
+  return {
+    text: "学校や受験について、聞きたいことを送ってください。学校のデータ（出典つき）を根拠に答えます。\n続けて質問できます。終えるときは「終了」と送ってください。",
+  };
 }
 
 // どのコマンド・会話中の状態にも当てはまらない発言は、受験や学校についての自由な質問として扱う（examination#1017）。
@@ -469,17 +503,10 @@ async function handleFreeQuestion(lineUserId, text, email, history) {
   );
   if (result) {
     // 答えられたときだけ、直近の往復を残す（「そこは、どう？」のような続きの質問のため。examination#1175）。上限・エラーでは、残っている文脈を、そのままにする
-    if (result.ok) await saveSession(lineUserId, { mode: "idle", freeHistory: result.history });
+    if (result.ok) await saveSession(lineUserId, { mode: FREE_QUESTION_MODE, freeHistory: result.history });
     return { text: result.ok && result.history.length === 1 ? `${result.text}\n\n（続けて質問できます。終えるときは「終了」と送ってください）` : result.text, menu: true };
   }
-  return {
-    text:
-      "「面接練習」と送ると想定問答を出題します。\n" +
-      "「質問を登録」と送ると新しい想定問答を登録できます。\n" +
-      "「学校選び」と送ると、条件に合う小学校を絞り込みます。\n" +
-      "下のボタンからも始められます。",
-    menu: true,
-  };
+  return FREE_QUESTION_CHOICES_REPLY;
 }
 
 // 結果カードの反応ボタン（postback）。形式が違う・連携していない場合は、案内を返す。戻り値が null なら、返信しない
@@ -532,6 +559,9 @@ async function processLineEvent(lineEvent) {
     }
   }
 }
+
+// テスト用に公開する（examination#1201）。LINEの署名検証・返信を通さず、発言から返信の値までを確かめる
+exports.handleTextMessage = handleTextMessage;
 
 exports.handler = async (event) => {
   const method = event.requestContext?.http?.method;
