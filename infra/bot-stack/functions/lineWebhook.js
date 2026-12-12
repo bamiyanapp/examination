@@ -27,6 +27,8 @@ const { SCHOOL_BOT_KEYWORD, runSchoolConversation } = require("./schoolBotRunner
 const { recordIo } = require("./ioLog");
 // 受験や学校についての、自由な質問への応答（examination#1017）
 const { askFreeQuestion, looksLikeSchoolQuestion } = require("./freeQuestion");
+const { analyzeConditionDrift } = require("./conditionDrift");
+const { LABELS: SCHOOL_CONDITION_LABELS } = require("./schoolBot");
 // 結果カードの反応ボタン（postback。examination#1122）
 const { applySchoolReaction, parseReactionPostback } = require("./schoolReaction");
 const { getSchoolSelection, applyChanges, saveSchoolSelection } = require("./schoolSelection");
@@ -202,6 +204,8 @@ const FREE_EXIT_PATTERN = PRACTICE_EXIT_PATTERN;
 // 学校についての質問（examination#1201）。選択肢のボタンの文言＝送られる言葉。質問の待ち受け中のセッションのmode
 const FREE_QUESTION_ENTRY = "学校について質問する";
 const FREE_QUESTION_MODE = "free_question";
+const REVIEW_PREFIX = "条件を見直す:";
+const REVIEW_DECLINE = "見直さない";
 const FREE_QUESTION_ENDED = { text: "質問を終えました。また聞きたいことがあれば、いつでも送ってください。", menu: true };
 // したいことが読み取れない発言への返信。選択肢（クイックリプライ）から、やりたいことを選べる
 const FREE_QUESTION_CHOICES_REPLY = {
@@ -429,8 +433,8 @@ async function handleTextMessage(lineUserId, text, ctx = {}) {
     if (session.mode === FREE_QUESTION_MODE || session.freeHistory?.length > 0) await clearSession(lineUserId);
     return MENU_REPLY;
   }
-  // 選択肢の「学校について質問する」。質問の待ち受けに入る（examination#1201）
-  if (text === FREE_QUESTION_ENTRY) return handleFreeQuestionEntry(lineUserId);
+  const questionReply = await handleQuestionCommand({ lineUserId, text, linkedEmail, familySlug: allowedRecord.familySlug });
+  if (questionReply !== null) return questionReply;
   if (text.includes("面接練習")) {
     return handlePracticeAskRole(lineUserId);
   }
@@ -458,18 +462,17 @@ async function handleBySession({ lineUserId, session, text, linkedEmail, familyS
     case "register_confirm":
       return handleRegisterConfirm(lineUserId, session, text);
     case FREE_QUESTION_MODE:
-      return handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail });
+      return handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail, familySlug });
     default:
-      return handleIdle({ lineUserId, session, text, linkedEmail });
+      return handleIdle({ lineUserId, session, text, linkedEmail, familySlug });
   }
 }
 
 // 何も始まっていないとき（examination#1201）。学校・受験の話題の発言は、質問として答える。
 // したいことが読み取れない発言（あいさつ・独り言など）は、AIを呼ばず、選択肢を出す。選択肢の1つで、質問を選べる
-async function handleIdle({ lineUserId, session, text, linkedEmail }) {
+async function handleIdle({ lineUserId, session, text, linkedEmail, familySlug }) {
   if (session.freeHistory?.length > 0 && FREE_EXIT_PATTERN.test(text)) {
-    await clearSession(lineUserId);
-    return FREE_QUESTION_ENDED;
+    return endFreeQuestion({ lineUserId, session, linkedEmail, familySlug });
   }
   if (session.freeHistory?.length > 0 || looksLikeSchoolQuestion(text, loadSchools())) {
     return handleFreeQuestion(lineUserId, text, linkedEmail, session.freeHistory);
@@ -478,12 +481,43 @@ async function handleIdle({ lineUserId, session, text, linkedEmail }) {
 }
 
 // 質問の待ち受け中（選択肢で「学校について質問する」を選んだあと）。話題は問わず、質問として答える。終える言葉で抜ける
-async function handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail }) {
+async function handleFreeQuestionTurn({ lineUserId, session, text, linkedEmail, familySlug }) {
   if (FREE_EXIT_PATTERN.test(text)) {
-    await clearSession(lineUserId);
-    return FREE_QUESTION_ENDED;
+    return endFreeQuestion({ lineUserId, session, linkedEmail, familySlug });
   }
   return handleFreeQuestion(lineUserId, text, linkedEmail, session.freeHistory);
+}
+
+// 学校についての質問まわりの、選択肢のことば。当てはまらなければ null（examination#1201・#1204）
+// - 「学校について質問する」: 質問の待ち受けに入る
+// - 「条件を見直す:項目名」: 質問を終えたときの提案から、その項目を聞き直す
+// - 「見直さない」: そのままにする
+async function handleQuestionCommand({ lineUserId, text, linkedEmail, familySlug }) {
+  if (text === FREE_QUESTION_ENTRY) return handleFreeQuestionEntry(lineUserId);
+  if (text.startsWith(REVIEW_PREFIX)) return handleSchool(lineUserId, null, text, linkedEmail, familySlug);
+  if (text === REVIEW_DECLINE) return { text: "条件は、そのままにします。", menu: true };
+  return null;
+}
+
+// 質問の会話を終えたとき（examination#1204）。会話の内容と、保存済みの条件に、ずれが無いか確かめ、あれば、見直しを提案する。
+// 提案には、選択肢（その項目を聞き直す）を付ける。ずれが無い・条件が未設定・確認に失敗したときは、従来どおり、終えた旨だけ返す
+async function endFreeQuestion({ lineUserId, session, linkedEmail, familySlug }) {
+  await clearSession(lineUserId);
+  const history = session.freeHistory ?? [];
+  if (history.length === 0) return FREE_QUESTION_ENDED;
+  let suggestions = [];
+  try {
+    const selection = await getSchoolSelection(familySlug, linkedEmail);
+    suggestions = analyzeConditionDrift({ history, selection, schools: loadSchools(), labels: SCHOOL_CONDITION_LABELS });
+  } catch (error) {
+    console.error("Failed to check condition drift", error.message);
+  }
+  if (suggestions.length === 0) return FREE_QUESTION_ENDED;
+  const lines = suggestions.map((s) => `・${s.reason}`).join("\n");
+  return {
+    text: `質問を終えました。\n\nお話の内容と、いまの条件に、ずれがないか確認しました。見直したほうがよい項目があります。\n${lines}\n\n見直したい項目を、選んでください。`,
+    choices: [...suggestions.map((s) => `${REVIEW_PREFIX}${s.label}`), REVIEW_DECLINE],
+  };
 }
 
 // 「学校について質問する」を選んだとき。次の発言から、質問として答える

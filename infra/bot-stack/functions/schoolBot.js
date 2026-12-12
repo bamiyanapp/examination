@@ -354,6 +354,10 @@ function handleCondParams(text, state, selection) {
 function skipCondition(state, selection, question) {
   const removed = selection.conditions.filter((c) => c.key !== question.key);
   const next = { ...selection, conditions: removed };
+  // 1つの項目だけの見直し（examination#1204）。続きの質問へ進まず、終える
+  if (state.single) {
+    return { ...stay(`「${LABELS[question.key]}」は使わないことにしました。\n「結果」と送ると、条件に合う上位3校を選び直せます。`, base({ ...state, step: "menu", single: false, pending: null })), patch: removed.length === selection.conditions.length ? null : { conditions: removed } };
+  }
   const result = askNext(base({ ...state, condIndex: state.condIndex + 1, skipped: [...state.skipped, question.key] }), next, `「${LABELS[question.key]}」は使いません。\n`);
   return { ...result, patch: removed.length === selection.conditions.length ? null : { conditions: removed } };
 }
@@ -363,6 +367,9 @@ function handleCondLevel(text, state, selection) {
   if (!level) return stay(LEVEL_PROMPT, state);
   const condition = { key: state.pending.key, kind: level.kind, params: state.pending.params, weight: level.weight };
   const conditions = upsertCondition(selection.conditions, condition);
+  if (state.single) {
+    return { ...stay(`保存しました。\n${describeCondition(condition)}\n「結果」と送ると、条件に合う上位3校を選び直せます。`, base({ ...state, step: "menu", single: false, pending: null })), patch: { conditions } };
+  }
   const result = askNext(base({ ...state, condIndex: state.condIndex + 1, pending: null }), { ...selection, conditions }, "保存しました。\n");
   return { ...result, patch: { conditions } };
 }
@@ -440,19 +447,35 @@ function handleGender(text, state, selection) {
  * @param {object[]} input.schools 学校データ
  * @returns {{reply: string, state: object|null, patch: object|null, action: "estimate"|"exit"|"partner"|null}}
  */
+// 1つの項目の見直し（examination#1204）。質問の会話のあと、条件とのずれが見つかった項目を、聞き直す。「条件を見直す:項目名」
+const REVIEW_COMMAND = /^条件を見直す:(.+)$/;
+const KEY_OF_LABEL = Object.fromEntries(Object.entries(LABELS).map(([key, label]) => [label, key]));
+function reviewCondition(label, selection) {
+  const key = KEY_OF_LABEL[label.trim()];
+  const index = QUESTIONS.findIndex((q) => q.key === key);
+  if (index === -1) return stay("その項目は、見つかりませんでした。「条件」と送ると、最初から決め直せます。", base());
+  const current = selection.conditions.find((c) => c.key === key);
+  const head = current ? `いまの設定: ${describeCondition(current)}\n` : "いまは、この項目を条件にしていません。\n";
+  return stay(`【見直し】${head}${QUESTIONS[index].ask()}\n（こだわらない条件は「どちらでもよい」）`, base({ step: "cond_params", condIndex: index, skipped: [], single: true, pending: null }));
+}
+
+// 会話の始まり（state が無い）のとき。診断・パートナーは、最寄駅が無くても始められる。最寄駅が無ければ、先に聞く
+function startSchoolConversation({ input, selection, schools }) {
+  if (input === "診断" || input === "パートナー") return handleCommand(input, base(), selection, schools);
+  if (!selection.nearestStation) {
+    return stay("小学校選びサポートです。最初に、最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ step: "station" }));
+  }
+  // 過去に選定済みなら、最初に前回の結果（カード）を出す（examination#925）。再計算も保存もしない
+  const previous = selection.results?.[0] ?? null;
+  const head = previous ? `前回の選定結果（${formatJst(previous.computedAt)}）を、上のカードに出しました。\n選び直すときは「結果」、条件を変えるときは「条件」と送ってください。\n\n` : "";
+  return stay(`${head}${formatSettings(selection)}\n\n${MENU}`, base(), { previous });
+}
+
 function handleSchoolMessage({ text, state, selection, schools }) {
   const input = normalize(text);
-  if (state === null || state === undefined) {
-    // 診断は、最寄駅が無くても、始められる
-    if (input === "診断" || input === "パートナー") return handleCommand(input, base(), selection, schools);
-    if (!selection.nearestStation) {
-      return stay("小学校選びサポートです。最初に、最寄駅の駅名だけを送ってください。（例: 成城学園前。住所は保存しません）", base({ step: "station" }));
-    }
-    // 過去に選定済みなら、最初に前回の結果（カード）を出す（examination#925）。再計算も保存もしない
-    const previous = selection.results?.[0] ?? null;
-    const head = previous ? `前回の選定結果（${formatJst(previous.computedAt)}）を、上のカードに出しました。\n選び直すときは「結果」、条件を変えるときは「条件」と送ってください。\n\n` : "";
-    return stay(`${head}${formatSettings(selection)}\n\n${MENU}`, base(), { previous });
-  }
+  const review = REVIEW_COMMAND.exec(input);
+  if (review) return reviewCondition(review[1], selection);
+  if (state === null || state === undefined) return startSchoolConversation({ input, selection, schools });
   const current = base(state);
   if (GLOBAL_COMMANDS.has(input)) return handleCommand(input, current, selection, schools);
   switch (current.step) {
@@ -515,4 +538,4 @@ function quickReplyChoices(state) {
   }
 }
 
-module.exports = { buildResultSnapshot, quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU };
+module.exports = { LABELS, buildResultSnapshot, quickReplyChoices, handleSchoolMessage, formatResults, formatSettings, computeResults, describeCondition, QUESTIONS, MENU };
