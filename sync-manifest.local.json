@@ -627,6 +627,62 @@
     {
       "source": "shared/lambda/opsAlertNotifier.js",
       "target": "infra/bot-stack/functions/opsAlertNotifier.js"
+    },
+    {
+      "source": "shared/e2e/playwright.config.base.js",
+      "target": "app-shared/e2e/playwright.config.shared.js"
+    },
+    {
+      "source": "shared/e2e/playwright.config.base.js",
+      "target": "app/top/e2e/playwright.config.shared.js"
+    },
+    {
+      "source": "shared/e2e/playwright.config.base.js",
+      "target": "app/voice-practice/e2e/playwright.config.shared.js"
+    },
+    {
+      "source": "shared/e2e/playwright.config.base.js",
+      "target": "app/interview-questions/e2e/playwright.config.shared.js"
+    },
+    {
+      "source": "shared/e2e/playwright.config.base.js",
+      "target": "app/mock-interviews/e2e/playwright.config.shared.js"
+    },
+    {
+      "source": "shared/e2e/playwright.config.base.js",
+      "target": "app/allowed-emails/e2e/playwright.config.shared.js"
+    },
+    {
+      "source": "shared/e2e/playwright.config.base.js",
+      "target": "app/family-create/e2e/playwright.config.shared.js"
+    },
+    {
+      "source": "shared/e2e/auth.js",
+      "target": "app-shared/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/e2e/auth.js",
+      "target": "app/top/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/e2e/auth.js",
+      "target": "app/voice-practice/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/e2e/auth.js",
+      "target": "app/interview-questions/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/e2e/auth.js",
+      "target": "app/mock-interviews/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/e2e/auth.js",
+      "target": "app/allowed-emails/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/e2e/auth.js",
+      "target": "app/family-create/e2e/auth.shared.js"
     }
   ],
   "overrides": [
