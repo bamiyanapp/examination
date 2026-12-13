@@ -1,3 +1,10 @@
+## [1.168.1](https://github.com/bamiyanapp/examination/compare/v1.168.0...v1.168.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **csp:** script-src に 'inline-speculation-rules' を足す（[#719](https://github.com/bamiyanapp/examination/issues/719)） ([#1212](https://github.com/bamiyanapp/examination/issues/1212)) ([132e0db](https://github.com/bamiyanapp/examination/commit/132e0dbbc49a2bc3719472ec2592ff37a70c9f06))
+
 # [1.168.0](https://github.com/bamiyanapp/examination/compare/v1.167.0...v1.168.0) (2026-12-12)
 
 
