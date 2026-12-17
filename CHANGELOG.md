@@ -1,3 +1,10 @@
+## [1.169.1](https://github.com/bamiyanapp/examination/compare/v1.169.0...v1.169.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* セーフエリア対応と陳腐化コメント・docs参照修正をまとめる ([#1225](https://github.com/bamiyanapp/examination/issues/1225)) ([f24091c](https://github.com/bamiyanapp/examination/commit/f24091c52521c38c4040f3b0ac3ae259adca63b2)), closes [#993](https://github.com/bamiyanapp/examination/issues/993) [#700](https://github.com/bamiyanapp/examination/issues/700)
+
 # [1.169.0](https://github.com/bamiyanapp/examination/compare/v1.168.1...v1.169.0) (2026-12-17)
 
 
