@@ -18,9 +18,9 @@ permissions:
 
 jobs:
   scan:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-full-scan.yml@v2.204.4
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-full-scan.yml@v2.204.7
     with:
-      self_ref: v2.204.4
+      self_ref: v2.204.7
       lockfile_path: |
         package-lock.json
         app/*/package-lock.json
