@@ -154,6 +154,7 @@
 | --- | --- |
 | [infra/README.md](infra/README.md) | AWS配信基盤とデプロイ手順 |
 | [CHANGELOG.md](CHANGELOG.md) | リリースごとの変更履歴 |
+| [SECURITY.md](SECURITY.md) | 脆弱性の報告先（セキュリティポリシー） |
 | [CLAUDE.md](CLAUDE.md) | Claudeが守るルール（共通規約を含む） |
 | [dev-standards](https://github.com/bamiyanapp/dev-standards) | 共通規約・共通部品のリポジトリ |
 
