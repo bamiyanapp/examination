@@ -1,3 +1,10 @@
+# [1.169.0](https://github.com/bamiyanapp/examination/compare/v1.168.1...v1.169.0) (2026-12-17)
+
+
+### Features
+
+* 棚卸しで進められる変更をまとめる ([#1230](https://github.com/bamiyanapp/examination/issues/1230)) ([c8424bb](https://github.com/bamiyanapp/examination/commit/c8424bb10109bf0b0f5b185ecc22837fe7d90be7)), closes [#1229](https://github.com/bamiyanapp/examination/issues/1229)
+
 ## [1.168.1](https://github.com/bamiyanapp/examination/compare/v1.168.0...v1.168.1) (2026-12-13)
 
 
