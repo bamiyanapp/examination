@@ -69,7 +69,7 @@ describe("allowedEmails (examination#708)", () => {
     expect(put.input.Item.familySlug).toEqual({ S: "fam1" });
     await api.isAllowedEmail("a@example.com");
     const gets = ddb.send.mock.calls.filter((c) => c[0] instanceof GetItemCommand);
-    expect(gets.length).toBe(2); // 無効化後の再取得
+    expect(gets).toHaveLength(2); // 無効化後の再取得
     await api.removeAllowedEmail("a@example.com");
     expect(ddb.send.mock.calls.some((c) => c[0] instanceof DeleteItemCommand)).toBe(true);
   });
