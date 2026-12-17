@@ -25,8 +25,8 @@ const PREFETCH_URLS = [
   "/settings/line-link/",
 ];
 
-// bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
-// 変わった場合は各ページのsrc/pages/*.jsxとあわせてここも更新する
+// bot-stack（examination-bot-prod）のHTTP APIエンドポイント。ベースURLは
+// apiBase.tsのAPI_BASE_URLに集約済み（examination#700）で、ここはパスだけを持つ
 const BACKEND_LIST_ENDPOINTS = [
   `${API_BASE_URL}/interview-questions`,
   `${API_BASE_URL}/mock-interviews`,

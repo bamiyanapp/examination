@@ -32,7 +32,7 @@ frontend/backendの固定ディレクトリ構成を持たない。そのため�
   - AWSへの認証はIAMユーザーの長期アクセスキー（`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`）を使用する（OIDCロールではない）
   - `infra/auth-stack`（Cognito）→ `infra/site-stack`（S3・CloudFront・Lambda@Edge）の順にデプロイする。CloudFrontドメイン確定後に`auth-stack`を再デプロイしてCallback URLを確定させる（`infra/README.md`「なぜ2つのスタックに分けているか」参照）
   - サイト本体は各Reactアプリのビルド成果物を`aws s3 sync`でS3へ同期し、CloudFrontのキャッシュを無効化して反映する（examination#585でMkDocsを廃止済み）
-  - トップページ（`app/top`）のビルド時、`release`ジョブが更新した`package.json`のバージョンを`VITE_BUILD_VERSION`として環境変数に設定する。Reactアプリ側（`TopPage.jsx`）でセマンティックバージョンとして表示する（[Issue #131](https://github.com/bamiyanapp/examination/issues/131)のビルドSHA・日時表示と併記）。`docs`/`chore`等バージョンが上がらないコミットではデプロイのたびに値が変わらない。そのため実際に最新がデプロイされたかの確認にはビルドSHA・日時を使う
+  - トップページ（`app/top`）のビルド時、`release`ジョブが更新した`package.json`のバージョンを`VITE_BUILD_VERSION`として環境変数に設定する。Reactアプリ側（`TopPage.tsx`）でセマンティックバージョンとして表示する（[Issue #131](https://github.com/bamiyanapp/examination/issues/131)のビルドSHA・日時表示と併記）。`docs`/`chore`等バージョンが上がらないコミットではデプロイのたびに値が変わらない。そのため実際に最新がデプロイされたかの確認にはビルドSHA・日時を使う
 
 ### 導入の経緯
 

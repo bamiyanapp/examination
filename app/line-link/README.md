@@ -8,7 +8,7 @@
 
 ## ページ一覧
 
-- LINE連携（`/settings/line-link/`）: `src/pages/LineLink.jsx`
+- LINE連携（`/settings/line-link/`）: `src/pages/LineLink.tsx`
 
 ## ローカル確認
 
