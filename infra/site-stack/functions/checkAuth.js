@@ -29,9 +29,11 @@ const SITUATION_MAX_LENGTH = 50;
 // ユーザーのメールアドレス（.github/workflows/setup-e2e-test-fixtures.ymlと同じ値）
 const E2E_TEST_USER_EMAIL = "e2e-test@example.com";
 const E2E_TEST_HEADER = "x-e2e-test";
-// bot-stack（examination-bot-prod）のHTTP APIエンドポイント。デプロイでURLが
-// 変わった場合は各ページのsrc/pages/*.jsx（app/profile-edit/等）とあわせて
-// ここも更新する
+// bot-stack（examination-bot-prod）のHTTP APIのホスト名。アプリ側のベースURLは
+// app-shared/ui/apiBase.tsに集約済み（examination#700）だが、Lambda@Edgeは
+// ビルド時の環境変数を使えないため、ここに写しを持つ。スタックを作り直してURLが
+// 変わった場合は、apiBase.tsの既定値・app/top/public/sw-config.jsのapiHostnamesと
+// あわせて、ここも更新する
 const BOT_API_HOSTNAME = "0yqos9utye.execute-api.us-east-1.amazonaws.com";
 // 家族新規作成ページ（app/family-create/）のパス。ログイン済み（Googleアカウントの
 // emailクレームが検証できること）でありさえすればisAllowedEmailの対象外として

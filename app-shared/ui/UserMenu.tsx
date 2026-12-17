@@ -67,7 +67,16 @@ export default function UserMenu() {
 
   if (!user) {
     return (
-      <div className="position-fixed top-0 end-0 mt-2 me-2 d-flex gap-2" style={{ zIndex: 1040 }}>
+      <div
+        className="position-fixed top-0 end-0 d-flex gap-2"
+        style={{
+          zIndex: 1040,
+          // セーフエリア（ノッチ等）に重ならないよう、余白へenv()を足す（examination#993）。
+          // Bootstrapのmt-2・me-2は!importantのため、インラインstyleで置き換える
+          marginTop: "calc(0.5rem + env(safe-area-inset-top))",
+          marginRight: "calc(0.5rem + env(safe-area-inset-right))",
+        }}
+      >
         {/* 未ログインでも、共有できる（examination#1047） */}
         <ShareButton label="共有" className="btn btn-light btn-sm border" />
         <a
@@ -83,7 +92,15 @@ export default function UserMenu() {
   const displayName = user.name || user.email;
 
   return (
-    <div ref={menuRef} className="user-menu position-fixed top-0 end-0 mt-2 me-2" style={{ zIndex: 1040 }}>
+    <div
+      ref={menuRef}
+      className="user-menu position-fixed top-0 end-0"
+      style={{
+        zIndex: 1040,
+        marginTop: "calc(0.5rem + env(safe-area-inset-top))",
+        marginRight: "calc(0.5rem + env(safe-area-inset-right))",
+      }}
+    >
       <button
         type="button"
         className="btn btn-light btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center border"

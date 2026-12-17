@@ -22,3 +22,10 @@
 .user-menu:focus-within .user-menu-dropdown {
   display: block;
 }
+
+/* examination#993: LINEの内蔵ブラウザ・ホーム画面追加（standalone）で、ノッチや
+   ホームインジケータに内容が重ならないよう、セーフエリアの分だけ余白を取る。
+   index.htmlのviewport-fit=coverと対で使う。セーフエリアが無い環境では0になる */
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}

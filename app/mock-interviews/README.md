@@ -2,7 +2,7 @@
 
 模擬面接（練習セッション）の記録をAIサマリーで一覧閲覧できるReact（Vite）アプリ（[Issue #103](https://github.com/bamiyanapp/examination/issues/103)）。
 
-サイトの`/education/mock-interviews/`パスへビルド成果物を配置する。実装本体は`src/pages/MockInterviews.jsx`。
+サイトの`/education/mock-interviews/`パスへビルド成果物を配置する。実装本体は`src/pages/MockInterviews.tsx`。
 
 見た目はBootstrap 5.3（[Issue #114](https://github.com/bamiyanapp/examination/issues/114)、examination#308でdaisyUIから移行済み）で整えている。
 

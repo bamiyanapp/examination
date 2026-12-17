@@ -90,7 +90,7 @@ CloudFrontのドメイン名（`*.cloudfront.net`）はディストリビュー�
 - 登録は各アプリへ共通コンポーネント（`ServiceWorkerRegistration.jsx`）として複製する既存方針（`NavigationOverlay`等と同様）を踏襲する
 - **バックエンドAPIのプロアクティブなウォームアップ**: 上記のバックエンドAPIキャッシュは「そのページを一度でも開いた後にキャッシュされる」受動的な仕組みのため、どのページを最初に開いても`BackendCacheWarmer.jsx`（同じく各アプリへ複製）がバックグラウンドで`/interview-questions`・`/mock-interviews`を先に取得し、Service Workerのキャッシュを温めておく。`/_voice-token`の発行回数には1日あたりの上限がある（[Issue #69](https://github.com/bamiyanapp/examination/issues/69)、20回/日）ため、`sessionStorage`でブラウザセッションあたり1回だけ実行するよう制御し、通常の閲覧だけで上限を消費しないようにしている
 - **更新の通知**（[Issue #122](https://github.com/bamiyanapp/examination/issues/122)）: Service Worker導入後、新しいバージョンが有効化されても表示中のページには自動的に反映されず、PWA（ホーム画面に追加した状態）で更新に気づけずホーム画面からの削除・再追加が必要になる問題が起きた。`UpdateNotifier.jsx`（同じく各アプリへ複製）が`navigator.serviceWorker`の`controllerchange`イベントを監視し、ページ読み込み時点で既に有効なService Workerの制御下にあった場合（＝初回インストールではなく既存バージョンからの切り替わりの場合）のみ「新しいバージョンがあります」というバナーを表示する。タップで`location.reload()`する方式とし、入力中のフォーム等を妨げる自動リロードは行わない
-- **ビルドバージョン・更新日時の表示**（[Issue #131](https://github.com/bamiyanapp/examination/issues/131)、セマンティックバージョンは[Issue #137](https://github.com/bamiyanapp/examination/issues/137)）: 上記の更新通知はService Workerが切り替わった時にしか出ないプッシュ型のため、任意のタイミングで「今表示されているのはどのバージョンか」を確認する手段として、トップページ（`app/top/src/pages/TopPage.jsx`）のフッターにセマンティックバージョン・ビルドSHA・ビルド日時を表示する。`cd.yml`の`deploy`ジョブ（`release`ジョブに依存）の`app/top`ビルドステップで、`VITE_BUILD_VERSION`（`release`ジョブが更新した`package.json`のバージョン）・`VITE_BUILD_SHA`（`git rev-parse --short HEAD`）・`VITE_BUILD_TIME`（ビルド時刻のUTC ISO8601）を環境変数として設定し、Viteが自動的に`import.meta.env.VITE_*`として公開する仕組みをそのまま利用する（追加のビルド設定は不要）。全アプリを同一コミットから一括ビルドするデプロイのため、トップページのビルド情報をサイト全体のバージョンとして扱う。`docs`/`chore`等バージョンが上がらないコミットではセマンティックバージョンがデプロイのたびには変わらないため、実際に最新がデプロイされたかの確認にはビルドSHA・日時をあわせて使う。ローカル開発時（`npm run dev`）は環境変数が未設定のため「開発版」とフォールバック表示する
+- **ビルドバージョン・更新日時の表示**（[Issue #131](https://github.com/bamiyanapp/examination/issues/131)、セマンティックバージョンは[Issue #137](https://github.com/bamiyanapp/examination/issues/137)）: 上記の更新通知はService Workerが切り替わった時にしか出ないプッシュ型のため、任意のタイミングで「今表示されているのはどのバージョンか」を確認する手段として、トップページ（`app/top/src/pages/TopPage.tsx`）のフッターにセマンティックバージョン・ビルドSHA・ビルド日時を表示する。`cd.yml`の`deploy`ジョブ（`release`ジョブに依存）の`app/top`ビルドステップで、`VITE_BUILD_VERSION`（`release`ジョブが更新した`package.json`のバージョン）・`VITE_BUILD_SHA`（`git rev-parse --short HEAD`）・`VITE_BUILD_TIME`（ビルド時刻のUTC ISO8601）を環境変数として設定し、Viteが自動的に`import.meta.env.VITE_*`として公開する仕組みをそのまま利用する（追加のビルド設定は不要）。全アプリを同一コミットから一括ビルドするデプロイのため、トップページのビルド情報をサイト全体のバージョンとして扱う。`docs`/`chore`等バージョンが上がらないコミットではセマンティックバージョンがデプロイのたびには変わらないため、実際に最新がデプロイされたかの確認にはビルドSHA・日時をあわせて使う。ローカル開発時（`npm run dev`）は環境変数が未設定のため「開発版」とフォールバック表示する
 
 ## 認証フロー（Lambda@Edge: `functions/checkAuth.js`）
 
@@ -144,7 +144,7 @@ CloudFrontの`viewer-request`イベント（キャッシュヒット時も含め
 
 サイトの閲覧を許可するメールアドレスはDynamoDBテーブル`examination-allowed-emails`（パーティションキー: `email`、`familySlug`属性で所属家族を表す）で管理する。GitHub Secrets/Variablesではなく、既に許可されたユーザー自身がサイト上から追加・削除できる。複数家族対応（[Issue #44](https://github.com/bamiyanapp/examination/issues/44)）により、一覧・追加・削除はいずれも**自分の所属家族のメンバーの範囲**に限定される（下記「複数家族対応」参照）。
 
-- 管理UI: サイト内の「設定 → 閲覧許可メールアドレス管理」ページ（Reactアプリ`app/allowed-emails/src/pages/AllowedEmails.jsx`。旧`knowledge/settings/allowed-emails.md`の埋め込みJSから移植、[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）
+- 管理UI: サイト内の「設定 → 閲覧許可メールアドレス管理」ページ（Reactアプリ`app/allowed-emails/src/pages/AllowedEmails.tsx`。旧`knowledge/settings/allowed-emails.md`の埋め込みJSから移植、[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）
 - API: `checkAuth.js`が`GET/POST /_admin/emails`として提供する（既に許可されているアカウントでログイン中のみ利用可能）
   - `GET`: 自分の所属家族のメンバー一覧（`emails`）を返す
   - `POST {"action":"add","email":"..."}`: 自分の家族へ追加する（既に何らかの家族に所属しているメールアドレスは追加不可。1メール=1家族のv1制約）
@@ -164,7 +164,7 @@ CloudFrontの`viewer-request`イベント（キャッシュヒット時も含め
 - **家族解決**: `bot-stack`の`apiAuth.js`（`verifyBearerEmail`）・`lineWebhook.js`（`getAllowedEmailRecord`）、`site-stack`の`checkAuth.js`（`getAllowedEmailRecord`）は、いずれも許可判定のために行っている`examination-allowed-emails`への`GetItem`の結果から`familySlug`もあわせて返す（追加のDB往復は発生しない）。各データアクセス関数（`familyProfile.js`・`interviewQuestionsStore.js`・`interviewQuestions.js`・`mockInterviews.js`）は呼び出し元から`familySlug`を引数で受け取る。旧`familyConfig.js`（`FAMILY_SLUG`固定値）は撤去済み
 - **家族の新規作成（公開登録制）**:
   1. 未登録のメールアドレスでGoogleログインすると、`checkAuth.js`は（`examination-allowed-emails`にまだ存在しないため）403で行き止まりにする代わりに`/family-create/`へ誘導する。アクセス先が既に`/family-create/`であればそのまま通し、それ以外であれば`/family-create/`へリダイレクトする（新規ユーザーはこのURLを事前に知らない前提のため、[Issue #264](https://github.com/bamiyanapp/examination/issues/264)で403のまま行き止まりになる不具合を修正した）。ログイン直後の`/_callback`・通常リクエスト・`refresh_token`再発行の3箇所すべてで同じ判定をする
-  2. `/family-create/`（Reactアプリ`app/family-create/`。他アプリと異なりPWA化・`UserMenu`等の共通コンポーネントは持たない。理由は`src/App.jsx`のコメント参照）で**シチュエーション**（例:「小学校受験の面接」、家族名ではない。[Issue #305](https://github.com/bamiyanapp/examination/issues/305)で統合）を入力すると、`POST /_families`（`checkAuth.js`の`createFamily`）が未所属であることを確認した上で`examination-families`へ新規行（`slug`・`createdBy`・`createdAt`のみ）を作成し、作成者自身を`examination-allowed-emails`へ追加する。シチュエーションはこの時点では一意性チェックを行わない（複数家族で同じシチュエーションを選んでも問題ないため）
+  2. `/family-create/`（Reactアプリ`app/family-create/`。他アプリと異なりPWA化・`UserMenu`等の共通コンポーネントは持たない。理由は`app/family-create/src/App.tsx`のコメント参照）で**シチュエーション**（例:「小学校受験の面接」、家族名ではない。[Issue #305](https://github.com/bamiyanapp/examination/issues/305)で統合）を入力すると、`POST /_families`（`checkAuth.js`の`createFamily`）が未所属であることを確認した上で`examination-families`へ新規行（`slug`・`createdBy`・`createdAt`のみ）を作成し、作成者自身を`examination-allowed-emails`へ追加する。シチュエーションはこの時点では一意性チェックを行わない（複数家族で同じシチュエーションを選んでも問題ないため）
   3. 作成成功時、`checkAuth.js`が`bot-stack`の内部API（`POST /internal/notify-family-created`、`functions/notifyFamilyCreated.js`）を呼ぶ。このAPIはまず入力されたシチュエーションを`examination-family-profile`へ種として保存し（以降`/settings/profile-edit/`でいつでも変更できる）、続けてサイト運営者（管理用Googleアカウント、`ADMIN_NOTIFY_EMAIL`）へLINEで通知する（[Issue #259](https://github.com/bamiyanapp/examination/issues/259)）。site-stackとbot-stackは別Serverless serviceのため、共有シークレット（`INTERNAL_API_SECRET`、`X-Internal-Secret`ヘッダー）で呼び出し元を検証する。管理用アカウントがLINE未連携の場合は通知をスキップするのみで、家族作成自体は失敗させない（ベストエフォート）
 - **メンバー管理**: 上記「閲覧許可メールアドレスの管理」の通り、一覧・追加・削除は自分の所属家族の範囲に限定される
 - **退会と家族データの完全削除**（[Issue #284](https://github.com/bamiyanapp/examination/issues/284)）: `/_admin/emails`で自分自身のメールアドレスを削除しようとした場合、家族に他のメンバーが残っていれば拒否する。自分が最後の1人の場合のみ許可し、退会と同時に家族の全データを削除する。`checkAuth.js`が`bot-stack`の内部API（`POST /internal/delete-family-data`、`functions/deleteFamilyData.js`。`notifyFamilyCreated.js`と同じ共有シークレット方式）を呼び、`examination-family-profile`・`examination-interview-questions`・`examination-mock-interviews`（いずれも対象`familySlug`の全件）・`examination-line-links`（対象emailの行）を削除させた上で、成功を確認してから`examination-allowed-emails`の自分の行と`examination-families`の家族レコード自体を削除する。内部API呼び出しが失敗した場合はsite-stack側のデータを削除せず、部分的な削除状態を避ける。`app/allowed-emails/`は削除前に`window.confirm`で警告を表示し、削除成功後はセッションが無意味になるため`/_logout`（Googleセッションも含む完全ログアウト）へ遷移する
@@ -197,7 +197,7 @@ LINE botはLINEアカウント自体に閲覧許可の概念を持たない（�
 
 ## 音声で面接練習（[Issue #62](https://github.com/bamiyanapp/examination/issues/62)）
 
-サイトのページ（Reactアプリ`app/voice-practice/src/pages/VoicePractice.jsx`。旧`knowledge/education/voice-practice.md`の埋め込みJSから移植、[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）から、声で面接練習ができる。LINE botの練習モードとは別の、ブラウザだけで完結する会話形式の機能。チャット風UIでユーザー自身の発言（音声認識結果）とAI応答の両方を表示する。
+サイトのページ（Reactアプリ`app/voice-practice/src/pages/VoicePractice.tsx`。旧`knowledge/education/voice-practice.md`の埋め込みJSから移植、[Issue #78](https://github.com/bamiyanapp/examination/issues/78)）から、声で面接練習ができる。LINE botの練習モードとは別の、ブラウザだけで完結する会話形式の機能。チャット風UIでユーザー自身の発言（音声認識結果）とAI応答の両方を表示する。
 
 - 音声認識（STT）・音声合成（TTS）: ブラウザ標準API（`SpeechRecognition`/`SpeechSynthesis`）を使う。ブラウザ実装への依存・認識精度のばらつきを解消するため、一時期ブラウザ内で動作するAIモデル（STT: `@huggingface/transformers` + `onnx-community/kotoba-whisper-v2.2-ONNX`、TTS: `piper-plus` + `ayousanz/piper-plus-css10-ja-6lang`）へ置き換えた（[Issue #73](https://github.com/bamiyanapp/examination/issues/73)）。しかしサンドボックス環境から外部ネットワーク（huggingface.co等）への実アクセスを確認できないまま公開してしまい、実際のユーザー環境では音声認識・合成のいずれも動作せず、onnxruntime-webのWASMバイナリ（gzip後約12MB超）により読み込みも重くなっていたことが判明したため、[Issue #112](https://github.com/bamiyanapp/examination/issues/112)でブラウザ標準APIへ戻した。いずれの方式でもブラウザ内（クライアント）で完結し、バックエンドとのやり取りは引き続きテキストのみ
 - リアルタイム音声ストリーミング（OpenAI Realtime API等）は採用しない。AI利用料が数倍になる、WebRTC等の実装・運用が複雑になる、Lambdaベースの現在構成との親和性が低い、家族利用規模では費用対効果が低いため。バックエンドとの通信は常にテキストとし、音声処理はブラウザ側（クライアント）に寄せる設計とした
@@ -211,7 +211,7 @@ LINE botはLINEアカウント自体に閲覧許可の概念を持たない（�
 
 ## 想定問答の閲覧（[Issue #77](https://github.com/bamiyanapp/examination/issues/77)）
 
-サイトのページ（Reactアプリ`app/interview-questions/src/pages/InterviewQuestions.jsx`）から、想定問答（本人/父/母の全件）を1画面で閲覧できる。旧: 対象者（本人/父/母）ごとにMarkdownページを分けて表示していたが、1画面へ統合した（[Issue #582](https://github.com/bamiyanapp/examination/issues/582)で元のMarkdownファイル自体も削除済み）。
+サイトのページ（Reactアプリ`app/interview-questions/src/pages/InterviewQuestions.tsx`）から、想定問答（本人/父/母の全件）を1画面で閲覧できる。旧: 対象者（本人/父/母）ごとにMarkdownページを分けて表示していたが、1画面へ統合した（[Issue #582](https://github.com/bamiyanapp/examination/issues/582)で元のMarkdownファイル自体も削除済み）。
 
 - データ: `examination-interview-questions`を唯一の正本とし、各行に`targetPerson`（本人/父/母）属性を持つ。既存の`category`属性（面接種別、例:「父の保護者面接」）とは別の項目で、フィルタリング・表示専用。Markdown由来の131件は`scripts/seed-interview-questions.js`が`category`から`targetPerson`を導出してバックフィルし、LINE bot登録モード（`saveQuestion`）で新規追加される行も同様に導出して保存する
 - API: `bot-stack`の`GET /interview-questions`（`functions/interviewQuestions.js`）が familySlug配下の全件を返す。認証は音声対話と同じ短期トークン方式（`apiAuth.js`に共通化。トークン名は`/_voice-token`のままだが、音声対話専用ではなく「ログイン済み・許可済みユーザーであることの証明」として複数のAPIで共用する）
@@ -226,12 +226,12 @@ LINE botはLINEアカウント自体に閲覧許可の概念を持たない（�
 
 ## プロフィール編集（[Issue #125](https://github.com/bamiyanapp/examination/issues/125)、[Issue #135](https://github.com/bamiyanapp/examination/issues/135)）
 
-サイトのページ（Reactアプリ`app/profile-edit/src/pages/ProfileEdit.jsx`）から、面接練習（音声対話ページ・LINE bot）で使う「シチュエーション」「志望先の特色」「その他前提情報」を編集・保存できる。以前は音声対話ページの練習開始フォーム・LINEの練習開始フローの両方で毎回自由入力させていたが、練習の度に入力し直すものではないため、この専用画面へ編集機能を一本化した（ロール〈本人/父/母〉は練習のたびに変わり得るため、引き続き練習画面側で選ぶ）。
+サイトのページ（Reactアプリ`app/profile-edit/src/pages/ProfileEdit.tsx`）から、面接練習（音声対話ページ・LINE bot）で使う「シチュエーション」「志望先の特色」「その他前提情報」を編集・保存できる。以前は音声対話ページの練習開始フォーム・LINEの練習開始フローの両方で毎回自由入力させていたが、練習の度に入力し直すものではないため、この専用画面へ編集機能を一本化した（ロール〈本人/父/母〉は練習のたびに変わり得るため、引き続き練習画面側で選ぶ）。
 
 - データ: `examination-family-profile`（familySlugをパーティションキーとし、家族単位で1件のみ保持する）を唯一の正本とする。属性は`situation`・`schoolCharacteristics`・`otherContext`（いずれも最大500文字）・`updatedBy`・`updatedAt`。`situation`は未設定時`DEFAULT_SITUATION`（「小学校受験の面接」）にフォールバックする
 - API: `bot-stack`の`GET/POST /family-profile`（`functions/familyProfileApi.js`、データアクセスは`functions/familyProfile.js`に切り出し）。認証は想定問答の閲覧画面と同じ短期トークン方式（`/_voice-token`）。`GET`は現在の値（`schoolCharacteristics`・`otherContext`は未設定時空文字）を返し、`POST`は`{situation, schoolCharacteristics, otherContext}`を受け取り上書き保存する
 - 参照側:
-  - 音声対話ページ（`voiceChat.js`）は練習開始・各ターンのGemini呼び出しのたびにサーバー側で`getFamilyProfile()`から直接値を解決する。クライアント（`VoicePractice.jsx`）から`situation`・`schoolCharacteristics`・`otherContext`を送ることはできず、送っても無視される。画面には参照用に読み込み専用で現在の値を表示し、「プロフィール編集で変更する」リンクで編集画面へ誘導する
+  - 音声対話ページ（`voiceChat.js`）は練習開始・各ターンのGemini呼び出しのたびにサーバー側で`getFamilyProfile()`から直接値を解決する。クライアント（`VoicePractice.tsx`）から`situation`・`schoolCharacteristics`・`otherContext`を送ることはできず、送っても無視される。画面には参照用に読み込み専用で現在の値を表示し、「プロフィール編集で変更する」リンクで編集画面へ誘導する
   - LINE bot（`lineWebhook.js`）は練習開始時（ロール選択の直後）にサーバー側で`getFamilyProfile()`から値を解決する。以前あった「シチュエーション」「志望先の特色」「その他前提情報」をLINE上で追加入力させる3ステップは撤去し、ロール選択の直後に練習が始まる
 - 家族向けサイトのためユーザーごとではなく家族（`familySlug`）単位で1件のみ保持する（複数家族対応は上記「複数家族対応」参照）
 

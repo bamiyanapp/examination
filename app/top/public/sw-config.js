@@ -22,8 +22,11 @@ self.SW_CONFIG = {
     "/settings/profile-edit/",
     "/settings/school-conditions/",
   ],
-  // バックエンドAPI（bot-stackのHTTP API）のホスト名。デプロイでURLが変わった場合は
-  // 各アプリのsrc/pages/*.jsx・App.jsxとあわせてここも更新する
+  // バックエンドAPI（bot-stackのHTTP API）のホスト名。アプリ側のベースURLは
+  // app-shared/ui/apiBase.tsに集約済み（examination#700）だが、Service Workerの
+  // 設定はビルド時の環境変数を使えないため、ここに写しを持つ。スタックを作り直して
+  // URLが変わった場合は、apiBase.tsの既定値・checkAuth.jsのBOT_API_HOSTNAMEと
+  // あわせて、ここも更新する。あわせてcacheVersionも上げる
   apiHostnames: ["0yqos9utye.execute-api.us-east-1.amazonaws.com"],
   // Cookie（id_token）セッションに依存し、ログイン中アカウントによってレスポンスが
   // 変わる同一オリジンAPI（/_me等、checkAuth.jsが処理するAPIは全て/_で始まる）を
