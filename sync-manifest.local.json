@@ -735,6 +735,26 @@
     {
       "source": "shared/e2e/axeCheck.js",
       "target": "app/top/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/voice-practice/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/interview-questions/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/mock-interviews/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/allowed-emails/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/family-create/e2e/axeCheck.js"
     }
   ],
   "overrides": [
