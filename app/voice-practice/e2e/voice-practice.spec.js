@@ -61,8 +61,8 @@ test("axeでアクセシビリティの新しい違反が無い", async ({ page,
   await runAxeCheck(page, testInfo, "voice-practice", {
     AxeBuilder,
     knownViolationIds: [
-      // UserMenuを<nav>にした修正（#1263）は、E2Eが検査する本番にデプロイされるまで反映されない。
-      // デプロイ後に、この登録を外す（外すまでの間は、修正の前後のどちらでも通る）
+      // 「← トップに戻る」（dev-standardsのBackToTop）が、ランドマークの外にある。
+      // dev-standards#1891 で<nav>にする。取り込んだあとに、この登録を外す
       "region",
     ],
   });
