@@ -60,10 +60,6 @@ test("axeでアクセシビリティの新しい違反が無い", async ({ page,
   await expect(page.getByRole("heading").first()).toBeVisible();
   await runAxeCheck(page, testInfo, "mock-interviews", {
     AxeBuilder,
-    knownViolationIds: [
-      // 「← トップに戻る」（dev-standardsのBackToTop）を<nav>にした版（v2.219.3）は、
-      // E2Eが検査する本番にデプロイされるまで反映されない。デプロイ後に、この登録を外す
-      "region",
-    ],
+    knownViolationIds: [],
   });
 });
