@@ -5,6 +5,8 @@ import { test as coverage, expect } from "./coverageFixture.js"; // symlink
 const test = mergeTests(csp, coverage);
 import { loginAsE2ETestUser } from "./auth.js";
 import { captureScreenshot } from "./screenshot.js";
+import AxeBuilder from "@axe-core/playwright";
+import { runAxeCheck } from "./axeCheck.js"; // symlink（axeによる動的アクセシビリティ検査。examination#1265）
 
 test("認証済みでプロフィールが表示され、会話を開始・終了できる", async ({ page, context }, testInfo) => {
   await loginAsE2ETestUser(context);
@@ -48,4 +50,16 @@ test("ロールを「父」に切り替えてから会話を開始できる", as
 
   await page.getByRole("button", { name: "練習を終える" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
+});
+
+// 新しい違反だけを失敗にする。現状の違反は knownViolationIds に登録し、段階的に解消する。
+// 失敗の理由（違反のID・影響度・件数）は、PRのコメントに出る
+test("axeでアクセシビリティの新しい違反が無い", async ({ page, context }, testInfo) => {
+  await loginAsE2ETestUser(context);
+  await page.goto("/education/voice-practice/");
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await runAxeCheck(page, testInfo, "voice-practice", {
+    AxeBuilder,
+    knownViolationIds: [],
+  });
 });

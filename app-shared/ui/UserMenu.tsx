@@ -67,7 +67,7 @@ export default function UserMenu() {
 
   if (!user) {
     return (
-      <div
+      <nav aria-label="ユーザーメニュー"
         className="position-fixed top-0 end-0 d-flex gap-2"
         style={{
           zIndex: 1040,
@@ -85,14 +85,14 @@ export default function UserMenu() {
         >
           ログイン
         </a>
-      </div>
+      </nav>
     );
   }
 
   const displayName = user.name || user.email;
 
   return (
-    <div
+    <nav aria-label="ユーザーメニュー"
       ref={menuRef}
       className="user-menu position-fixed top-0 end-0"
       style={{
@@ -139,6 +139,6 @@ export default function UserMenu() {
           </a>
         </li>
       </ul>
-    </div>
+    </nav>
   );
 }

@@ -5,6 +5,8 @@ import { test as coverage, expect } from "./coverageFixture.js"; // symlink
 const test = mergeTests(csp, coverage);
 import { loginAsE2ETestUser } from "./auth.js";
 import { captureScreenshot } from "./screenshot.js";
+import AxeBuilder from "@axe-core/playwright";
+import { runAxeCheck } from "./axeCheck.js"; // symlink（axeによる動的アクセシビリティ検査。examination#1265）
 
 test("認証済みで家族の新規作成ができる", async ({ page, context }, testInfo) => {
   await loginAsE2ETestUser(context);
@@ -58,4 +60,16 @@ test("既に家族に所属済みのアカウントでは「既に参加済み�
 
   await expect(page.getByRole("alert")).toContainText("既に家族に参加済みです");
   await captureScreenshot(page, testInfo, "family-create-already-in-family", "家族の新規作成（既に所属済みの案内）");
+});
+
+// 新しい違反だけを失敗にする。現状の違反は knownViolationIds に登録し、段階的に解消する。
+// 失敗の理由（違反のID・影響度・件数）は、PRのコメントに出る
+test("axeでアクセシビリティの新しい違反が無い", async ({ page, context }, testInfo) => {
+  await loginAsE2ETestUser(context);
+  await page.goto("/family-create/");
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await runAxeCheck(page, testInfo, "family-create", {
+    AxeBuilder,
+    knownViolationIds: [],
+  });
 });

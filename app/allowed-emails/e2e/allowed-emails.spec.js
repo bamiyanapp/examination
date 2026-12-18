@@ -5,6 +5,8 @@ import { test as coverage, expect } from "./coverageFixture.js"; // symlink
 const test = mergeTests(csp, coverage);
 import { loginAsE2ETestUser } from "./auth.js";
 import { captureScreenshot } from "./screenshot.js";
+import AxeBuilder from "@axe-core/playwright";
+import { runAxeCheck } from "./axeCheck.js"; // symlink（axeによる動的アクセシビリティ検査。examination#1265）
 
 // テスト専用家族（examination#413）のスコープ内でのみ追加・削除を行う。
 // example.com（RFC 2606で予約された文書用ドメイン）のメールアドレスを、
@@ -97,4 +99,16 @@ test("「← トップに戻る」リンクからサイトトップへ遷移で�
 
   await page.getByRole("link", { name: "← トップに戻る" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+// 新しい違反だけを失敗にする。現状の違反は knownViolationIds に登録し、段階的に解消する。
+// 失敗の理由（違反のID・影響度・件数）は、PRのコメントに出る
+test("axeでアクセシビリティの新しい違反が無い", async ({ page, context }, testInfo) => {
+  await loginAsE2ETestUser(context);
+  await page.goto("/settings/allowed-emails/");
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await runAxeCheck(page, testInfo, "allowed-emails", {
+    AxeBuilder,
+    knownViolationIds: [],
+  });
 });

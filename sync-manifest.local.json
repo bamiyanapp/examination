@@ -683,6 +683,78 @@
     {
       "source": "shared/e2e/auth.js",
       "target": "app/family-create/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/top/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/mock-interviews/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/education-overview/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/interview-questions/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/profile-edit/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/school-results/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/school-list/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/school-map/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/school-conditions/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/voice-practice/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/line-link/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/pwa/updateVersionCheck.js",
+      "target": "app/allowed-emails/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/top/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/voice-practice/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/interview-questions/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/mock-interviews/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/allowed-emails/e2e/axeCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/family-create/e2e/axeCheck.js"
     }
   ],
   "overrides": [
