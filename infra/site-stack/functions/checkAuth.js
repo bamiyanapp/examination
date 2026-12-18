@@ -1,7 +1,6 @@
 "use strict";
 
 const https = require("https");
-const crypto = require("crypto");
 const jose = require("jose");
 const {
   DynamoDBClient,
@@ -21,6 +20,8 @@ const { createCognitoTokens } = require("./cognitoTokens");
 const { createLoginFlow, forbiddenResponse } = require("./loginFlow");
 const { createAllowedEmails } = require("./allowedEmails");
 const { createFamilies } = require("./families");
+const { createLineLink } = require("./lineLink");
+const { createUserSessionApi } = require("./userSessionApi");
 // deploy時に`npm run generate-config`が生成する（gitには含めない。.gitignore参照）
 const config = require("./configuration.json");
 
@@ -104,80 +105,41 @@ const { isFamilyCreatePath, deleteFamily, deleteFamilyDataRemote, createFamily }
   internalApiSecret: config.internalApiSecret,
 });
 
+const { resolveLinePayload, verifyIdTokenFromCookie, lineUnlinkedResponse, handleLinkLineApi } = createLineLink({
+  ddb,
+  GetItemCommand,
+  PutItemCommand,
+  linksTableName: LINE_LINKS_TABLE,
+  codesTableName: LINE_LINK_CODES_TABLE,
+  codeTtlSeconds: LINE_LINK_CODE_TTL_SECONDS,
+  parseCookies,
+  cognitoTokens,
+  isAllowedEmail,
+  forbiddenResponse,
+  jsonResponse,
+});
+
+const { handleMeApi, handleVoiceTokenApi } = createUserSessionApi({
+  ddb,
+  PutItemCommand,
+  UpdateItemCommand,
+  incrementAndCheckDailyLimit,
+  voiceTokensTableName: VOICE_TOKENS_TABLE,
+  voiceTokenTtlSeconds: VOICE_TOKEN_TTL_SECONDS,
+  issuanceTableName: VOICE_TOKEN_ISSUANCE_TABLE,
+  dailyLimit: VOICE_TOKEN_DAILY_LIMIT,
+  e2eDailyLimit: E2E_VOICE_TOKEN_DAILY_LIMIT,
+  e2eTestUserEmail: E2E_TEST_USER_EMAIL,
+  verifyIdTokenFromCookie,
+  isAllowedEmail,
+  forbiddenResponse,
+  jsonResponse,
+});
+
 // 既存ロジックのテスト未整備のため、lint導入時点（examination#402）では
 // 挙動を変えるリファクタリングは見送る
 // eslint-disable-next-line sonarjs/super-linear-regex
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// LINEでログインしたユーザー（examination#872）。CognitoのOIDC Identity Providerとして、LINE Loginを
-// 足している。LINEのIDトークンには、メールがない（メールの権限は使わない）。そのため、署名済みの
-// id_tokenの`identities`クレーム（LINEのユーザーID）から、LINE連携の記録（examination-line-links）を引き、
-// 連携済みのGoogleメールを、emailとして扱う。連携していないLINEアカウントは、lineUnlinked=trueにする。
-// 連携は、アプリへGoogleでログインして発行するワンタイムコードをbotへ送ることで成立する
-// （＝そのGoogleアカウントの持ち主であることの確認）。メールだけの入力では、連携させない
-function lineUserIdOf(payload) {
-  const identities = Array.isArray(payload.identities) ? payload.identities : [];
-  const line = identities.find((identity) => identity && identity.providerName === "LINE");
-  return (line && typeof line.userId === "string" && line.userId) || "";
-}
-
-async function findEmailByLineUserId(lineUserId) {
-  try {
-    const result = await ddb.send(
-      new GetItemCommand({ TableName: LINE_LINKS_TABLE, Key: { lineUserId: { S: lineUserId } } })
-    );
-    return (result.Item && result.Item.email && result.Item.email.S) || "";
-  } catch (error) {
-    console.error("DynamoDB GetItem (line-links) failed", error.message);
-    return "";
-  }
-}
-
-// emailがあるトークン（Googleログイン）は、そのまま返す。LINEログインは、連携済みのメールを補う
-async function resolveLinePayload(payload) {
-  if (!payload || payload.email) return payload;
-  const lineUserId = lineUserIdOf(payload);
-  if (!lineUserId) return payload;
-  const email = await findEmailByLineUserId(lineUserId);
-  return email ? { ...payload, email: email.toLowerCase() } : { ...payload, lineUnlinked: true };
-}
-
-async function verifyIdTokenFromCookie(request) {
-  const cookies = parseCookies(request.headers);
-  if (!cookies.id_token) return null;
-  try {
-    const payload = await resolveLinePayload(await cognitoTokens.verifyIdToken(cookies.id_token));
-    // 連携が解除された等で、メールを引けないLINEログインは、未認証として扱う
-    return payload && payload.lineUnlinked ? null : payload;
-  } catch (error) {
-    console.warn("id_token verification failed", error.message);
-    return null;
-  }
-}
-
-// 連携していないLINEアカウントでログインしたときの案内（Cookieは発行しない）
-function lineUnlinkedResponse() {
-  return {
-    status: "403",
-    statusDescription: "Forbidden",
-    headers: { "content-type": [{ key: "Content-Type", value: "text/html; charset=utf-8" }] },
-    body: [
-      "<!doctype html>",
-      '<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-      "<title>LINEが未連携です</title></head>",
-      '<body style="font-family:sans-serif;max-width:32rem;margin:2rem auto;padding:0 1rem;line-height:1.7">',
-      "<h1>このLINEアカウントは、まだ連携されていません</h1>",
-      "<p>LINEでログインするには、先に、連携が必要です。</p>",
-      "<ol>",
-      "<li>Googleアカウントでログインします。</li>",
-      "<li>「LINE連携」で、ワンタイムコードを発行します。</li>",
-      "<li>LINE botへ、6桁のコードを送ります。</li>",
-      "</ol>",
-      '<p><a href="/_login">Googleでログインする</a></p>',
-      "</body></html>",
-    ].join("\n"),
-  };
-}
 
 // ログインCSRF対策のnonceをサーバー側（DynamoDB）で発行する（examination#143）。
 // 以前はCookie（csrf_state）に保存しstateパラメータと突き合わせていたが、
@@ -267,35 +229,6 @@ async function handleAdminEmailsApi(request) {
   return { status: "405", statusDescription: "Method Not Allowed", body: "method not allowed" };
 }
 
-// LINE botとの連携用ワンタイムコードを発行する（examination#49）。ログイン中のユーザーの
-// メールアドレスと紐付けて保存し、LINE bot側（lineWebhook.js）がクロススタックで検証する
-async function handleLinkLineApi(request) {
-  const payload = await verifyIdTokenFromCookie(request);
-  if (!payload) {
-    return forbiddenResponse();
-  }
-  const requesterEmail = String(payload.email || "").toLowerCase();
-  if (!(await isAllowedEmail(requesterEmail))) {
-    return forbiddenResponse();
-  }
-  if (request.method !== "POST") {
-    return { status: "405", statusDescription: "Method Not Allowed", body: "method not allowed" };
-  }
-
-  const code = String(crypto.randomInt(100000, 1000000));
-  await ddb.send(
-    new PutItemCommand({
-      TableName: LINE_LINK_CODES_TABLE,
-      Item: {
-        code: { S: code },
-        email: { S: requesterEmail },
-        expiresAt: { N: String(Math.floor(Date.now() / 1000) + LINE_LINK_CODE_TTL_SECONDS) },
-      },
-    })
-  );
-  return jsonResponse(200, "OK", { code, expiresInSeconds: LINE_LINK_CODE_TTL_SECONDS });
-}
-
 // 家族の新規作成API（examination#242・#258）。他の管理系APIと異なり、意図的に
 // isAllowedEmailのチェックを行わない（このAPIの対象者はまだ許可されていない
 // ユーザーそのものであるため）。ログイン済み（Googleアカウントのemailクレームが
@@ -322,88 +255,6 @@ async function handleFamiliesApi(request) {
     return jsonResponse(result.status, statusDescription, { error: result.error });
   }
   return jsonResponse(200, "OK", { slug: result.slug, situation: result.situation });
-}
-
-function voiceTokenDailyLimit(email) {
-  return email === E2E_TEST_USER_EMAIL ? E2E_VOICE_TOKEN_DAILY_LIMIT : VOICE_TOKEN_DAILY_LIMIT;
-}
-
-async function incrementAndCheckVoiceTokenIssuance(email) {
-  return incrementAndCheckDailyLimit({
-    ddb,
-    UpdateItemCommand,
-    tableName: VOICE_TOKEN_ISSUANCE_TABLE,
-    keyAttribute: "emailDate",
-    identifier: email,
-    limit: voiceTokenDailyLimit(email),
-  });
-}
-
-// ログイン中のユーザー情報（examination#150、画面上のユーザー名・アイコン表示用）。
-// name・pictureはGoogleログイン時にauth-stackのAttributeMappingでCognitoの
-// ユーザー属性へ反映されたものがid_tokenのクレームとして返る。未設定の場合は
-// 空文字（アイコン表示側でイニシャル等へフォールバックする）
-// familySlugに対応する家族名を取得する（examination#285、トップページの見出し表示用）
-async function handleMeApi(request) {
-  if (request.method !== "GET") {
-    return { status: "405", statusDescription: "Method Not Allowed", body: "method not allowed" };
-  }
-  const payload = await verifyIdTokenFromCookie(request);
-  if (!payload) {
-    return forbiddenResponse();
-  }
-  if (!(await isAllowedEmail(payload.email))) {
-    return forbiddenResponse();
-  }
-  return jsonResponse(200, "OK", {
-    email: payload.email,
-    name: payload.name || "",
-    picture: payload.picture || "",
-  });
-}
-
-// refresh_tokenを使ってid_tokenを再発行する（examination#150）。/_callbackの
-// トークン交換と同じgrant_type違いのリクエストで、Cognitoは新しいrefresh_token
-// を返さない（既存のrefresh_tokenがそのまま有効期限まで使い続けられる）ため
-// refresh_tokenクッキー自体は書き換えない
-// 音声対話ページ（クロスオリジンのbot-stack API）用の短期トークンを発行する
-// （examination#62）。HttpOnlyのid_tokenクッキーはクロスオリジンでは送られないため、
-// 同一オリジンのこのAPIでログイン中のユーザーを確認した上でBearerトークンを発行し、
-// ブラウザのJSがそれをAPI Gateway経由のLambdaへ渡して認証する
-async function handleVoiceTokenApi(request) {
-  const payload = await verifyIdTokenFromCookie(request);
-  if (!payload) {
-    return forbiddenResponse();
-  }
-  const requesterEmail = String(payload.email || "").toLowerCase();
-  if (!(await isAllowedEmail(requesterEmail))) {
-    return forbiddenResponse();
-  }
-  if (request.method !== "POST") {
-    return { status: "405", statusDescription: "Method Not Allowed", body: "method not allowed" };
-  }
-
-  // 1日あたりの発行上限チェック（examination#69）。誤操作やアカウント乗っ取り等で
-  // API呼び出しが想定外に増えるリスクを抑える。Gemini呼び出し回数そのものの上限は
-  // 別途bot-stack側でチェックする（examination#124）
-  if (!(await incrementAndCheckVoiceTokenIssuance(requesterEmail))) {
-    return jsonResponse(429, "Too Many Requests", {
-      error: `本日の発行上限（${voiceTokenDailyLimit(requesterEmail)}回）に達しました。日付が変わってからお試しください。`,
-    });
-  }
-
-  const token = crypto.randomBytes(32).toString("hex");
-  await ddb.send(
-    new PutItemCommand({
-      TableName: VOICE_TOKENS_TABLE,
-      Item: {
-        token: { S: token },
-        email: { S: requesterEmail },
-        expiresAt: { N: String(Math.floor(Date.now() / 1000) + VOICE_TOKEN_TTL_SECONDS) },
-      },
-    })
-  );
-  return jsonResponse(200, "OK", { token, expiresInSeconds: VOICE_TOKEN_TTL_SECONDS });
 }
 
 const LINE_AUTO_COOKIE = "line_auto";
