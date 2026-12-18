@@ -70,6 +70,10 @@ test("axeでアクセシビリティの新しい違反が無い", async ({ page,
   await expect(page.getByRole("heading").first()).toBeVisible();
   await runAxeCheck(page, testInfo, "family-create", {
     AxeBuilder,
-    knownViolationIds: [],
+    knownViolationIds: [
+      // 「← トップに戻る」（dev-standardsのBackToTop）が、ランドマークの外にある。
+      // dev-standards#1891 で<nav>にする。取り込んだあとに、この登録を外す
+      "region",
+    ],
   });
 });
