@@ -78,3 +78,6 @@ test-results/
 # jscpd（examination#400）のローカル実行時の生成物。CI（duplication-checkジョブ）
 # もJob Summaryへ埋め込むのみでコミットはしない
 jscpd-report/
+
+# axeによるアクセシビリティ検査の結果（E2E。examination#1263）
+e2e-axe-results/

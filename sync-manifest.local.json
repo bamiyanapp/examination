@@ -731,6 +731,10 @@
     {
       "source": "shared/pwa/updateVersionCheck.js",
       "target": "app/allowed-emails/src/components/updateVersionCheck.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/top/e2e/axeCheck.js"
     }
   ],
   "overrides": [
