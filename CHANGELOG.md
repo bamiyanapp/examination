@@ -1,3 +1,10 @@
+# [1.172.0](https://github.com/bamiyanapp/examination/compare/v1.171.0...v1.172.0) (2026-12-18)
+
+
+### Features
+
+* 進められる変更をまとめる ([#1246](https://github.com/bamiyanapp/examination/issues/1246)) ([f22fefb](https://github.com/bamiyanapp/examination/commit/f22fefbfba0ec51ceeb9bfaaeb868cd27d75840d)), closes [#708](https://github.com/bamiyanapp/examination/issues/708)
+
 # [1.171.0](https://github.com/bamiyanapp/examination/compare/v1.170.0...v1.171.0) (2026-12-17)
 
 
