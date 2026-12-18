@@ -26,6 +26,11 @@
   ],
   "packageRules": [
     {
+      "description": "メジャー（破壊的）依存更新は自動マージ対象外として手動確認を残すため、risk: highラベルを付ける（自動マージ方針）",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["risk: high"]
+    },
+    {
       "matchPackageNames": [
         "osls"
       ],
