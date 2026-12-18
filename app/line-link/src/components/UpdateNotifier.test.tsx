@@ -1,7 +1,9 @@
 import { act } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import UpdateNotifier, { extractScriptSrcs, hasNewVersion, normalizeScriptSrc } from "./UpdateNotifier.jsx";
+import UpdateNotifier from "./UpdateNotifier.jsx";
+// 純粋関数は、UpdateNotifier.jsx から分離された（dev-standards v2.219.0）。同じ場所のsymlinkから読む
+import { extractScriptSrcs, hasNewVersion, normalizeScriptSrc } from "./updateVersionCheck.js";
 
 function setServiceWorker(controller: object | null) {
   const listeners: Record<string, (() => void) | undefined> = {};
