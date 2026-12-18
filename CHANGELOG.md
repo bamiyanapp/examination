@@ -1,3 +1,10 @@
+# [1.174.0](https://github.com/bamiyanapp/examination/compare/v1.173.0...v1.174.0) (2026-12-18)
+
+
+### Features
+
+* **e2e:** axeによる動的アクセシビリティ検査を、app/topで、記録のみで導入する（[#1229](https://github.com/bamiyanapp/examination/issues/1229)・[#1263](https://github.com/bamiyanapp/examination/issues/1263)） ([#1264](https://github.com/bamiyanapp/examination/issues/1264)) ([060a93f](https://github.com/bamiyanapp/examination/commit/060a93fa0e47d6046a9ee8f3ea5785e6f84689b0))
+
 # [1.173.0](https://github.com/bamiyanapp/examination/compare/v1.172.0...v1.173.0) (2026-12-18)
 
 
