@@ -56,17 +56,11 @@ test("「想定問答」リンクから想定問答ページへ遷移できる",
   await expect(page).toHaveURL(/\/education\/interview-questions\/$/);
 });
 
-// axeによるアクセシビリティ検査（examination#1263）。いまは「記録のみ」: 違反があっても、失敗にしない。
-// 現状の違反（ID・影響度・件数）を、CIのログとレポートの添付（axe-top-page）へ出し、把握する。
-// 把握できたら、既知の違反のIDを knownViolationIds に登録し、新しい違反だけを失敗にする（ラチェット運用）
-test("axeでアクセシビリティの違反を記録する（記録のみ）", async ({ page, context }, testInfo) => {
+// axeによるアクセシビリティ検査（examination#1263）。違反があれば、失敗にする（ラチェット運用）。
+// 失敗の理由（違反のID・影響度・件数）は、PRのコメントに出る。既知の違反は knownViolationIds に登録し、段階的に解消する
+test("axeでアクセシビリティの新しい違反が無い", async ({ page, context }, testInfo) => {
   await loginAsE2ETestUser(context);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "LINE", exact: true })).toBeVisible();
-  try {
-    const violations = await runAxeCheck(page, testInfo, "top-page", { AxeBuilder, knownViolationIds: [] });
-    console.log(`axe: 違反は、ありません（${violations.length}件）`);
-  } catch (error) {
-    console.log(`axe（記録のみ。失敗にしない）: ${error.message}`);
-  }
+  await runAxeCheck(page, testInfo, "top-page", { AxeBuilder, knownViolationIds: [] });
 });
