@@ -5,6 +5,8 @@ import { test as coverage, expect } from "./coverageFixture.js"; // symlink
 const test = mergeTests(csp, coverage);
 import { loginAsE2ETestUser } from "./auth.js";
 import { captureScreenshot } from "./screenshot.js";
+import AxeBuilder from "@axe-core/playwright";
+import { runAxeCheck } from "./axeCheck.js"; // symlink（axeによる動的アクセシビリティ検査。examination#1265）
 
 test("認証済みで想定問答の一覧が表示される", async ({ page, context }, testInfo) => {
   await loginAsE2ETestUser(context);
@@ -41,4 +43,20 @@ test("質問の追加フォームを開き、必須項目未入力では保存�
   await dialog.getByRole("button", { name: "閉じる" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByText(/件$/).first()).toHaveText(beforeCount ?? "");
+});
+
+// 新しい違反だけを失敗にする。現状の違反は knownViolationIds に登録し、段階的に解消する。
+// 失敗の理由（違反のID・影響度・件数）は、PRのコメントに出る
+test("axeでアクセシビリティの新しい違反が無い", async ({ page, context }, testInfo) => {
+  await loginAsE2ETestUser(context);
+  await page.goto("/education/interview-questions/");
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await runAxeCheck(page, testInfo, "interview-questions", {
+    AxeBuilder,
+    knownViolationIds: [
+      // UserMenuを<nav>にした修正（#1263）は、E2Eが検査する本番にデプロイされるまで反映されない。
+      // デプロイ後に、この登録を外す（外すまでの間は、修正の前後のどちらでも通る）
+      "region",
+    ],
+  });
 });
