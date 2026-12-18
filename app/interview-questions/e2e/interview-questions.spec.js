@@ -53,6 +53,8 @@ test("axeでアクセシビリティの新しい違反が無い", async ({ page,
   await expect(page.getByRole("heading").first()).toBeVisible();
   await runAxeCheck(page, testInfo, "interview-questions", {
     AxeBuilder,
-    knownViolationIds: [],
+    // 本番への、BackToTopの<nav>修正のデプロイが済むまでの、一時の既知登録（examination#1275）。
+    // E2Eはデプロイ前の本番に対して動くため、デプロイ後に、次のPRで外す。
+    knownViolationIds: ["region"],
   });
 });

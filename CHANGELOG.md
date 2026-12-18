@@ -1,3 +1,10 @@
+## [1.174.1](https://github.com/bamiyanapp/examination/compare/v1.174.0...v1.174.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** dev-standardsのsubmoduleをv2.219.3へ戻し、axeのregionを、デプロイまで既知登録する ([#1276](https://github.com/bamiyanapp/examination/issues/1276)) ([8efe9d8](https://github.com/bamiyanapp/examination/commit/8efe9d8ab2407b19d2bf3d34467c07ef264fa31c)), closes [#1275](https://github.com/bamiyanapp/examination/issues/1275)
+
 # [1.174.0](https://github.com/bamiyanapp/examination/compare/v1.173.0...v1.174.0) (2026-12-18)
 
 
