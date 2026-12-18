@@ -108,6 +108,25 @@ jobs:
       # PR差分に、実在のメールアドレスらしき文字列が入っていないかを検知する（examination#721、#724・#695の再発防止）。
       # gitleaksはメールアドレスを検知しない。example.com・noreply等は除外される
       enable_email_scan: true
+      # 未適用だった検査の有効化（examination#1229）。いずれも、まず「警告のみ」（warn）で入れる。
+      # 指摘を直してから、failへ切り替える。新たな指摘が、増えていないかを、見るための設定である
+      # - workflow・composite actionの脆弱性（コマンド注入・過剰な権限など）を、zizmorで検査する
+      enable_workflow_security_check: true
+      workflow_security_check_mode: warn
+      # - serverless.ymlのIaC（IAMの過剰な権限・S3の公開・HTTPSの未強制など）を、checkovで検査する
+      enable_iac_check: true
+      iac_check_files: |
+        infra/auth-stack/serverless.yml
+        infra/bot-stack/serverless.yml
+        infra/site-stack/serverless.yml
+      iac_check_mode: warn
+      # - PRが、AIコーディングツールの設定ファイル（.claude/・CLAUDE.md等）を変えていないかを検知する（AI Hulud対策）。
+      #   変更されたファイルは、常に警告として出す。危険な内容（hooks・MCPサーバー・権限のバイパスなど）は、warnでは失敗にしない
+      enable_agent_config_check: true
+      agent_config_check_mode: warn
+      # ESLintの必須ルール検査（enable_eslint_rules_check）は、有効にしない。フロントエンド（app/）は、oxlintを使い、
+      # ESLintの設定を持たないため、検査の対象が無い。infra/配下のESLint設定は、complexity・max-lines・sonarjsを、
+      # すでにerrorにしている（--max-warnings 0）。理由付きのopt-out（examination#1229）
       # DynamoDBテーブルのデータ保護（PITR・削除保護・DeletionPolicy。examination#694）。TTLで失効する一時データのテーブルは対象外。
       # 手元で、問題なしを確認したため、最初から failにする
       enable_dynamodb_protection_check: true
