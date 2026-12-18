@@ -100,6 +100,16 @@ jobs:
       # 同条件で4.77%）を基準に5%へ引き下げた
       enable_duplication_check: true
       duplication_threshold: 5
+      # 重複・構造の検査（examination#1229）。まず、報告のみで有効にする
+      # （しきい値0はゲート無効）。結果を見て、しきい値を決める。
+      # ドキュメントの丸ごとコピペ、workflowの独自実装とdev-standardsの重複、
+      # アプリ間の循環依存を、それぞれ検知する。
+      enable_doc_duplication_check: true
+      doc_duplication_threshold: 0
+      doc_duplication_paths: "docs\nREADME.md\nCLAUDE.md\n.claude/skills"
+      enable_workflow_duplication_check: true
+      workflow_duplication_threshold: 0
+      enable_architecture_check: true
       # 誤ってコミットされた秘密情報（APIキー・トークン等）をPR差分から検知する
       # （examination#601、dev-standards#892）。CodeQL（SAST、脆弱性パターン検知）
       # とは別物のため個別に有効化する。pull_requestイベント時のみbase_branchとの
