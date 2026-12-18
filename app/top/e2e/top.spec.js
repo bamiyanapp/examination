@@ -5,6 +5,8 @@ import { test as coverage, expect } from "./coverageFixture.js"; // symlink
 const test = mergeTests(csp, coverage);
 import { loginAsE2ETestUser } from "./auth.js";
 import { captureScreenshot } from "./screenshot.js";
+import AxeBuilder from "@axe-core/playwright";
+import { runAxeCheck } from "./axeCheck.js"; // symlink（axeによる動的アクセシビリティ検査。examination#1263）
 
 test("認証済みでトップページの主要セクションが表示される", async ({ page, context }, testInfo) => {
   await loginAsE2ETestUser(context);
@@ -52,4 +54,19 @@ test("「想定問答」リンクから想定問答ページへ遷移できる",
 
   await page.getByRole("link", { name: "想定問答" }).click();
   await expect(page).toHaveURL(/\/education\/interview-questions\/$/);
+});
+
+// axeによるアクセシビリティ検査（examination#1263）。いまは「記録のみ」: 違反があっても、失敗にしない。
+// 現状の違反（ID・影響度・件数）を、CIのログとレポートの添付（axe-top-page）へ出し、把握する。
+// 把握できたら、既知の違反のIDを knownViolationIds に登録し、新しい違反だけを失敗にする（ラチェット運用）
+test("axeでアクセシビリティの違反を記録する（記録のみ）", async ({ page, context }, testInfo) => {
+  await loginAsE2ETestUser(context);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "LINE", exact: true })).toBeVisible();
+  try {
+    const violations = await runAxeCheck(page, testInfo, "top-page", { AxeBuilder, knownViolationIds: [] });
+    console.log(`axe: 違反は、ありません（${violations.length}件）`);
+  } catch (error) {
+    console.log(`axe（記録のみ。失敗にしない）: ${error.message}`);
+  }
 });

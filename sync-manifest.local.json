@@ -683,6 +683,10 @@
     {
       "source": "shared/e2e/auth.js",
       "target": "app/family-create/e2e/auth.shared.js"
+    },
+    {
+      "source": "shared/e2e/axeCheck.js",
+      "target": "app/top/e2e/axeCheck.js"
     }
   ],
   "overrides": [
