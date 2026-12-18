@@ -16,9 +16,9 @@ permissions:
 
 jobs:
   scan:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-deprecation-scan.yml@v2.219.1
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-dependency-deprecation-scan.yml@v2.219.2
     with:
-      self_ref: v2.219.1
+      self_ref: v2.219.2
       lockfile_path: |
         package-lock.json
         app/*/package-lock.json
