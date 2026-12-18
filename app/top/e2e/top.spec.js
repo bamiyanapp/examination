@@ -64,10 +64,6 @@ test("axeでアクセシビリティの新しい違反が無い", async ({ page,
   await expect(page.getByRole("heading", { name: "LINE", exact: true })).toBeVisible();
   await runAxeCheck(page, testInfo, "top-page", {
     AxeBuilder,
-    knownViolationIds: [
-      // UserMenuを<nav>にした修正（#1263）は、E2Eが検査する本番にデプロイされるまで反映されない。
-      // デプロイ後に、この登録を外す（外すまでの間は、修正の前後のどちらでも通る）
-      "region",
-    ],
+    knownViolationIds: [],
   });
 });
