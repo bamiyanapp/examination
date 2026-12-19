@@ -1,0 +1,20 @@
+name: tmp-school-probe-6
+on:
+  push:
+    branches: [claude/school-probe-r6-1797682578]
+    paths: [".github/workflows/tmp-school-probe-6.yml", "tmp-school-probe-6/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - run: node tmp-school-probe-6/probe.mjs
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || secrets.GEMINI_API_KEY }}
