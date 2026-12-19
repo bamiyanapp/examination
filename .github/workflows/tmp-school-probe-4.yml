@@ -1,0 +1,17 @@
+name: tmp-school-probe-4
+on:
+  push:
+    branches: [claude/school-probe-r4-1797682395]
+    paths: [".github/workflows/tmp-school-probe-4.yml", "tmp-school-probe-4/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tmp-school-probe-4/probe.mjs
