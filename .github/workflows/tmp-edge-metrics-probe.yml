@@ -21,11 +21,6 @@ jobs:
           aws lambda list-functions --region us-east-1 --query "Functions[?contains(FunctionName,'checkAuth')].[FunctionName,Runtime]" --output text || true
           for r in us-east-1 us-east-2 us-west-1 us-west-2 ap-northeast-1 ap-southeast-1 eu-west-2 eu-central-1 sa-east-1; do
             echo "-- $r"
-            aws cloudwatch list-metrics --region $r --namespace AWS/Lambda --output json | python3 -c "
-import json,sys
-d=json.load(sys.stdin)
-names=sorted({(m['MetricName'],dim['Value']) for m in d['Metrics'] for dim in m.get('Dimensions',[]) if dim['Name']=='FunctionName' and 'checkAuth' in dim['Value']})
-print(names)
-"
+            aws cloudwatch list-metrics --region $r --namespace AWS/Lambda --output json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted({(m['MetricName'],x['Value']) for m in d['Metrics'] for x in m.get('Dimensions',[]) if x['Name']=='FunctionName' and 'checkAuth' in x['Value']}))"
             aws logs describe-log-groups --region $r --log-group-name-prefix "/aws/lambda/us-east-1." --query "logGroups[].[logGroupName,retentionInDays]" --output text
           done
