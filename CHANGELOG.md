@@ -1,3 +1,10 @@
+# [1.183.0](https://github.com/bamiyanapp/examination/compare/v1.182.0...v1.183.0) (2026-12-19)
+
+
+### Features
+
+* **interview:** 面接ノウハウの有無で、模擬面接の記録を比べる評価workflowを足す ([#1327](https://github.com/bamiyanapp/examination/issues/1327)) ([610c15a](https://github.com/bamiyanapp/examination/commit/610c15a766cfa529cfa203c482cf3f953b81a735)), closes [#820](https://github.com/bamiyanapp/examination/issues/820)
+
 # [1.182.0](https://github.com/bamiyanapp/examination/compare/v1.181.1...v1.182.0) (2026-12-19)
 
 
