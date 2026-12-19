@@ -1,3 +1,10 @@
+## [1.181.1](https://github.com/bamiyanapp/examination/compare/v1.181.0...v1.181.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **api:** VITE_API_BASE_URLの末尾スラッシュと空白を正規化しAPI URLの二重スラッシュを防ぐ ([#700](https://github.com/bamiyanapp/examination/issues/700)) ([#1322](https://github.com/bamiyanapp/examination/issues/1322)) ([73e9cd5](https://github.com/bamiyanapp/examination/commit/73e9cd52e14d46ea7b86c4e82472479abf5203ef))
+
 # [1.181.0](https://github.com/bamiyanapp/examination/compare/v1.180.0...v1.181.0) (2026-12-19)
 
 
