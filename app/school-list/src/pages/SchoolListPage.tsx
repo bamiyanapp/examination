@@ -4,6 +4,10 @@ import { API_BASE_URL } from "../components/apiBase.ts";
 // 学校情報の一覧画面（examination#973）。登録済みの学校を、条件に合う順に、サムネイル付きの最小限の行で並べ、タップで詳細を開く（examination#1037）。
 // データは、bot-stackの GET /schools（短期トークンで認証）
 const SCHOOLS_API_URL = `${API_BASE_URL}/schools`;
+// 学校についての質問は、LINE botで受け付ける（examination#1201）。LINEのURLスキームで、「〇〇について教えてください」を
+// 入力済みにして、トークを開く（送るのは、利用者本人）。LINE公式アカウントのID（公開されている値。app/top/のLINE_BOT_IDと同じ）
+const LINE_BOT_ID = "@206epxcr";
+const askOnLineUrl = (schoolName: string) => `https://line.me/R/oaMessage/${LINE_BOT_ID}/?${encodeURIComponent(`${schoolName}について教えてください`)}`;
 
 interface Station {
   station: string;
@@ -146,6 +150,11 @@ function Details({ school }: { school: SchoolItem }) {
       ))}
       {school.exams.length > 0 && <div>✏️ 考査: {school.exams.join("・")}</div>}
       {school.matches && school.matches.length > 0 && <MatchList matches={school.matches} />}
+      <div className="mt-2">
+        <a href={askOnLineUrl(school.name)} target="_blank" rel="noreferrer">
+          💬 この学校についてLINEで質問
+        </a>
+      </div>
       {(school.mapUrl || school.sourceUrl) && (
         <div className="mt-2 d-flex gap-3">
           {school.mapUrl && (
