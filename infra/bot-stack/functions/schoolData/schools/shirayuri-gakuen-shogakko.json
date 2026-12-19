@@ -49,5 +49,12 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E7%99%BE%E5%90%88%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E7%99%BE%E5%90%88%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJc2YZ12mMGGARenojIfJcmew",
+  "placeId": "ChIJc2YZ12mMGGARenojIfJcmew",
+  "emblem": {
+    "url": "https://www.shirayuri-e.ed.jp/wordpress/wp-content/themes/shirayuri/assets/img/shared/appletouch.png",
+    "pageUrl": "https://www.shirayuri-e.ed.jp/",
+    "credit": "白百合学園小学校公式サイト",
+    "checkedAt": "2026-12-19"
+  }
 }
