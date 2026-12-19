@@ -49,5 +49,12 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%B4%8B%E8%8B%B1%E5%92%8C%E5%A5%B3%E5%AD%A6%E9%99%A2%E5%B0%8F%E5%AD%A6%E9%83%A8"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%B4%8B%E8%8B%B1%E5%92%8C%E5%A5%B3%E5%AD%A6%E9%99%A2%E5%B0%8F%E5%AD%A6%E9%83%A8&query_place_id=ChIJz9_3pJ2LGGARSWezBXGFzO8",
+  "placeId": "ChIJz9_3pJ2LGGARSWezBXGFzO8",
+  "emblem": {
+    "url": "https://ps.toyoeiwa.ac.jp/wordpress/wp-content/themes/toyoeiwa/assets/img/shared/appletouch.png",
+    "pageUrl": "https://ps.toyoeiwa.ac.jp/",
+    "credit": "東洋英和女学院小学部公式サイト",
+    "checkedAt": "2026-12-19"
+  }
 }

@@ -57,5 +57,12 @@
       ]
     }
   ],
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E9%9B%99%E8%91%89%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E9%9B%99%E8%91%89%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJMV9A3WGMGGARw_gEZGXdq-c",
+  "placeId": "ChIJMV9A3WGMGGARw_gEZGXdq-c",
+  "emblem": {
+    "url": "https://www.futabagakuen-jh.ed.jp/futaba/futabagakuen/apple-touch-icon.png",
+    "pageUrl": "https://www.futabagakuen-jh.ed.jp/primary/",
+    "credit": "雙葉小学校公式サイト",
+    "checkedAt": "2026-12-19"
+  }
 }
