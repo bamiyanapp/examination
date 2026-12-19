@@ -369,6 +369,33 @@ resources:
                 StringEquals:
                   AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}"
 
+    # サイトの配信（CloudFront）が、5xxを返した（examination#652）。checkAuth（Lambda@Edge）が、実行時のエラーで落ちると、
+    # CloudFrontは502・503を返す。Lambda@Edgeのメトリクスは、閲覧者に近い各リージョンへ散るため、リージョンごとのアラームでは
+    # 置き忘れる。CloudFrontの5xxErrorRate（標準・無料・us-east-1に集約）で、世界のどこで落ちても、1つで検知する。
+    # 利用が少ないため、1件の5xxでも率が上がる。2期間続けて出たときだけ、通知する（bot-stackの5xxアラームと同じ考え方）。
+    # 通知先は、bot-stackのOpsAlertTopic（同じus-east-1）。トピック名は、bot-stackの `${service}-${stage}-ops-alert` に合わせる
+    SiteDistribution5xxAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        AlarmName: ${self:service}-${sls:stage}-cloudfront-5xx
+        AlarmDescription: サイトの配信（CloudFront）が、5xxを返した。checkAuth（Lambda@Edge）の実行時のエラーを含む
+        Namespace: AWS/CloudFront
+        MetricName: 5xxErrorRate
+        Dimensions:
+          - Name: DistributionId
+            Value: !Ref SiteDistribution
+          - Name: Region
+            Value: Global
+        Statistic: Average
+        Period: 300
+        EvaluationPeriods: 2
+        DatapointsToAlarm: 2
+        Threshold: 5
+        ComparisonOperator: GreaterThanOrEqualToThreshold
+        TreatMissingData: notBreaching
+        AlarmActions:
+          - !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:examination-bot-${sls:stage}-ops-alert"
+
   Outputs:
     BucketName:
       Value: !Ref SiteBucket

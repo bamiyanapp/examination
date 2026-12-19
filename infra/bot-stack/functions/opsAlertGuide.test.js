@@ -15,6 +15,13 @@ describe("guideFor", () => {
     expect(guide.action).toContain("#1094");
   });
 
+  it("site-stackのcloudfront-5xxは、checkAuth（ログイン判定）の落ちを疑う専用の案内を返す（#652）", () => {
+    const guide = guideFor("examination-site-prod-cloudfront-5xx");
+    expect(guide.title).toContain("サイトの配信");
+    expect(guide.cause).toContain("checkAuth");
+    expect(guide.action).toContain("#652");
+  });
+
   it("関数名つきの-errorsは、機能の呼び名で案内する", () => {
     const guide = guideFor("examination-bot-prod-voiceChat-errors");
     expect(guide.title).toContain("音声で面接練習");
