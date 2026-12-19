@@ -345,6 +345,7 @@ async function summarizeMockInterview({ role, situation, schoolCharacteristics, 
 }
 
 module.exports = {
+  parseReconciliationReply,
   escapeControlCharsInJsonStrings,
   postJson,
   ROLE_DESCRIPTIONS,
