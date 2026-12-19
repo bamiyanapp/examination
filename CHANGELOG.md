@@ -1,3 +1,10 @@
+# [1.175.0](https://github.com/bamiyanapp/examination/compare/v1.174.1...v1.175.0) (2026-12-19)
+
+
+### Features
+
+* **school-data:** 聖徳学園小学校を、公式で確認できた項目だけで追加する（第2弾） ([#1283](https://github.com/bamiyanapp/examination/issues/1283)) ([7a462d4](https://github.com/bamiyanapp/examination/commit/7a462d46cc304a078490031ee999734272627363)), closes [#1080](https://github.com/bamiyanapp/examination/issues/1080) [#1080](https://github.com/bamiyanapp/examination/issues/1080)
+
 ## [1.174.1](https://github.com/bamiyanapp/examination/compare/v1.174.0...v1.174.1) (2026-12-18)
 
 

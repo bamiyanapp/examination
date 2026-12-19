@@ -1,0 +1,62 @@
+{
+  "id": "shotoku-gakuen-shogakko",
+  "name": "聖徳学園小学校",
+  "aliases": [],
+  "area": "東京都武蔵野市",
+  "basic": {
+    "establishment": null,
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": [
+      {
+        "station": "武蔵境",
+        "line": "JR中央線",
+        "walkMinutes": null,
+        "note": "公式サイトに徒歩3分と徒歩5分の記載が混在。最新の公式案内で要確認"
+      }
+    ],
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "希望者は6年生の9月に内部推薦入試を受験できる",
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2028年度入試",
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": "児童募集要項（2028年度入試）と内部生推薦入試の案内が公式に掲載。募集人員・検定料・日程は要項で要確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://el.shotoku.ed.jp/admission_info/",
+      "retrievedOn": "2026-12-19",
+      "status": "公式で確認",
+      "fields": [
+        "access",
+        "progression",
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%81%96%E5%BE%B3%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1%20%E6%AD%A6%E8%94%B5%E9%87%8E%E5%B8%82"
+}
