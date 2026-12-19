@@ -174,7 +174,10 @@ jobs:
         {"dir":"app/interview-questions","coverage_threshold":30,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/mock-interviews","coverage_threshold":45,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/allowed-emails","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
-        {"dir":"app/family-create","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]}]
+        {"dir":"app/family-create","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/profile-edit","coverage_threshold":20,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js","infra/bot-stack/functions/familyProfile.js","infra/bot-stack/functions/familyProfileApi.js"]},
+        {"dir":"app/line-link","coverage_threshold":20,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js","infra/site-stack/functions/lineLink.js"]},
+        {"dir":"app/education-overview","coverage_threshold":20,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]}]
       enable_e2e_path_selection: true
       # E2Eは、本番のAPIを叩く。AWSアカウントのLambdaの同時実行の上限が10のため、アプリを並列に実行すると、
       # 呼び出しが拒否され（Throttles）、5xxアラームが鳴り、E2Eが不安定になった（examination#1094）。
