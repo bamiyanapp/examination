@@ -8,6 +8,10 @@ on:
     branches:
       - main
   pull_request:
+    # draftを解除（ready_for_review）したときも、CIとマージ用のjobを再実行する。
+    # 種類を指定しないと、opened・synchronize・reopenedだけが起動し、解除では動かない。
+    # 承認（pull_request_review）は、コードが変わらないため、足さない
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: write
