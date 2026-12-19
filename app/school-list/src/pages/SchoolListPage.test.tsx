@@ -113,6 +113,15 @@ describe("SchoolListPage", () => {
     expect(screen.getByRole("link", { name: "A学園公式サイト" })).toHaveAttribute("href", "https://p.example/");
   });
 
+  it("詳細に、その学校についてLINEで質問するリンクを出す（学校名だけを入力済みにする。examination#1311）", async () => {
+    apiResponse = ok({ ranked: false, schools: [school("A学校")] });
+    render(<SchoolListPage />);
+    await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
+    open("A学校");
+    const link = screen.getByRole("link", { name: /この学校についてLINEで質問/ });
+    expect(link).toHaveAttribute("href", `https://line.me/R/oaMessage/@206epxcr/?${encodeURIComponent("A学校について教えてください")}`);
+  });
+
   it("校章の読み込みに失敗したら、頭文字に戻す", async () => {
     apiResponse = ok({ ranked: false, schools: [school("A学校", { emblem: { url: "https://i.example/broken.png", pageUrl: "https://p.example/", credit: "A学園公式サイト" } })] });
     const { container } = render(<SchoolListPage />);
