@@ -15,6 +15,14 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: CloudFrontの5xxアラームを確認する（読み取りのみ）
+      - name: OIDC移行の前提を、読み取りだけで確認する
         run: |
-          aws cloudwatch describe-alarms --alarm-names examination-site-prod-cloudfront-5xx --query "MetricAlarms[].[AlarmName,StateValue,MetricName,Namespace,Threshold,EvaluationPeriods,DatapointsToAlarm,length(AlarmActions)]" --output text
+          echo "== OIDCプロバイダ"
+          aws iam list-open-id-connect-providers --query "OpenIDConnectProviderList[].Arn" --output text || echo "denied-list-oidc"
+          echo "== 呼び出し元"
+          aws sts get-caller-identity --query "[Arn]" --output text | sed -E 's/[0-9]{12}/<ACCOUNT>/g'
+          echo "== ロール（github・oidc・deploy を含むもの）"
+          aws iam list-roles --query "Roles[?contains(RoleName,'github') || contains(RoleName,'oidc') || contains(RoleName,'deploy')].RoleName" --output text || echo "denied-list-roles"
+          echo "== iam:CreateRole の試算（シミュレーション）"
+          ARN=$(aws sts get-caller-identity --query Arn --output text)
+          aws iam simulate-principal-policy --policy-source-arn "$ARN" --action-names iam:CreateRole iam:CreateOpenIDConnectProvider iam:PutRolePolicy iam:AttachRolePolicy --query "EvaluationResults[].[EvalActionName,EvalDecision]" --output text || echo "denied-simulate"
