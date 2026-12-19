@@ -555,8 +555,15 @@ const driftNotice = (suggestions) => {
 // コマンド・会話中の動作は、変えない。AIの1日の上限の対象。入力が空のときだけ、選択肢を返す。
 // 答えたあと、会話の内容と、保存済みの条件・診断の志向に、ずれがあれば、その場で、見直しの提案（選択肢つき）を添える（examination#1210）
 async function handleFreeQuestion({ lineUserId, session, text, linkedEmail, familySlug }) {
+  // 直近の学校選びの結果（上位3校・点数の内訳）も、答えの根拠にする（examination#1318）。取れなければ、結果なしで答える
+  let latestResult = null;
+  try {
+    latestResult = (await getSchoolSelection(familySlug, linkedEmail)).results?.[0] ?? null;
+  } catch (error) {
+    console.error("Failed to load latest school result for free question", error.message);
+  }
   const result = await askFreeQuestion(
-    { text, email: linkedEmail, history: session.freeHistory },
+    { text, email: linkedEmail, history: session.freeHistory, latestResult },
     { schools: loadSchools(), callGemini: (messages) => freeQuestionDeps.callGemini(messages), checkLimit: incrementAndCheckAiApiUsage, dailyLimit: AI_API_DAILY_LIMIT },
   );
   if (!result) return FREE_QUESTION_CHOICES_REPLY;

@@ -131,7 +131,22 @@ function buildSchoolContext(school) {
   ].join("\n");
 }
 
-function buildSystemPrompt({ schools }) {
+// 直近の学校選びの結果（examination#1318）。条件ごとの照合を、AIへ渡す文にする。点数・状況は、結果に残した値だけを使う
+const STATUS_TEXT = { met: "満たす", partial: "一部満たす", unmet: "満たさない", unknown: "未確認" };
+const KIND_TEXT = { must: "必須", want: "希望" };
+function buildResultContext(entry) {
+  const items = (entry.breakdown ?? []).map((b) => {
+    const points = b.kind === "want" && b.status !== "unknown" && typeof b.points === "number" ? ` ${b.points}点` : "";
+    return `${b.label}（${KIND_TEXT[b.kind] ?? "条件"}）: ${STATUS_TEXT[b.status] ?? "未確認"}${points}`;
+  });
+  const score = typeof entry.score === "number" ? `${entry.score}点` : "点数なし";
+  return `  条件との照合（直近の学校選びの結果。${score}）: ${items.join("／") || "照合した項目なし"}`;
+}
+
+// 学校名を出さずに、直近の結果の学校を指す質問か。「この学校」「上位」「おすすめ」「弱み」「比べ」など
+const RESULT_REFERENCE = /(この学校|その学校|上位|おすすめ|オススメ|[1-3１-３]位|一番|結果|弱み|デメリット|心配|比べ|違い|どれ)/;
+
+function buildSystemPrompt({ schools, resultById = new Map() }) {
   const base = [
     "あなたは、小学校受験（お受験）を考える家族を、LINEで支える、親切で落ち着いた相談相手です。",
     "回答は、日本語で、300字程度に収めます（LINEで読みやすい短さ）。箇条書きは、多くても3〜4項目にします。",
@@ -143,9 +158,10 @@ function buildSystemPrompt({ schools }) {
     "- 受験や学校に関係のない話題は、短く受け止めて、受験や学校の話へ戻す。深追いしない",
     "- 住所・氏名・子どもの個人情報は、聞かない。入力に含まれていても、繰り返さない",
     "- 学校どうしを比べるときは、優劣をつけず、データに基づく違いだけを述べる。決めるのは、ご家庭だと伝える",
+    "- 「条件との照合」は、ご家庭の条件に、その学校がどれだけ合うかの、直近の結果。点数や、合う・合わないの話は、これに書かれたことだけを根拠にし、書かれていなければ、「結果にありません」と答える",
   ];
   if (schools.length > 0) {
-    base.push("", "学校のデータ（質問に出てきた学校）:", ...schools.map(buildSchoolContext));
+    base.push("", "学校のデータ（質問に出てきた学校）:", ...schools.flatMap((school) => (resultById.has(school.id) ? [buildSchoolContext(school), buildResultContext(resultById.get(school.id))] : [buildSchoolContext(school)])));
   } else {
     base.push("", "質問に、データのある学校の名前は出ていません。学校についての具体的な事実は、答えず、学校名を教えてもらうか、公式サイトで確認するよう案内してください。");
   }
@@ -176,7 +192,7 @@ function nextHistory(history, question, answer) {
 // 自由な質問に答える。戻り値: { text, ok, history } または null（入力が空）。
 // ok が true のときだけ、往復を、文脈として残す（上限・エラーの文は、残さない）
 // deps: { schools, callGemini(messages), checkLimit(email) → boolean, dailyLimit }
-async function askFreeQuestion({ text, email, history = [] }, { schools, callGemini, checkLimit, dailyLimit }) {
+async function askFreeQuestion({ text, email, history = [], latestResult = null }, { schools, callGemini, checkLimit, dailyLimit }) {
   const question = String(text ?? "").trim().slice(0, MAX_INPUT_CHARS);
   if (question === "") return null;
   const past = normalizeHistory(history);
@@ -184,8 +200,14 @@ async function askFreeQuestion({ text, email, history = [] }, { schools, callGem
     return { text: `本日のAI応答生成の上限（${dailyLimit}回）に達しました。日付が変わってからお試しください。`, ok: false, history: past };
   }
   // 学校は、直近の往復に出た学校も、根拠に含める（「そこは、どう？」のような続きの質問のため）
-  const mentioned = findMentionedSchools([...past.map((turn) => turn.q), question].join("\n"), schools);
-  const messages = [{ role: "system", content: buildSystemPrompt({ schools: mentioned }) }];
+  let mentioned = findMentionedSchools([...past.map((turn) => turn.q), question].join("\n"), schools);
+  // 直近の結果の上位3校と、条件ごとの照合（examination#1318）。学校名が無く、結果を指すことばがあれば、上位3校を対象にする
+  const top3 = Array.isArray(latestResult?.top3) ? latestResult.top3 : [];
+  const resultById = new Map(top3.filter((entry) => entry?.schoolId).map((entry) => [entry.schoolId, entry]));
+  if (mentioned.length === 0 && resultById.size > 0 && RESULT_REFERENCE.test(question)) {
+    mentioned = schools.filter((school) => resultById.has(school.id));
+  }
+  const messages = [{ role: "system", content: buildSystemPrompt({ schools: mentioned, resultById }) }];
   for (const turn of past) messages.push({ role: "user", content: turn.q }, { role: "assistant", content: turn.a });
   messages.push({ role: "user", content: question });
   let reply;
@@ -218,4 +240,4 @@ function looksLikeSchoolQuestion(text, schools) {
 }
 
 module.exports = {
-  looksLikeSchoolQuestion, findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS, MAX_HISTORY_TURNS };
+  looksLikeSchoolQuestion, findMentionedSchools, buildSchoolContext, buildResultContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_INPUT_CHARS, MAX_REPLY_CHARS, MAX_HISTORY_TURNS };

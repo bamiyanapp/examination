@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { looksLikeSchoolQuestion, findMentionedSchools, buildSchoolContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_HISTORY_TURNS, MAX_INPUT_CHARS, MAX_REPLY_CHARS } from "./freeQuestion.js";
+import { looksLikeSchoolQuestion, findMentionedSchools, buildSchoolContext, buildResultContext, buildSystemPrompt, answerFreeQuestion, askFreeQuestion, normalizeHistory, nextHistory, nameVariants, MAX_HISTORY_TURNS, MAX_INPUT_CHARS, MAX_REPLY_CHARS } from "./freeQuestion.js";
 
 // 受験や学校についての、自由な質問（examination#1017。段階1）
 
@@ -228,5 +228,63 @@ describe("学校名の別の呼び名（examination#1201）", () => {
   });
   it("学校名を含む質問は、学校の話題として、質問とみなす（帝京）", () => {
     expect(looksLikeSchoolQuestion("帝京ってどんな感じ？", [school("帝京大学小学校")])).toBe(true);
+  });
+});
+
+
+describe("直近の学校選びの結果を、答えの根拠にする（examination#1318。#834の残り）", () => {
+  const latestResult = {
+    top3: [
+      { schoolId: "seijo", name: "成城学園初等学校", score: 82, breakdown: [{ label: "共学", kind: "must", status: "met" }, { label: "最寄駅から近い", kind: "want", status: "partial", points: 6 }, { label: "スクールバス", kind: "want", status: "unknown", points: null }] },
+      { schoolId: "kunimoto", name: "国本小学校", score: 70, breakdown: [{ label: "共学", kind: "must", status: "unmet" }] },
+    ],
+  };
+  const deps = (reply = "答えです") => {
+    const callGemini = vi.fn(async () => reply);
+    return { callGemini, deps: { schools, callGemini, checkLimit: async () => true, dailyLimit: 20 } };
+  };
+  const systemOf = (callGemini) => callGemini.mock.calls[0][0][0].content;
+
+  it("条件ごとの照合（満たす・一部・未確認と、点数）を、文にする", () => {
+    const text = buildResultContext(latestResult.top3[0]);
+    expect(text).toContain("82点");
+    expect(text).toContain("共学（必須）: 満たす");
+    expect(text).toContain("最寄駅から近い（希望）: 一部満たす 6点");
+    expect(text).toContain("スクールバス（希望）: 未確認");
+  });
+
+  it("学校名が無くても、「この学校」「弱み」のように結果を指せば、上位3校のデータと照合を渡す", async () => {
+    const { callGemini, deps: d } = deps();
+    await askFreeQuestion({ text: "この学校の弱みは？", email: "a@example.com", latestResult }, d);
+    const system = systemOf(callGemini);
+    expect(system).toContain("成城学園初等学校");
+    expect(system).toContain("国本小学校");
+    expect(system).not.toContain("帝京大学小学校");
+    expect(system).toContain("条件との照合（直近の学校選びの結果。82点）");
+  });
+
+  it("学校名があれば、その学校だけを対象にし、上位校に入っていれば、照合も渡す", async () => {
+    const { callGemini, deps: d } = deps();
+    await askFreeQuestion({ text: "成城学園初等学校の通学は？", email: "a@example.com", latestResult }, d);
+    const system = systemOf(callGemini);
+    expect(system).toContain("条件との照合（直近の学校選びの結果。82点）");
+    expect(system).not.toContain("国本小学校");
+  });
+
+  it("結果を指すことばも、学校名も無ければ、結果は渡さない", async () => {
+    const { callGemini, deps: d } = deps();
+    await askFreeQuestion({ text: "面接の前日は、どう過ごす？", email: "a@example.com", latestResult }, d);
+    const system = systemOf(callGemini);
+    expect(system).not.toContain("条件との照合（直近の学校選びの結果");
+    expect(system).toContain("データのある学校の名前は出ていません");
+  });
+
+  it("直近の結果が無い・形が壊れていても、これまでどおり答える", async () => {
+    for (const bad of [null, undefined, {}, { top3: "x" }, { top3: [null, {}] }]) {
+      const { callGemini, deps: d } = deps();
+      const result = await askFreeQuestion({ text: "この学校の弱みは？", email: "a@example.com", latestResult: bad }, d);
+      expect(result.ok).toBe(true);
+      expect(systemOf(callGemini)).not.toContain("条件との照合（直近");
+    }
   });
 });
