@@ -185,6 +185,11 @@ jobs:
       # バンドルサイズの退行検知（examination#705）。frontend_dirは単一値のため、app/topの1つを計測する
       # （app/top/.size-limit.json。現状は約79 kB（gzip）に対して、上限95 kB）。他のアプリへの展開は、dev-standards側のmatrix対応が要る
       enable_bundle_size_check: true
+      # 表示速度・アクセシビリティ等のスコアの計測（examination#705）。frontend_dirは単一値のため、
+      # app/topの1つを計測する（app/top/lighthouserc.json。ビルドした静的な画面をローカルで配信して測る。
+      # ログインが要る画面は測れない）。既定の非ゲーティングのため、しきい値を下回っても警告のみで、
+      # マージはブロックしない。導入時の実測: 表示速度100・アクセシビリティ95・ベストプラクティス92・SEO83
+      enable_lighthouse_ci: true
       enable_text_lint: true
       text_lint_paths: "docs/*.md\nREADME.md\nCLAUDE.md\n.claude/skills/**/*.md"
       # examination#414（examination#404の子Issue）。frontend-e2e-testジョブは
