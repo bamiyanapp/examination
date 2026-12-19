@@ -3,7 +3,7 @@
 // Service Worker（public/sw-config.js）とLambda@Edge（checkAuth.js）は、ビルド時の環境変数を使えず、
 // apiBase.tsの既定値を直接参照できない。そのため、写しが一致していることを、このテストが見張る。
 import { describe, expect, it } from "vitest";
-import { API_BASE_URL } from "./components/apiBase";
+import { API_BASE_URL, normalizeApiBaseUrl } from "./components/apiBase";
 import swConfig from "../public/sw-config.js?raw";
 import checkAuth from "../../../infra/site-stack/functions/checkAuth.js?raw";
 
@@ -20,6 +20,18 @@ describe("バックエンドAPIのホスト名の整合（examination#700）", (
     const match = swConfig.match(/apiHostnames:\s*\[([^\]]*)\]/);
     expect(match, "sw-config.jsに apiHostnames が見つからない").not.toBeNull();
     expect(match?.[1]).toContain(`"${baseHost}"`);
+  });
+
+  it("上書き値の前後の空白と末尾スラッシュを取り除き、空なら既定値を使う", () => {
+    expect(normalizeApiBaseUrl(" https://example.execute-api.us-east-1.amazonaws.com/ ")).toBe(
+      "https://example.execute-api.us-east-1.amazonaws.com",
+    );
+    expect(normalizeApiBaseUrl("https://example.execute-api.us-east-1.amazonaws.com///")).toBe(
+      "https://example.execute-api.us-east-1.amazonaws.com",
+    );
+    expect(normalizeApiBaseUrl(undefined)).toBe(API_BASE_URL);
+    expect(normalizeApiBaseUrl("  ")).toBe(API_BASE_URL);
+    expect(normalizeApiBaseUrl("///")).toBe(API_BASE_URL);
   });
 
   it("Lambda@Edge（checkAuth.js）の BOT_API_HOSTNAME が、同じホスト名である", () => {
