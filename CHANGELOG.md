@@ -1,3 +1,10 @@
+## [1.183.1](https://github.com/bamiyanapp/examination/compare/v1.183.0...v1.183.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **interview:** 評価workflowが、parseReconciliationReplyを使えず失敗する不具合を直す ([#1329](https://github.com/bamiyanapp/examination/issues/1329)) ([987f0d8](https://github.com/bamiyanapp/examination/commit/987f0d843327e396afdd0006469b4992112d6b5c)), closes [#820](https://github.com/bamiyanapp/examination/issues/820)
+
 # [1.183.0](https://github.com/bamiyanapp/examination/compare/v1.182.0...v1.183.0) (2026-12-19)
 
 
