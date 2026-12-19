@@ -1,0 +1,19 @@
+name: tmp-school-probe-3
+on:
+  push:
+    branches: [claude/school-probe-r3-1797681962]
+    paths: [".github/workflows/tmp-school-probe-3.yml", "tmp-school-probe-3/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tmp-school-probe-3/probe.mjs
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY || secrets.GEMINI_API_KEY }}
