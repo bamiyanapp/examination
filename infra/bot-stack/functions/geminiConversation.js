@@ -272,7 +272,9 @@ function buildKnowledgeGuide(role) {
 // 判定させる。別のGemini呼び出しを新設すると1日あたりのAI API上限
 // （aiApiLimit.js）を追加消費してしまうため、既存のサマリー生成と統合し
 // 呼び出し回数を増やさない
-function buildSummaryPrompt({ role, situation, schoolCharacteristics, history, existingQuestions }) {
+// includeKnowledgeは、面接ノウハウを入れた場合と入れない場合を比べる評価（examination#820）のために持つ。
+// 通常の呼び出しは、省略（常にtrue）
+function buildSummaryPrompt({ role, situation, schoolCharacteristics, history, existingQuestions, includeKnowledge = true }) {
   const roleDescription = ROLE_DESCRIPTIONS[role] || role;
   const transcript = (history || [])
     .map((message) => `${message.role === "user" ? "回答者" : "面接官"}: ${message.content}`)
@@ -289,7 +291,7 @@ function buildSummaryPrompt({ role, situation, schoolCharacteristics, history, e
     "この会話を振り返り、模擬面接の記録として「よかった点」「改善が必要な点」「次回までのアクション」の" +
     "3項目で日本語のサマリーを作成してください。各項目は「・」で始まる箇条書きで、実際の発言内容に" +
     "具体的に触れながらまとめてください。\n\n" +
-    buildKnowledgeGuide(role) +
+    (includeKnowledge ? buildKnowledgeGuide(role) : "") +
     "あわせて、この会話で実際にやり取りされた質問と回答のペアを抽出し、それぞれについて次を行ってください。\n" +
     "1. 下記の「既存の質問一覧」の中に同じ話題の質問が無いか確認する（あればそのidをmatchedQuestionIdとする。無ければnull）\n" +
     "2. 回答者の回答をもとに、より良い模範解答と、その回答が面接官にどう評価されるか（面接官への印象）を生成する\n" +

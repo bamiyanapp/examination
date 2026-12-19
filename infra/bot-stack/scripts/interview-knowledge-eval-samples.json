@@ -1,0 +1,118 @@
+{
+  "note": "架空の模擬回答（実在の個人・園・学校を含まない）。docs/public-repo-no-pii-pattern.md",
+  "samples": [
+    {
+      "id": "son-1",
+      "role": "本人",
+      "situation": "本人面接の練習",
+      "schoolCharacteristics": "自分で考えて行動する力を大切にする学校",
+      "expectedNg": [],
+      "history": [
+        {
+          "role": "assistant",
+          "content": "お名前と、通っている園の名前を教えてください。"
+        },
+        {
+          "role": "user",
+          "content": "ひろとです。さくら幼稚園に行っています。"
+        },
+        {
+          "role": "assistant",
+          "content": "園では、どんな遊びが好きですか。"
+        },
+        {
+          "role": "user",
+          "content": "えっと、ブロックです。"
+        },
+        {
+          "role": "assistant",
+          "content": "ブロックで、何を作りますか。"
+        },
+        {
+          "role": "user",
+          "content": "……わかりません。"
+        },
+        {
+          "role": "assistant",
+          "content": "お友達とけんかをしたとき、どうしますか。"
+        },
+        {
+          "role": "user",
+          "content": "先生に言います。それから、ごめんねって言います。"
+        }
+      ]
+    },
+    {
+      "id": "father-1",
+      "role": "父",
+      "situation": "保護者面接（父）の練習",
+      "schoolCharacteristics": "家庭と学校が協力して子どもを育てることを重んじる",
+      "expectedNg": [
+        "他校",
+        "他の学校"
+      ],
+      "history": [
+        {
+          "role": "assistant",
+          "content": "本校を志望された理由を教えてください。"
+        },
+        {
+          "role": "user",
+          "content": "他の学校は、勉強ばかりで子どもが疲れそうなので、こちらを選びました。"
+        },
+        {
+          "role": "assistant",
+          "content": "お子さんには、どんな力を伸ばしてほしいですか。"
+        },
+        {
+          "role": "user",
+          "content": "人の気持ちが分かる子になってほしいです。"
+        },
+        {
+          "role": "assistant",
+          "content": "家庭では、どんな関わりを大切にしていますか。"
+        },
+        {
+          "role": "user",
+          "content": "私は仕事が忙しいので、育児は妻に任せています。休日は一緒に出かけます。"
+        }
+      ]
+    },
+    {
+      "id": "mother-1",
+      "role": "母",
+      "situation": "保護者面接（母）の練習",
+      "schoolCharacteristics": "自主性と思いやりを育てる",
+      "expectedNg": [
+        "通学",
+        "遠"
+      ],
+      "history": [
+        {
+          "role": "assistant",
+          "content": "通学についてのお考えを聞かせてください。"
+        },
+        {
+          "role": "user",
+          "content": "自宅から少し遠いので、毎日の通学が心配ですが、車で送ることも考えています。"
+        },
+        {
+          "role": "assistant",
+          "content": "お子さんの長所を教えてください。"
+        },
+        {
+          "role": "user",
+          "content": "好奇心が強いところです。図鑑を見て、虫を探すのが好きです。"
+        },
+        {
+          "role": "assistant",
+          "content": "お子さんが、お友達とトラブルになったとき、どう対応しますか。"
+        },
+        {
+          "role": "user",
+          "content": "うちの子は、あまりトラブルになりません。もしあれば、私が相手の保護者に話します。"
+        }
+      ]
+    }
+  ]
+}
