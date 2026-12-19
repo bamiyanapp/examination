@@ -94,6 +94,7 @@
 | アラーム名の末尾 | 見出し | 主な原因 | 主な対応 |
 | --- | --- | --- | --- |
 | `-httpapi-5xx` | APIの5xx | Lambdaの同時実行の上限（10）の超過 | 数分後に、もう一度操作する。続くなら、Issue #1099 |
+| `-cloudfront-5xx` | サイトの配信の5xx | checkAuth（ログイン判定、Lambda@Edge）の実行時のエラー | サイトを開き直す。続くなら、Issue #652 |
 | `-lineWebhook-logged-errors` | LINE Webhookのログのエラー | AI・返信の失敗が、15分に3件以上 | もう一度送る。続くなら、AIの上限とキーを確認する |
 | `-opsAlertToLine-errors` | エラー通知のLINE送信の失敗 | 管理者のメールが、LINE未連携 | 「LINE連携」で連携する |
 | `-<関数名>-errors` | Lambda関数の例外 | 入力・外部サービスの失敗 | 時刻とアラーム名を、Claudeに伝える |
