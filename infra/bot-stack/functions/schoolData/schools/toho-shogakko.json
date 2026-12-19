@@ -1,0 +1,55 @@
+{
+  "id": "toho-shogakko",
+  "name": "桐朋小学校",
+  "aliases": [],
+  "area": "東京都調布市",
+  "basic": {
+    "establishment": null,
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "（本学園幼稚園からの進学者約26名を含む）。募集人員の数は、募集要項で要確認",
+    "fee": 25000,
+    "exams": [
+      "行動観察"
+    ],
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": "受験料25,000円。第1次考査のみで、作業・言語・数量・行動における考査。出願サイトの登録は9月25日から。通学は、60分以内（各駅停車で乗車時間は40分程度まで）。考査日時は、10月末日に学校のサイトで発表"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://shogakko.toho.ac.jp/exam/exam_outline",
+      "retrievedOn": "2026-12-19",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%A1%90%E6%9C%8B%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}
