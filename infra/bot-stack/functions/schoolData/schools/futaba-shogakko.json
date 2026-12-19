@@ -1,0 +1,61 @@
+{
+  "id": "futaba-shogakko",
+  "name": "雙葉小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": "私立",
+    "coeducation": "女子校",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "女子約40名",
+    "fee": 25000,
+    "exams": null,
+    "parentInterview": true,
+    "competition": null,
+    "schedule": null,
+    "note": "面接は、保護者お二人と本人。通学は、徒歩を含めて60分以内が入学の条件。出願はインターネット出願サイトと願書の提出。考査は11月1日〜3日（1日は、お子様のみの考査。2日・3日のいずれか指定された日に面接）。受験料は25,000円"
+  },
+  "cost": {
+    "annualTotal": null,
+    "year": null,
+    "items": null,
+    "note": "入学金270,000円（入学時）。授業料 年544,800円・施設維持費 年284,400円・後援会費 年72,000円・学年費等 年約67,000円・積立金 年約66,000円・給食費 年約127,000円と記載。合計の年額は、含める費目の範囲を決められないため、算出していない"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.futabagakuen-jh.ed.jp/primary/admissions/info/",
+      "retrievedOn": "2026-12-19",
+      "status": "公式で確認",
+      "fields": [
+        "basic",
+        "admission",
+        "cost"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E9%9B%99%E8%91%89%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

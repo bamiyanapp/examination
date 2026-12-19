@@ -1,0 +1,53 @@
+{
+  "id": "shirayuri-gakuen-shogakko",
+  "name": "白百合学園小学校",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": null,
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": null,
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": null,
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": "公式に「2027年度 新一年生募集について」のページがある。よくある質問に、募集は年度により異なり、12月になったら問い合わせるよう案内がある。募集人員・日程は、募集要項で要確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.shirayuri-e.ed.jp/examinee/requirements/",
+      "retrievedOn": "2026-12-19",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E7%99%BE%E5%90%88%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1"
+}

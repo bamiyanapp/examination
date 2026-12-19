@@ -1,0 +1,62 @@
+{
+  "id": "keio-yokohama-shotobu",
+  "name": "慶應義塾横浜初等部",
+  "aliases": [],
+  "area": null,
+  "basic": {
+    "establishment": null,
+    "coeducation": null,
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "初等部の卒業生は、部長の推薦により湘南藤沢中・高等部に進学する",
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "108名（男子66名・女子42名）",
+    "fee": null,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": null,
+    "note": "入学定員は108名（3学級。1学級あたり男子22名・女子14名）。初等部の卒業生は、部長の推薦により湘南藤沢中・高等部に進学（公式の案内）。日程・検定料は、募集要項で要確認"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://www.yokohama-e.keio.ac.jp/admission/index.html",
+      "retrievedOn": "2026-12-19",
+      "status": "公式で確認",
+      "fields": [
+        "admission"
+      ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.yokohama-e.keio.ac.jp/school/integrated.html",
+      "retrievedOn": "2026-12-19",
+      "status": "公式で確認",
+      "fields": [
+        "progression"
+      ]
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%85%B6%E6%87%89%E7%BE%A9%E5%A1%BE%E6%A8%AA%E6%B5%9C%E5%88%9D%E7%AD%89%E9%83%A8"
+}
