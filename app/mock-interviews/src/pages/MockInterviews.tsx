@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "../components/apiBase.ts";
+import SuggestQuestions from "../components/SuggestQuestions.tsx";
 
 interface Summary {
   sessionId: string;
@@ -73,12 +74,19 @@ export default function MockInterviews() {
   const [errorMessage, setErrorMessage] = useState("");
   const [refreshError, setRefreshError] = useState("");
   const [summaries, setSummaries] = useState<Summary[]>(cachedSummaries || []);
+  // ページを開いたときのトークンを、想定問答の案の生成・登録でも使い回す
+  // （/_voice-tokenの発行回数には上限があるため、操作のたびに発行しない）
+  const tokenRef = useRef<string | null>(null);
+  const getToken = useCallback(async () => {
+    if (!tokenRef.current) tokenRef.current = await issueVoiceToken();
+    return tokenRef.current;
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const token = await issueVoiceToken();
+        const token = await getToken();
         const fetched = await fetchSummaries(token);
         if (!cancelled) {
           setSummaries(fetched);
@@ -106,7 +114,7 @@ export default function MockInterviews() {
     };
     // cachedSummariesはマウント時のuseState初期化子で1度だけ読み込んだ値で、
     // その後setterを呼ばないため参照が変わらず、依存に加えても再実行は起きない
-  }, [cachedSummaries]);
+  }, [cachedSummaries, getToken]);
 
   return (
     <main className="container py-5" style={{ maxWidth: "42rem" }}>
@@ -161,6 +169,7 @@ export default function MockInterviews() {
                         <dd>{formatCreatedAt(s.createdAt)}</dd>
                       </dl>
                       <p className="mt-2 mb-0" style={{ whiteSpace: "pre-wrap" }}>{s.summary}</p>
+                      <SuggestQuestions sessionId={s.sessionId} getToken={getToken} />
                     </div>
                   </article>
                 ))}
