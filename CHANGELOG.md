@@ -1,3 +1,10 @@
+# [1.179.0](https://github.com/bamiyanapp/examination/compare/v1.178.0...v1.179.0) (2026-12-19)
+
+
+### Features
+
+* **school-list:** 学校の詳細から、その学校についてLINEで質問できるリンクを足す ([#1312](https://github.com/bamiyanapp/examination/issues/1312)) ([15976c6](https://github.com/bamiyanapp/examination/commit/15976c6f6276bffca5761d42b9a8c1709291fd69)), closes [#1017](https://github.com/bamiyanapp/examination/issues/1017) [#1311](https://github.com/bamiyanapp/examination/issues/1311)
+
 # [1.178.0](https://github.com/bamiyanapp/examination/compare/v1.177.0...v1.178.0) (2026-12-19)
 
 
