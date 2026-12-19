@@ -81,3 +81,4 @@ jscpd-report/
 
 # axeによるアクセシビリティ検査の結果（E2E。examination#1263）
 e2e-axe-results/
+.lighthouseci/
