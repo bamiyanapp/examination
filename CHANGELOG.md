@@ -1,3 +1,10 @@
+## [1.183.2](https://github.com/bamiyanapp/examination/compare/v1.183.1...v1.183.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ci:** PWA起動の診断workflowが、us-east-1以外のログを見つけられない不具合を直す（[#175](https://github.com/bamiyanapp/examination/issues/175)） ([42dfe7b](https://github.com/bamiyanapp/examination/commit/42dfe7b131415880b1ad7cf9a36bd695cc4e7f80))
+
 ## [1.183.1](https://github.com/bamiyanapp/examination/compare/v1.183.0...v1.183.1) (2026-12-19)
 
 
