@@ -1,3 +1,10 @@
+# [1.176.0](https://github.com/bamiyanapp/examination/compare/v1.175.0...v1.176.0) (2026-12-19)
+
+
+### Features
+
+* **ops:** CloudFrontの5xxを検知するアラームを足す（checkAuthの実行時の失敗）（[#652](https://github.com/bamiyanapp/examination/issues/652)） ([#1298](https://github.com/bamiyanapp/examination/issues/1298)) ([b08d057](https://github.com/bamiyanapp/examination/commit/b08d0572011c7af7693d02fa10ab7d4c9d81d2a1))
+
 # [1.175.0](https://github.com/bamiyanapp/examination/compare/v1.174.1...v1.175.0) (2026-12-19)
 
 
