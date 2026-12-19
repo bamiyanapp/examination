@@ -127,6 +127,8 @@ jobs:
       # SBOM（CycloneDX）を投稿する（examination#602）。gating・auto_closeは
       # 本Issueのスコープ外（別途要否を判断する）
       enable_dependency_risk_summary: true
+      # 適用リスクHigh（破壊的依存更新等）は自動マージせず手動確認を残す（自動マージ方針。examination#1255）
+      enable_dependency_risk_gating: true
       # docs/・CLAUDE.md・.claude/skills/配下のMarkdown文章をtextlintで
       # チェックする（examination#477・#615）。dev-standards共有設定をそのまま使えると
       # 判断済み（examination#477）。固有名詞「小学校受験対策」のmax-kanji-continuous-len
@@ -237,11 +239,16 @@ jobs:
   # merge jobは実行されない。このgate jobが、ciとstylelintの完了を待ってから、
   # reusable-ci.ymlのmerge jobと同じ判定方式（skippedは許容、failure・cancelledは
   # 拒否）でPRをsquash mergeする
+  # 自前のgate（マージ）job。draftのPR・`risk: high` ラベルのPRは、マージしない（skipする。失敗にはしない）。
+  # 手動確認を残すため。対象は、自動マージ方針（workflow変更・インフラ/IAM・認証/認可・CSP本番切替・DB移行・破壊的依存更新。
+  # examination#1255）。該当するPRには、`risk: high` を付けるか、draftのままにする
   merge:
     needs: [ci, stylelint]
     if: |
       always() &&
       github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false &&
+      !contains(github.event.pull_request.labels.*.name, 'risk: high') &&
       !contains(fromJSON('["failure", "cancelled"]'), needs.ci.result) &&
       !contains(fromJSON('["failure", "cancelled"]'), needs.stylelint.result)
     runs-on: ubuntu-latest
