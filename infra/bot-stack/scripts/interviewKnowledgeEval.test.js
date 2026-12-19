@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import fs from "node:fs";
 import { splitSections, countQuotes, analyzeSummary, renderReport } from "./interviewKnowledgeEval.js";
 import { buildSummaryPrompt, ROLE_DESCRIPTIONS } from "../functions/geminiConversation.js";
-import { SAMPLES_FILE } from "./evaluate-interview-knowledge.js";
+import { SAMPLES_FILE, summarize } from "./evaluate-interview-knowledge.js";
 
 // 面接ノウハウの効果の比較（examination#820）
 
@@ -117,5 +117,30 @@ describe("架空の模擬回答（samples）", () => {
   it("メールアドレス・電話番号・URLを含まない（実在の個人情報を入れない）", () => {
     const text = JSON.stringify(samples);
     expect(text).not.toMatch(/@|https?:|\d{2,4}-\d{2,4}-\d{3,4}/);
+  });
+});
+
+describe("summarize（AIの呼び出しを差し替えて、実行スクリプトの流れを確かめる）", () => {
+  const sample = {
+    role: "母",
+    situation: "保護者面接の練習",
+    schoolCharacteristics: "自主性を育てる",
+    history: [
+      { role: "assistant", content: "通学についてのお考えを聞かせてください。" },
+      { role: "user", content: "自宅から少し遠いです。" },
+    ],
+    expectedNg: ["通学"],
+  };
+  const reply = JSON.stringify({ summary: "・よかった点\n・素直に答えた\n・改善が必要な点\n・通学の遠さに触れた", questions: [] });
+
+  it("あり・なしで、プロンプトを切り替え、返答のsummaryを集計する", async () => {
+    const callAi = vi.fn().mockResolvedValue(reply);
+    const withKnowledge = await summarize(sample, true, callAi);
+    const withoutKnowledge = await summarize(sample, false, callAi);
+    expect(callAi.mock.calls[0][0][0].content).toContain("【面接ノウハウ】");
+    expect(callAi.mock.calls[1][0][0].content).not.toContain("【面接ノウハウ】");
+    expect(withKnowledge.summary).toContain("よかった点");
+    expect(withKnowledge.analysis).toMatchObject({ goodCount: 1, improveCount: 1, ngCaught: true });
+    expect(withoutKnowledge.analysis.ngCaught).toBe(true);
   });
 });

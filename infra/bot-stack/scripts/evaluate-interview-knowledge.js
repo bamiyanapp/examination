@@ -11,7 +11,8 @@ const { analyzeSummary, renderReport } = require("./interviewKnowledgeEval");
 
 const SAMPLES_FILE = path.resolve(__dirname, "interview-knowledge-eval-samples.json");
 
-async function summarize(sample, includeKnowledge) {
+// callAiは、テストで差し替えるために、引数で受け取れるようにしている
+async function summarize(sample, includeKnowledge, callAi = callGemini) {
   const prompt = buildSummaryPrompt({
     role: sample.role,
     situation: sample.situation,
@@ -20,7 +21,7 @@ async function summarize(sample, includeKnowledge) {
     existingQuestions: [],
     includeKnowledge,
   });
-  const raw = await callGemini([{ role: "user", content: prompt }]);
+  const raw = await callAi([{ role: "user", content: prompt }]);
   const { summary } = parseReconciliationReply(raw);
   return { summary, analysis: analyzeSummary(summary, { expectedNg: sample.expectedNg }) };
 }
