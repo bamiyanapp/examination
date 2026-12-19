@@ -69,7 +69,7 @@ export default function LineLink() {
             LINE公式アカウントを開く
           </a>
           <div className="my-2 d-flex justify-content-center">
-            <QRCodeSVG value={LINE_BOT_URL} size={160} />
+            <QRCodeSVG value={LINE_BOT_URL} size={160} title="LINE公式アカウントを友だち追加するためのQRコード" />
           </div>
         </div>
       </div>

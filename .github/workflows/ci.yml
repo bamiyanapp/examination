@@ -168,13 +168,18 @@ jobs:
       # examination#465（80%目標のラチェット引き上げ）。push-to-main run #48778776742 の実測値（4指標のうち、最小のもの）に、
       # 約15ポイントのマージンを取って引き上げた: top 45（実測の最小 64.3%）・interview-questions 30（49.0%）・
       # mock-interviews 45（60.6%）・allowed-emails 40（57.4%）。voice-practice 40（54.9%）・family-create 40（58.5%）は、据え置き
+      # examination#706: 新しく足した3アプリ（profile-edit・line-link・education-overview）は、初回のCIの実測値（分岐）に、約10ポイントのマージンを取った。
+      # 実測の分岐: profile-edit 20.7%・line-link 20.7%・education-overview 14.9%（静的なページのため、低い）。#465 の方針で、引き上げていく
       e2e_packages: >-
         [{"dir":"app/top","coverage_threshold":45,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/voice-practice","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js","infra/bot-stack/functions/voiceChat*.js","infra/bot-stack/functions/aiApiLimit.js","infra/bot-stack/functions/aiClient*.js"]},
         {"dir":"app/interview-questions","coverage_threshold":30,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/mock-interviews","coverage_threshold":45,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
         {"dir":"app/allowed-emails","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
-        {"dir":"app/family-create","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]}]
+        {"dir":"app/family-create","coverage_threshold":40,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]},
+        {"dir":"app/profile-edit","coverage_threshold":10,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js","infra/bot-stack/functions/familyProfile.js","infra/bot-stack/functions/familyProfileApi.js"]},
+        {"dir":"app/line-link","coverage_threshold":10,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js","infra/site-stack/functions/lineLink.js"]},
+        {"dir":"app/education-overview","coverage_threshold":5,"paths":["app-shared/**","dev-standards","infra/site-stack/functions/checkAuth.js"]}]
       enable_e2e_path_selection: true
       # E2Eは、本番のAPIを叩く。AWSアカウントのLambdaの同時実行の上限が10のため、アプリを並列に実行すると、
       # 呼び出しが拒否され（Throttles）、5xxアラームが鳴り、E2Eが不安定になった（examination#1094）。

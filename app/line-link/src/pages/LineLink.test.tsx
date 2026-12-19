@@ -20,6 +20,12 @@ describe("LineLink", () => {
     expect(document.querySelector("svg")).not.toBeNull();
   });
 
+  it("QRコードのSVGに、代替テキスト（title）がある（axeのsvg-img-alt。examination#706）", () => {
+    render(<LineLink />);
+
+    expect(document.querySelector("svg title")?.textContent).toBe("LINE公式アカウントを友だち追加するためのQRコード");
+  });
+
   it("issues a code and shows it as a copyable snippet on success (examination#155)", async () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
