@@ -1,3 +1,10 @@
+# [1.182.0](https://github.com/bamiyanapp/examination/compare/v1.181.1...v1.182.0) (2026-12-19)
+
+
+### Features
+
+* **mock-interviews:** 模擬面接記録から、次の想定問答の案をAIで作り、確認して登録する ([#1324](https://github.com/bamiyanapp/examination/issues/1324)) ([9314dfe](https://github.com/bamiyanapp/examination/commit/9314dfe517b29f5d30e2cc2f581c53ac30c8662e)), closes [#645](https://github.com/bamiyanapp/examination/issues/645)
+
 ## [1.181.1](https://github.com/bamiyanapp/examination/compare/v1.181.0...v1.181.1) (2026-12-19)
 
 
