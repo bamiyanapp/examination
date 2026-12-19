@@ -1,3 +1,10 @@
+# [1.178.0](https://github.com/bamiyanapp/examination/compare/v1.177.0...v1.178.0) (2026-12-19)
+
+
+### Features
+
+* **school-data:** 第2弾までに追加した7校に、place_idと、取得できた4校に校章を足す ([#1310](https://github.com/bamiyanapp/examination/issues/1310)) ([a54570a](https://github.com/bamiyanapp/examination/commit/a54570a85708be7e39172b71942bfd63451f2993)), closes [#1080](https://github.com/bamiyanapp/examination/issues/1080)
+
 # [1.177.0](https://github.com/bamiyanapp/examination/compare/v1.176.1...v1.177.0) (2026-12-19)
 
 
