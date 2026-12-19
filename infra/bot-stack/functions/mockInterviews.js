@@ -2,7 +2,7 @@
 
 const { collectItems } = require("./ddbPages");
 const crypto = require("crypto");
-const { DynamoDBClient, PutItemCommand, QueryCommand } = require("@aws-sdk/client-dynamodb");
+const { DynamoDBClient, GetItemCommand, PutItemCommand, QueryCommand } = require("@aws-sdk/client-dynamodb");
 
 const MOCK_INTERVIEWS_TABLE = "examination-mock-interviews";
 
@@ -62,4 +62,15 @@ async function listMockInterviewSummaries(familySlug) {
   return items.map(toSummary);
 }
 
-module.exports = { hasMeaningfulContent, saveMockInterviewSummary, listMockInterviewSummaries };
+// 記録を1件取得する（想定問答の案の生成、examination#645）。見つからなければnull
+async function getMockInterviewSummary(familySlug, sessionId) {
+  const result = await ddb.send(
+    new GetItemCommand({
+      TableName: MOCK_INTERVIEWS_TABLE,
+      Key: { familySlug: { S: familySlug }, sessionId: { S: sessionId } },
+    })
+  );
+  return result.Item ? toSummary(result.Item) : null;
+}
+
+module.exports = { hasMeaningfulContent, saveMockInterviewSummary, listMockInterviewSummaries, getMockInterviewSummary };

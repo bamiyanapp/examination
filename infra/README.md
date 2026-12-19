@@ -223,6 +223,7 @@ LINE botはLINEアカウント自体に閲覧許可の概念を持たない（�
 
 - API: `bot-stack`の`GET /mock-interviews`（`functions/mockInterviewsApi.js`、`mockInterviews.js`の`listMockInterviewSummaries`）が familySlug配下の全件を`ScanIndexForward: false`で新しい順に返す。認証は想定問答の閲覧画面と同じ短期トークン方式（`/_voice-token`）
 - 画面: 役割・状況（シチュエーション）・志望先の特色・記録日時・サマリー本文をカード形式で表示する。記録が0件の場合は空状態メッセージを表示する
+- 次の想定問答の案（[Issue #645](https://github.com/bamiyanapp/examination/issues/645)）: 各記録の「次の想定問答の案を作る」で、AIが最大3件の案（質問と回答のたたき台）を出す。案は画面で編集でき、「想定問答に登録」を押したものだけを登録する。自動では登録しない。API は`POST /mock-interviews/suggest-questions`（`functions/suggestQuestionsApi.js`、`suggestQuestions.js`）。AIへ送るのは、記録のサマリー・状況・志望先の特色・登録済みの質問の文だけで、登録済みと同じ質問は案から除く。1日のAI利用の上限は、音声練習・LINEと共通にする
 
 ## プロフィール編集（[Issue #125](https://github.com/bamiyanapp/examination/issues/125)、[Issue #135](https://github.com/bamiyanapp/examination/issues/135)）
 

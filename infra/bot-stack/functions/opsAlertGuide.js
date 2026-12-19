@@ -9,6 +9,7 @@ const FUNCTION_LABELS = {
   voiceChat: "音声で面接練習",
   interviewQuestions: "想定問答",
   mockInterviewsApi: "模擬面接記録",
+  suggestQuestionsApi: "想定問答の案の生成",
   schoolSelectionApi: "小学校選び（条件・おすすめ）",
   schoolCommuteEstimateApi: "通学時間の概算",
   schoolListApi: "学校情報一覧",
