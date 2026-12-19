@@ -1,3 +1,10 @@
+## [1.176.1](https://github.com/bamiyanapp/examination/compare/v1.176.0...v1.176.1) (2026-12-19)
+
+
+### Performance Improvements
+
+* **pwa:** ページ移動を、保存済みHTMLの先出し（stale-while-revalidate）にする ([#1305](https://github.com/bamiyanapp/examination/issues/1305)) ([ae73433](https://github.com/bamiyanapp/examination/commit/ae7343301419d253880f451bd18914bd2082ee0b)), closes [#175](https://github.com/bamiyanapp/examination/issues/175)
+
 # [1.176.0](https://github.com/bamiyanapp/examination/compare/v1.175.0...v1.176.0) (2026-12-19)
 
 
