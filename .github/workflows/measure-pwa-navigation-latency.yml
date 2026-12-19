@@ -65,7 +65,9 @@ jobs:
           FOUND_ANY=false
 
           for REGION in $REGIONS; do
-            LOG_GROUP="/aws/lambda/${REGION}.examination-site-prod-checkAuth"
+            # Lambda@Edgeのロググループ名の先頭は、「関数を作ったリージョン」（us-east-1）で固定。
+            # 実行されたリージョンごとに、同じ名前のグループが、そのリージョンのCloudWatch Logsにできる（examination#175）
+            LOG_GROUP="/aws/lambda/us-east-1.examination-site-prod-checkAuth"
             EXISTS=$(aws logs describe-log-groups --region "$REGION" \
               --log-group-name-prefix "$LOG_GROUP" \
               --query "logGroups[?logGroupName=='${LOG_GROUP}'].logGroupName" --output text 2>/dev/null || true)
