@@ -1,0 +1,66 @@
+{
+  "id": "toho-gakuen-shogakko",
+  "name": "桐朋学園小学校",
+  "aliases": [
+    "桐朋学園",
+    "桐朋国立"
+  ],
+  "area": null,
+  "basic": {
+    "establishment": null,
+    "coeducation": "共学",
+    "religion": null
+  },
+  "philosophy": {
+    "summary": null,
+    "tags": null
+  },
+  "access": {
+    "stations": null,
+    "schoolBus": null
+  },
+  "life": {
+    "afterSchool": null,
+    "lunch": null,
+    "uniform": null
+  },
+  "progression": {
+    "internalRate": null,
+    "internalRateScope": null,
+    "attitude": "卒業した児童について、男子は桐朋中学校、女子は桐朋女子中学校への記載が、募集要項の「その他」にある。条件は要項で要確認",
+    "juniorHighExamSupport": null,
+    "note": null
+  },
+  "admission": {
+    "year": "2027年度入学",
+    "capacity": "第1学年 男女合わせて68名",
+    "fee": 25000,
+    "exams": null,
+    "parentInterview": null,
+    "competition": null,
+    "schedule": "出願期間は10月1日（木）0:00〜10月3日（土）23:59",
+    "note": "通学条件は、自宅まで60分程度で、駅から徒歩15分（国立駅・谷保駅）を目安とする。出願はインターネット出願（受験料25,000円）。考査の内容・日程は、要項・案内で要確認"
+  },
+  "cost": {
+    "annualTotal": 804400,
+    "year": "2027年度（募集要項）",
+    "items": "授業料 月額43,200円・教育環境整備費 月額16,350円・児童諸費 月額3,500円（各12か月）・教材費 年35,000円・PTA会費 年12,800円",
+    "note": "入学金300,000円（入学時のみ）・口座振替手数料・制服・学用品は含めない"
+  },
+  "sources": [
+    {
+      "type": "web",
+      "url": "https://tohogakuen-e.ed.jp/wp2025/wp-content/uploads/2026/05/7e353074bc1b919c0ef1832ef0a52071.pdf",
+      "retrievedOn": "2026-12-19",
+      "status": "公式で確認",
+      "fields": [
+        "basic",
+        "progression",
+        "admission",
+        "cost"
+      ]
+    }
+  ],
+  "placeId": "ChIJj4wj-vXjGGARjfG5o4uJL0U",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%A1%90%E6%9C%8B%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJj4wj-vXjGGARjfG5o4uJL0U"
+}
