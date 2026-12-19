@@ -1,3 +1,10 @@
+# [1.181.0](https://github.com/bamiyanapp/examination/compare/v1.180.0...v1.181.0) (2026-12-19)
+
+
+### Features
+
+* **line-bot:** 学校についての質問に、直近の学校選びの結果（上位3校・点数の内訳）も、根拠として渡す ([#1319](https://github.com/bamiyanapp/examination/issues/1319)) ([f2ebc37](https://github.com/bamiyanapp/examination/commit/f2ebc37ab3dde7e4521f8c062ec1e6ff6ee7a7ac)), closes [#1318](https://github.com/bamiyanapp/examination/issues/1318) [#834](https://github.com/bamiyanapp/examination/issues/834) [#1017](https://github.com/bamiyanapp/examination/issues/1017)
+
 # [1.180.0](https://github.com/bamiyanapp/examination/compare/v1.179.0...v1.180.0) (2026-12-19)
 
 
