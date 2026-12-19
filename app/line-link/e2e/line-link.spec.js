@@ -36,5 +36,7 @@ test("axeでアクセシビリティの新しい違反が無い", async ({ page,
   await loginAsE2ETestUser(context);
   await page.goto(PAGE_PATH);
   await expect(page.getByRole("heading", { name: "LINE連携" })).toBeVisible();
-  await runAxeCheck(page, testInfo, "line-link", { AxeBuilder, knownViolationIds: [] });
+  // svg-img-alt: QRコードのSVGに代替テキストが無かった。画面側は、titleを足して直した（examination#706）。
+  // E2Eは、デプロイ前の本番に対して動くため、デプロイ後に、この登録を外す
+  await runAxeCheck(page, testInfo, "line-link", { AxeBuilder, knownViolationIds: ["svg-img-alt"] });
 });
