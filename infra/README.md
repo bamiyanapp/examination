@@ -247,6 +247,7 @@ LINE botはLINEアカウント自体に閲覧許可の概念を持たない（�
 | Test ops alert to LINE | 運用アラートの経路（SNS → LINE）に、テストの1件を送る | アラートの通知先・経路を変えたあとの確認 |
 | Register LINE rich menu | LINE botのリッチメニューを登録する。何度実行しても同じ結果になる | リッチメニューのボタンの文言・画像を変えたとき |
 | Setup E2E test fixtures | E2E用のテスト専用ユーザー・家族を作る。既にあれば、何もしない | E2Eを新しい環境で動かすとき（前提: Secret `E2E_TEST_USER_PASSWORD`） |
+| Evaluate interview knowledge | 面接ノウハウを入れた場合と入れない場合の、模擬面接の記録を、架空の回答3件で並べて比べる（#820）。Geminiを6回呼ぶ。本番のデータには、触れない | #819（面接中の応答へのノウハウの組み込み）を決める前 |
 | Measure PWA navigation latency | 起動時の白画面（#175）の診断。HTMLが届くまでの時間を測る | #175 の調査のとき。#175 が閉じたら、削除する |
 
 役目を終えた、一度きりの移行・診断のworkflowは、残さずに削除する（#707）。ログを取得するworkflowは、情報の露出経路になるため、使い終わったら削除する。
