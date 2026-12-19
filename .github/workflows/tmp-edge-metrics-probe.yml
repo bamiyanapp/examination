@@ -8,19 +8,13 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
-      - name: Lambda@Edge の関数と、メトリクス・ロググループを、リージョンごとに調べる（読み取りのみ）
+      - name: CloudFrontの5xxアラームを確認する（読み取りのみ）
         run: |
-          echo "== Lambda関数（us-east-1）"
-          aws lambda list-functions --region us-east-1 --query "Functions[?contains(FunctionName,'checkAuth')].[FunctionName,Runtime]" --output text || true
-          for r in us-east-1 us-east-2 us-west-1 us-west-2 ap-northeast-1 ap-southeast-1 eu-west-2 eu-central-1 sa-east-1; do
-            echo "-- $r"
-            aws cloudwatch list-metrics --region $r --namespace AWS/Lambda --output json | python3 -c "import json,sys; d=json.load(sys.stdin); print(sorted({(m['MetricName'],x['Value']) for m in d['Metrics'] for x in m.get('Dimensions',[]) if x['Name']=='FunctionName' and 'checkAuth' in x['Value']}))"
-            aws logs describe-log-groups --region $r --log-group-name-prefix "/aws/lambda/us-east-1." --query "logGroups[].[logGroupName,retentionInDays]" --output text
-          done
+          aws cloudwatch describe-alarms --alarm-names examination-site-prod-cloudfront-5xx --query "MetricAlarms[].[AlarmName,StateValue,MetricName,Namespace,Threshold,EvaluationPeriods,DatapointsToAlarm,length(AlarmActions)]" --output text
