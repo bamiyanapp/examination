@@ -1,7 +1,7 @@
 name: tmp-school-probe-2
 on:
   push:
-    branches: [claude/school-probe-2]
+    branches: [claude/school-probe-r2-1797681614]
     paths: [".github/workflows/tmp-school-probe-2.yml", "tmp-school-probe-2/**"]
 permissions:
   contents: read
