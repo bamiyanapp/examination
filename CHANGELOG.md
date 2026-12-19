@@ -1,3 +1,10 @@
+# [1.180.0](https://github.com/bamiyanapp/examination/compare/v1.179.0...v1.180.0) (2026-12-19)
+
+
+### Features
+
+* **school-data:** 都内の小学校を2校追加する（第3弾。啓明学園初等学校・桐朋学園小学校） ([#1316](https://github.com/bamiyanapp/examination/issues/1316)) ([9e744f5](https://github.com/bamiyanapp/examination/commit/9e744f5185dae3c6d4803f9fc13305d3227bc744)), closes [#1080](https://github.com/bamiyanapp/examination/issues/1080)
+
 # [1.179.0](https://github.com/bamiyanapp/examination/compare/v1.178.0...v1.179.0) (2026-12-19)
 
 
