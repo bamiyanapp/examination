@@ -18,8 +18,15 @@ const AI_API_DAILY_LIMIT = 100;
 const E2E_TEST_USER_EMAIL = "e2e-test@example.com";
 const E2E_AI_API_DAILY_LIMIT = 1000;
 
+// メールアドレスは大文字・小文字や前後の空白の違いで別アカウントには
+// ならないため、カウンタのキーと上限判定の両方で正規化する。
+// 正規化しないと、表記ゆれごとにカウンタが分かれて上限が実質緩む（#1229）
+function normalizeEmail(email) {
+  return String(email ?? "").trim().toLowerCase();
+}
+
 function aiApiDailyLimit(email) {
-  return String(email).toLowerCase() === E2E_TEST_USER_EMAIL ? E2E_AI_API_DAILY_LIMIT : AI_API_DAILY_LIMIT;
+  return normalizeEmail(email) === E2E_TEST_USER_EMAIL ? E2E_AI_API_DAILY_LIMIT : AI_API_DAILY_LIMIT;
 }
 
 // bot-stackは実行リージョンをus-east-1に統一済み（examination#63）
@@ -31,7 +38,7 @@ async function incrementAndCheckAiApiUsage(email) {
     UpdateItemCommand,
     tableName: AI_API_ISSUANCE_TABLE,
     keyAttribute: "emailDate",
-    identifier: email,
+    identifier: normalizeEmail(email),
     limit: aiApiDailyLimit(email),
   });
 }
