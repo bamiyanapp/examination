@@ -21,10 +21,20 @@ export interface MapSchool {
   // 現在の条件での、点数と、外れた理由（必須条件で外れた学校だけ、理由が入る）。条件が未設定なら、どちらも null（examination#1187）
   score?: number | null;
   excludedReasons?: string[] | null;
+  // 自宅側の最寄駅からの、直線距離（km。道のりではなく、目安）。最寄駅が未設定・位置が引けないときは null（examination#1345）
+  distanceKm?: number | null;
+}
+
+// 自宅側の最寄駅（駅名と位置）。保存しているのは駅名だけで、位置は、サーバーが引く
+export interface HomeStation {
+  station: string;
+  lat: number;
+  lng: number;
 }
 
 const RANK_COLORS: Record<number, string> = { 1: "#d4a017", 2: "#9aa3ab", 3: "#b87333" };
 const DEFAULT_COLOR = "#1f6f66";
+const HOME_COLOR = "#1c5fb0";
 const DEFAULT_CENTER = { lat: 35.68, lng: 139.55 };
 const FIT_PADDING = 48;
 
@@ -34,7 +44,7 @@ function isExcluded(school: MapSchool): boolean {
   return Array.isArray(school.excludedReasons) && school.excludedReasons.length > 0;
 }
 
-function SchoolDetail({ school }: { school: MapSchool }) {
+function SchoolDetail({ school, home }: { school: MapSchool; home: HomeStation | null }) {
   return (
     <div className="card mt-3" aria-live="polite">
       <div className="card-body py-2">
@@ -46,6 +56,11 @@ function SchoolDetail({ school }: { school: MapSchool }) {
         {isExcluded(school) && <div className="small text-muted">必須条件を満たしません: {school.excludedReasons?.join(" / ")}</div>}
         <div className="small text-muted">{[school.area, school.establishment, school.coeducation].filter(Boolean).join(" / ")}</div>
         {school.stations.length > 0 && <div className="small mt-1">最寄駅: {school.stations.map(stationLabel).join(" / ")}</div>}
+        {home && typeof school.distanceKm === "number" && (
+          <div className="small">
+            {home.station}駅から 約{school.distanceKm}km（直線距離の目安）
+          </div>
+        )}
         {typeof school.annualCost === "number" && (
           <div className="small">
             年間の学費 約{Math.round(school.annualCost / 10000)}万円（{school.costYear}）
@@ -76,7 +91,12 @@ function pinFor(maps: MapsLike, rank: number | null, excluded: boolean): HTMLEle
   return pin.element;
 }
 
-function plot(maps: MapsLike, el: HTMLElement, schools: MapSchool[], onSelect: (id: string) => void): MarkerInstance[] {
+function homePin(maps: MapsLike): HTMLElement {
+  const pin = new maps.marker.PinElement({ background: HOME_COLOR, borderColor: "#ffffff", glyphColor: "#ffffff", glyph: "駅" });
+  return pin.element;
+}
+
+function plot(maps: MapsLike, el: HTMLElement, schools: MapSchool[], home: HomeStation | null, onSelect: (id: string) => void): MarkerInstance[] {
   const map = new maps.Map(el, { center: DEFAULT_CENTER, zoom: 10, mapId: "DEMO_MAP_ID", gestureHandling: "greedy", mapTypeControl: false, streetViewControl: false });
   const bounds = new maps.LatLngBounds();
   const placed = schools.filter((s) => s.lat !== null && s.lng !== null);
@@ -87,6 +107,11 @@ function plot(maps: MapsLike, el: HTMLElement, schools: MapSchool[], onSelect: (
     marker.addListener("click", () => onSelect(school.id));
     return marker;
   });
+  if (home) {
+    const position = { lat: home.lat, lng: home.lng };
+    bounds.extend(position);
+    markers.push(new maps.marker.AdvancedMarkerElement({ map, position, title: `自宅側の最寄駅: ${home.station}駅`, content: homePin(maps), zIndex: 0 }));
+  }
   if (placed.length > 0) map.fitBounds(bounds, FIT_PADDING);
   return markers;
 }
@@ -110,10 +135,11 @@ function FallbackList({ schools, onSelect }: { schools: MapSchool[]; onSelect: (
 interface Props {
   schools: MapSchool[];
   mapsApiKey: string | null;
+  home?: HomeStation | null;
   loader?: MapsLoader;
 }
 
-export default function SchoolMap({ schools, mapsApiKey, loader = loadGoogleMaps }: Props) {
+export default function SchoolMap({ schools, mapsApiKey, home = null, loader = loadGoogleMaps }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "unavailable">(mapsApiKey ? "loading" : "unavailable");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -125,7 +151,7 @@ export default function SchoolMap({ schools, mapsApiKey, loader = loadGoogleMaps
     loader(mapsApiKey)
       .then((maps) => {
         if (cancelled || !containerRef.current) return;
-        markers = plot(maps, containerRef.current, schools, setSelectedId);
+        markers = plot(maps, containerRef.current, schools, home, setSelectedId);
         setState("ready");
       })
       .catch(() => {
@@ -135,7 +161,7 @@ export default function SchoolMap({ schools, mapsApiKey, loader = loadGoogleMaps
       cancelled = true;
       for (const marker of markers) marker.map = null;
     };
-  }, [mapsApiKey, schools, loader]);
+  }, [mapsApiKey, schools, home, loader]);
 
   const selected = schools.find((s) => s.id === selectedId) ?? null;
   const unplaced = schools.filter((s) => s.lat === null || s.lng === null);
@@ -154,7 +180,8 @@ export default function SchoolMap({ schools, mapsApiKey, loader = loadGoogleMaps
       )}
       {state === "loading" && <p className="small text-muted mt-2">地図を読み込み中...</p>}
       {state === "ready" && schools.some(isExcluded) && <p className="small text-muted mt-2">薄い印は、必須条件を満たさない学校です（タップで、理由が見られます）。</p>}
-      {selected && <SchoolDetail school={selected} />}
+      {state === "ready" && home && <p className="small text-muted mt-2">青い「駅」の印は、自宅側の最寄駅（{home.station}駅）です。距離は、直線距離の目安です。</p>}
+      {selected && <SchoolDetail school={selected} home={home} />}
       {state === "ready" && unplaced.length > 0 && <p className="small text-muted mt-2">位置を取れなかった学校（地図にはありません）: {unplaced.map((s) => s.name).join("・")}</p>}
     </div>
   );

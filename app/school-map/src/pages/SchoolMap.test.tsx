@@ -154,4 +154,34 @@ describe("stationLabel", () => {
     expect(stationLabel({ station: "青葉台", line: null, walkMinutes: null, note: "バス約17分" })).toBe("青葉台駅 バス約17分");
     expect(stationLabel({ station: "吉祥寺" })).toBe("吉祥寺駅");
   });
+
+  it("自宅側の最寄駅があれば、駅のピンを置き、地図の範囲に含める。学校の概要に、直線距離の目安を出す（examination#1345）", async () => {
+    const fake = fakeMaps();
+    const home = { station: "調布", lat: 35.65, lng: 139.54 };
+    render(<SchoolMap schools={[school("a", { distanceKm: 3.4 })]} mapsApiKey="k" home={home} loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(2));
+    const homeMarker = fake.markers[1];
+    expect(homeMarker.options.title).toBe("自宅側の最寄駅: 調布駅");
+    expect(homeMarker.options.position).toEqual({ lat: 35.65, lng: 139.54 });
+    expect(fake.bounds.extended).toHaveLength(2);
+    expect(await screen.findByText(/青い「駅」の印は、自宅側の最寄駅（調布駅）です/)).toBeInTheDocument();
+    fake.markers[0].listeners.click();
+    expect(await screen.findByText("調布駅から 約3.4km（直線距離の目安）")).toBeInTheDocument();
+  });
+
+  it("最寄駅が無い（home が null）・距離が無い学校は、駅のピンも距離も出さない（これまでどおり）", async () => {
+    const fake = fakeMaps();
+    render(<SchoolMap schools={[school("a", { distanceKm: null })]} mapsApiKey="k" home={null} loader={async () => fake.maps} />);
+    await waitFor(() => expect(fake.markers).toHaveLength(1));
+    fake.markers[0].listeners.click();
+    expect(await screen.findByText("a小学校")).toBeInTheDocument();
+    expect(screen.queryByText(/直線距離の目安/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/青い「駅」の印/)).not.toBeInTheDocument();
+  });
+
+  it("地図が使えないときの一覧でも、学校の概要に、距離の目安を出す", () => {
+    render(<SchoolMap schools={[school("a", { distanceKm: 12.1 })]} mapsApiKey={null} home={{ station: "三鷹", lat: 35.7, lng: 139.56 }} />);
+    fireEvent.click(screen.getByRole("button", { name: "a小学校" }));
+    expect(screen.getByText("三鷹駅から 約12.1km（直線距離の目安）")).toBeInTheDocument();
+  });
 });

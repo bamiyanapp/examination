@@ -51,4 +51,14 @@ describe("SchoolMapPage", () => {
     render(<SchoolMapPage />);
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("サーバーエラー"));
   });
+
+  it("自宅側の最寄駅（駅名と位置）が正しい形なら、地図へ渡す。形が合わなければ、無視する（examination#1345）", async () => {
+    apiResponse = ok({ home: { station: "調布", lat: 35.65, lng: 139.54 }, schools: [school("A学校")], mapsApiKey: null });
+    const { unmount } = render(<SchoolMapPage />);
+    await screen.findByRole("button", { name: "A学校" });
+    unmount();
+    apiResponse = ok({ home: { station: "調布", lat: "x", lng: null }, schools: [school("A学校")], mapsApiKey: null });
+    render(<SchoolMapPage />);
+    expect(await screen.findByRole("button", { name: "A学校" })).toBeInTheDocument();
+  });
 });

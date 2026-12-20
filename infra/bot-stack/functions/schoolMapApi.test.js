@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { handler, rankOf } = require("./schoolMapApi.js");
+const placeLocations = require("./placeLocations.js");
 
 const ddbMock = mockClient(DynamoDBClient);
 beforeEach(() => {
@@ -41,7 +42,8 @@ describe("schoolMapApi", () => {
     const body = JSON.parse(res.body);
     expect(res.statusCode).toBe(200);
     expect(body.schools.length).toBeGreaterThanOrEqual(26);
-    expect(body.schools[0]).toMatchObject({ lat: null, lng: null, rank: null, score: null, excludedReasons: null });
+    expect(body.schools[0]).toMatchObject({ lat: null, lng: null, rank: null, score: null, excludedReasons: null, distanceKm: null });
+    expect(body.home).toBeNull();
     expect(body.mapsApiKey).toBeNull();
     expect(body.resultAt).toBeNull();
   });
@@ -76,5 +78,34 @@ describe("schoolMapApi", () => {
       expect(school.score).toBeNull();
       expect(school.excludedReasons.length).toBeGreaterThan(0);
     }
+  });
+
+  it("最寄駅が設定済みで、位置が引ければ、自宅側の駅と、学校ごとの直線距離を付ける（examination#1345）", async () => {
+    authorize();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({
+      Item: { nearestStation: { S: "調布" }, gender: { S: "" }, conditionsJson: { S: "[]" }, commuteJson: { S: "{}" } },
+    });
+    const station = vi.spyOn(placeLocations, "resolveStationLocation").mockResolvedValue({ lat: 35.65, lng: 139.54 });
+    vi.spyOn(placeLocations, "resolvePlaceLocations").mockImplementation(async ({ schools }) => new Map(schools.map((s, i) => [s.id, { lat: 35.65 + i * 0.001, lng: 139.54 }])));
+    const body = JSON.parse((await handler(request, {})).body);
+    expect(station).toHaveBeenCalledWith({ station: "調布" });
+    expect(body.home).toEqual({ station: "調布", lat: 35.65, lng: 139.54 });
+    expect(body.schools[0].distanceKm).toBe(0);
+    expect(body.schools[body.schools.length - 1].distanceKm).toBeGreaterThan(0);
+    vi.restoreAllMocks();
+  });
+
+  it("最寄駅が未設定なら、駅の位置を引かず、距離は null（これまでどおり）", async () => {
+    authorize();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({
+      Item: { nearestStation: { S: "" }, gender: { S: "" }, conditionsJson: { S: "[]" }, commuteJson: { S: "{}" } },
+    });
+    const station = vi.spyOn(placeLocations, "resolveStationLocation");
+    vi.spyOn(placeLocations, "resolvePlaceLocations").mockResolvedValue(new Map([["toin-gakuen-shogakko", { lat: 35.6, lng: 139.7 }]]));
+    const body = JSON.parse((await handler(request, {})).body);
+    expect(station).not.toHaveBeenCalled();
+    expect(body.home).toBeNull();
+    expect(body.schools.every((s) => s.distanceKm === null)).toBe(true);
+    vi.restoreAllMocks();
   });
 });

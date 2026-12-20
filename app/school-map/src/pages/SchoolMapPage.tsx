@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
-import SchoolMap, { type MapSchool } from "./SchoolMap.tsx";
+import SchoolMap, { type HomeStation, type MapSchool } from "./SchoolMap.tsx";
 import { API_BASE_URL } from "../components/apiBase.ts";
 
 // 学校の地図の画面（examination#1020）。データは、bot-stackの GET /school-map（短期トークンで認証）
 const SCHOOL_MAP_API_URL = `${API_BASE_URL}/school-map`;
 
 interface MapData {
+  home: HomeStation | null;
   schools: MapSchool[];
   mapsApiKey: string | null;
   resultAt: string | null;
+}
+
+// 自宅側の最寄駅。形が合わなければ、null（地図に出さない）
+function toHome(value: unknown): HomeStation | null {
+  const v = value as Partial<HomeStation> | null;
+  return v && typeof v.station === "string" && Number.isFinite(v.lat) && Number.isFinite(v.lng) ? { station: v.station, lat: v.lat as number, lng: v.lng as number } : null;
 }
 
 async function issueVoiceToken(): Promise<string> {
@@ -23,7 +30,7 @@ async function fetchMapData(): Promise<MapData> {
   const res = await fetch(SCHOOL_MAP_API_URL, { headers: { Authorization: `Bearer ${token}` } });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `学校の地図の取得に失敗しました（${res.status}）`);
-  return { schools: Array.isArray(data.schools) ? data.schools : [], mapsApiKey: typeof data.mapsApiKey === "string" ? data.mapsApiKey : null, resultAt: data.resultAt ?? null };
+  return { home: toHome(data.home), schools: Array.isArray(data.schools) ? data.schools : [], mapsApiKey: typeof data.mapsApiKey === "string" ? data.mapsApiKey : null, resultAt: data.resultAt ?? null };
 }
 
 export default function SchoolMapPage() {
@@ -67,7 +74,7 @@ export default function SchoolMapPage() {
           {error}
         </div>
       )}
-      {status === "loaded" && data && <SchoolMap schools={data.schools} mapsApiKey={data.mapsApiKey} />}
+      {status === "loaded" && data && <SchoolMap schools={data.schools} mapsApiKey={data.mapsApiKey} home={data.home} />}
     </main>
   );
 }
