@@ -1,0 +1,32 @@
+name: tmp-interview-latency-probe
+
+# 面接ノウハウを入れた場合と入れない場合の、模擬面接の記録を、並べて比べる（examination#820）。
+# スマホのGitHub（Actions → このworkflow → Run workflow）から、手動で実行する。結果は、Job Summaryに出る。
+# 架空の模擬回答を使い、Geminiを6回呼ぶ（3件 × あり・なし）。本番のデータには、触れない
+on:
+  push:
+    branches: [claude/interview-latency-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      # AIの呼び出しは、Node組み込みのhttpsだけで動く。外部パッケージのインストールは、要らない
+      - name: Generate config (Gemini key only)
+        working-directory: infra/bot-stack
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node ../../dev-standards/scripts/generate-config-from-env.js --out functions/configuration.json geminiApiKey=GEMINI_API_KEY
+      - name: Compare summaries with and without knowledge
+        working-directory: infra/bot-stack
+        run: node tmp-probe/latency.js
