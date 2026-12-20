@@ -1,3 +1,10 @@
+## [1.183.4](https://github.com/bamiyanapp/examination/compare/v1.183.3...v1.183.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ai-limit:** メールの大文字・空白の表記ゆれでAI日次上限カウンタが分かれないよう正規化する ([#1341](https://github.com/bamiyanapp/examination/issues/1341)) ([#1342](https://github.com/bamiyanapp/examination/issues/1342)) ([aedff1a](https://github.com/bamiyanapp/examination/commit/aedff1aeec2efe3d066f6b848a0e0eee4010fe72))
+
 ## [1.183.3](https://github.com/bamiyanapp/examination/compare/v1.183.2...v1.183.3) (2026-12-20)
 
 
