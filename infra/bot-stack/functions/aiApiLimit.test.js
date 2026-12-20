@@ -52,4 +52,15 @@ describe("aiApiDailyLimit", () => {
     const call = ddbMock.commandCalls(UpdateItemCommand)[0];
     expect(call.args[0].input.ExpressionAttributeValues[":limit"]).toEqual({ N: String(E2E_AI_API_DAILY_LIMIT) });
   });
+
+  it("大文字・空白付きのメールでも同じカウンタキーとE2E上限を使う", async () => {
+    ddbMock.on(UpdateItemCommand).resolves({});
+    await incrementAndCheckAiApiUsage("  E2E-Test@Example.com ");
+    const call = ddbMock.commandCalls(UpdateItemCommand)[0];
+    expect(call.args[0].input.Key.emailDate.S).toMatch(/^e2e-test@example\.com#/);
+    expect(call.args[0].input.ExpressionAttributeValues[":limit"]).toEqual({
+      N: String(E2E_AI_API_DAILY_LIMIT),
+    });
+    expect(aiApiDailyLimit(" FAMILY@example.com ")).toBe(AI_API_DAILY_LIMIT);
+  });
 });
