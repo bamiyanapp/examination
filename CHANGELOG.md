@@ -1,3 +1,10 @@
+# [1.184.0](https://github.com/bamiyanapp/examination/compare/v1.183.4...v1.184.0) (2026-12-20)
+
+
+### Features
+
+* **school-map:** 自宅側の最寄駅の位置と、学校までの直線距離の目安を、地図に出す（段階2） ([#1346](https://github.com/bamiyanapp/examination/issues/1346)) ([5f12346](https://github.com/bamiyanapp/examination/commit/5f123464b3763867397b9f4ea85937854dfc814b)), closes [#1345](https://github.com/bamiyanapp/examination/issues/1345) [#1020](https://github.com/bamiyanapp/examination/issues/1020)
+
 ## [1.183.4](https://github.com/bamiyanapp/examination/compare/v1.183.3...v1.183.4) (2026-12-20)
 
 
