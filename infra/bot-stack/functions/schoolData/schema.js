@@ -41,7 +41,9 @@ const FORBIDDEN_KEYS = ["commute", "commuteMinutes", "通学時間", "rank", "�
 
 const isNullOrOf = (list) => (v) => v === null || list.includes(v);
 const isNullOrBool = (v) => v === null || typeof v === "boolean";
-const isNullOrNumber = (v) => v === null || (typeof v === "number" && Number.isFinite(v));
+// 徒歩分・給食日数・検定料のように、負数や小数があり得ない項目用（examination#1229）
+const isNullOrIntegerInRange = (min, max) => (v) =>
+  v === null || (Number.isInteger(v) && v >= min && v <= max);
 const isNullOrString = (v) => v === null || (typeof v === "string" && v.trim() !== "");
 const isNullOrObject = (v) => v === null || (typeof v === "object" && !Array.isArray(v));
 
@@ -63,9 +65,9 @@ const SPEC = {
         v.every(
           (s) =>
             s &&
-            typeof s.station === "string" &&
+            typeof s.station === "string" && s.station.trim() !== "" &&
             isNullOrString(s.line ?? null) &&
-            isNullOrNumber(s.walkMinutes ?? null) &&
+            isNullOrIntegerInRange(0, Number.MAX_SAFE_INTEGER)(s.walkMinutes ?? null) &&
             // note: バス前提など、徒歩分で表せない場合のメモ（例: 「バスで約15分」。examination#968）
             isNullOrString(s.note ?? null),
         )),
@@ -77,7 +79,7 @@ const SPEC = {
     afterSchool: (v) => v === null || (isNullOrObject(v) && isNullOrBool(v.available ?? null)),
     lunch: (v) =>
       v === null ||
-      (isNullOrObject(v) && LUNCH_TYPES.includes(v.type) && isNullOrNumber(v.daysPerWeek ?? null)),
+      (isNullOrObject(v) && LUNCH_TYPES.includes(v.type) && isNullOrIntegerInRange(0, 7)(v.daysPerWeek ?? null)),
     uniform: isNullOrOf(UNIFORM),
   },
   progression: {
@@ -90,7 +92,7 @@ const SPEC = {
   admission: {
     year: isNullOrString,
     capacity: isNullOrString,
-    fee: isNullOrNumber,
+    fee: isNullOrIntegerInRange(0, Number.MAX_SAFE_INTEGER),
     exams: (v) => v === null || (Array.isArray(v) && v.every((e) => EXAMS.includes(e))),
     parentInterview: isNullOrBool,
     competition: isNullOrString,
