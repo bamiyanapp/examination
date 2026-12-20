@@ -4,7 +4,8 @@ const { verifyBearerEmail } = require("./apiAuth");
 const { loadSchools } = require("./schoolData");
 const { toListItem, rankItems } = require("./schoolListApi");
 const { getSchoolSelection } = require("./schoolSelection");
-const { resolvePlaceLocations } = require("./placeLocations");
+// モジュールごと受け取る（テストで、位置の取得を差し替えるため）
+const placeLocations = require("./placeLocations");
 
 function jsonResponse(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
@@ -21,7 +22,10 @@ exports.handler = async (event) => {
   const auth = await verifyBearerEmail(event);
   if (!auth) return jsonResponse(403, { error: "アクセスが許可されていません" });
   const schools = loadSchools();
-  const [locations, selection] = await Promise.all([resolvePlaceLocations({ schools }), getSchoolSelection(auth.familySlug, auth.email)]);
+  const [locations, selection] = await Promise.all([placeLocations.resolvePlaceLocations({ schools }), getSchoolSelection(auth.familySlug, auth.email)]);
+  // 自宅側の最寄駅（駅名だけを保存している）の位置。引けなければ、home は null
+  const stationName = selection.nearestStation || null;
+  const stationLocation = stationName ? await placeLocations.resolveStationLocation({ station: stationName }) : null;
   const ranks = rankOf(selection);
   // 現在の条件での、点数・外れた理由（一覧と同じ採点。examination#1020 段階2）。条件が未設定なら、どちらも null
   const scored = new Map(rankItems(schools, selection).items.map((item) => [item.id, item]));
@@ -32,8 +36,9 @@ exports.handler = async (event) => {
     lat: locations.get(school.id)?.lat ?? null,
     lng: locations.get(school.id)?.lng ?? null,
     rank: ranks.get(school.id) ?? null,
+    distanceKm: stationLocation && locations.get(school.id) ? placeLocations.straightDistanceKm(stationLocation, locations.get(school.id)) : null,
   }));
-  return jsonResponse(200, { schools: items, mapsApiKey: process.env.GOOGLE_MAPS_BROWSER_API_KEY || null, resultAt: selection.results?.[0]?.computedAt ?? null });
+  return jsonResponse(200, { home: stationLocation ? { station: stationName, ...stationLocation } : null, schools: items, mapsApiKey: process.env.GOOGLE_MAPS_BROWSER_API_KEY || null, resultAt: selection.results?.[0]?.computedAt ?? null });
 };
 
 exports.rankOf = rankOf;

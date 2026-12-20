@@ -1,5 +1,6 @@
 "use strict";
 
+const https = require("node:https");
 const { getJson } = require("./placePhotos");
 const cache = require("./placeLocationCache");
 
@@ -45,4 +46,58 @@ async function resolvePlaceLocations({ schools, apiKey = process.env.GOOGLE_MAPS
   return locations;
 }
 
-module.exports = { toLocation, resolvePlaceLocations };
+// 自宅側の最寄駅の位置（examination#1345）。保存しているのは駅名だけで、位置はここで引く。
+// 駅名は公開情報で、キャッシュは、駅名だけを鍵にする（利用者とは結びつけない）。取れなければ null
+const STATION_PREFIX = "station:";
+
+function postJson(hostname, path, headers, body) {
+  return new Promise((resolve, reject) => {
+    const payload = JSON.stringify(body);
+    const req = https.request(
+      { hostname, path, method: "POST", headers: { ...headers, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) } },
+      (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () => {
+          const data = Buffer.concat(chunks).toString("utf-8");
+          if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`request to ${hostname}${path.split("?")[0]} returned ${res.statusCode}`));
+          try {
+            resolve(data ? JSON.parse(data) : {});
+          } catch {
+            reject(new Error("invalid JSON response"));
+          }
+        });
+      },
+    );
+    req.setTimeout(8000, () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+    req.end(payload);
+  });
+}
+
+async function resolveStationLocation({ station, apiKey = process.env.GOOGLE_MAPS_API_KEY, post = postJson, store = cache }) {
+  const name = String(station ?? "").trim();
+  if (!apiKey || !name) return null;
+  const key = `${STATION_PREFIX}${name}`;
+  try {
+    const cached = await store.get(key);
+    if (cached) return cached;
+    const query = name.endsWith("駅") ? name : `${name}駅`;
+    const json = await post(PLACES_HOST, "/v1/places:searchText", { "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "places.location" }, { textQuery: query, languageCode: "ja", regionCode: "JP", maxResultCount: 1 });
+    const location = toLocation(json?.places?.[0]);
+    if (location) await store.put(key, location);
+    return location;
+  } catch (error) {
+    console.error("Station location failed", error.message);
+    return null;
+  }
+}
+
+// 2点間の直線距離（km。球面。小数1桁）。道のりではなく、目安
+function straightDistanceKm(a, b) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 10) / 10;
+}
+
+module.exports = { toLocation, resolvePlaceLocations, resolveStationLocation, straightDistanceKm };
