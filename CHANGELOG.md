@@ -1,3 +1,10 @@
+## [1.183.3](https://github.com/bamiyanapp/examination/compare/v1.183.2...v1.183.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **school-data:** 徒歩分・給食日数・検定料の負数や小数を学校データ検証で弾く ([#1337](https://github.com/bamiyanapp/examination/issues/1337)) ([#1338](https://github.com/bamiyanapp/examination/issues/1338)) ([f833e0f](https://github.com/bamiyanapp/examination/commit/f833e0fc9ca18585d3d67c65e44e7cc4a26b1c25))
+
 ## [1.183.2](https://github.com/bamiyanapp/examination/compare/v1.183.1...v1.183.2) (2026-12-19)
 
 
