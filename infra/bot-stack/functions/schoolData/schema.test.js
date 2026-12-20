@@ -111,6 +111,24 @@ describe("validateSchool", () => {
     expect(validateSchool(s).join()).toContain("progression.internalRate");
   });
 
+  it("徒歩分・給食日数・検定料が負数や小数だと、失敗する（examination#1229）", () => {
+    const s = baseSchool();
+    s.access.stations = [{ station: "調布", line: "京王線", walkMinutes: -5, note: null }];
+    expect(validateSchool(s).join()).toContain("access.stations");
+    s.access.stations = [{ station: "  ", line: null, walkMinutes: 8.5, note: null }];
+    expect(validateSchool(s).join()).toContain("access.stations");
+    s.access.stations = [{ station: "調布", line: "京王線", walkMinutes: 8, note: null }];
+    s.life.lunch = { type: "給食", daysPerWeek: 8 };
+    expect(validateSchool(s).join()).toContain("life.lunch");
+    s.life.lunch = { type: "給食", daysPerWeek: 5 };
+    expect(validateSchool(s).join()).not.toContain("life.lunch");
+    s.life.lunch = null;
+    s.admission.fee = -1000;
+    expect(validateSchool(s).join()).toContain("admission.fee");
+    s.admission.fee = 20000;
+    expect(validateSchool(s)).toEqual([]);
+  });
+
   it("出典が無いと、失敗する", () => {
     const s = baseSchool();
     s.sources = [];
