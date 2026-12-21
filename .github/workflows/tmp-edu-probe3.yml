@@ -1,0 +1,17 @@
+name: tmp-edu-probe3
+on:
+  push:
+    branches: [claude/education-probe-3]
+    paths: [".github/workflows/tmp-edu-probe3.yml", "tmp-edu-probe3/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: node tmp-edu-probe3/probe.mjs
