@@ -1,3 +1,10 @@
+# [1.188.0](https://github.com/bamiyanapp/examination/compare/v1.187.0...v1.188.0) (2026-12-21)
+
+
+### Features
+
+* **school-data:** 校章が取れた2校（桐朋学園・和光）に校章を足す ([#1358](https://github.com/bamiyanapp/examination/issues/1358)) ([24a9481](https://github.com/bamiyanapp/examination/commit/24a948184ccbd13b852c4f323068e89d99f4c181)), closes [#1357](https://github.com/bamiyanapp/examination/issues/1357) [#1080](https://github.com/bamiyanapp/examination/issues/1080)
+
 # [1.187.0](https://github.com/bamiyanapp/examination/compare/v1.186.0...v1.187.0) (2026-12-21)
 
 
