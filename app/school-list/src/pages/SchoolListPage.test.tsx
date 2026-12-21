@@ -151,4 +151,55 @@ describe("SchoolListPage", () => {
     await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
     expect(screen.getAllByText("★候補")).toHaveLength(1);
   });
+
+  describe("候補の比較（examination#1351）", () => {
+    const candidate = (name: string, over: Record<string, unknown> = {}) => school(name, { isCandidate: true, ...over });
+
+    it("候補が無ければ、切り替えも比較の表も出さない（これまでどおり）", async () => {
+      apiResponse = ok({ ranked: false, schools: [school("A学校"), school("B学校")] });
+      render(<SchoolListPage />);
+      await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
+      expect(screen.queryByRole("button", { name: /★候補だけ/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    });
+
+    it("「★候補だけ」で、候補だけを出し、2校以上なら、項目ごとに並べた表を出す。値が無い項目は「—」", async () => {
+      apiResponse = ok({
+        ranked: true,
+        schools: [
+          candidate("A学校", { score: 80, annualCost: 970000, costYear: "2027年度", schoolBus: true, internalRate: 60, exams: ["ペーパー", "行動観察"], lunch: "給食" }),
+          school("B学校"),
+          candidate("C学校", { score: null, excludedReasons: ["設置形態"], capacity: null }),
+        ],
+      });
+      render(<SchoolListPage />);
+      await waitFor(() => expect(screen.getByText("B学校")).toBeInTheDocument());
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "★候補だけ（2校）" }));
+      expect(screen.queryByText("B学校")).not.toBeInTheDocument();
+      const table = screen.getByRole("table");
+      expect(table).toBeInTheDocument();
+      const row = (label: string) => screen.getByRole("row", { name: new RegExp(label) });
+      expect(row("点数")).toHaveTextContent("80点");
+      expect(row("点数")).toHaveTextContent("条件外");
+      expect(row("年間の学費")).toHaveTextContent("約97万円（2027年度）");
+      expect(row("スクールバス")).toHaveTextContent("あり");
+      expect(row("内部進学")).toHaveTextContent("約60%");
+      expect(row("考査")).toHaveTextContent("ペーパー・行動観察");
+      expect(row("昼食")).toHaveTextContent("給食");
+      expect(row("募集")).toHaveTextContent("—");
+      fireEvent.click(screen.getByRole("button", { name: "すべて" }));
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      expect(screen.getByText("B学校")).toBeInTheDocument();
+    });
+
+    it("候補が1校だけのときは、表を出さず、案内を出す", async () => {
+      apiResponse = ok({ ranked: false, schools: [candidate("A学校"), school("B学校")] });
+      render(<SchoolListPage />);
+      await waitFor(() => expect(screen.getByText("B学校")).toBeInTheDocument());
+      fireEvent.click(screen.getByRole("button", { name: "★候補だけ（1校）" }));
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      expect(screen.getByText(/候補が2校以上になると、比較の表が出ます/)).toBeInTheDocument();
+    });
+  });
 });
