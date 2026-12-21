@@ -1,3 +1,10 @@
+# [1.186.0](https://github.com/bamiyanapp/examination/compare/v1.185.0...v1.186.0) (2026-12-21)
+
+
+### Features
+
+* **school-list:** 候補に入れた学校を、並べて比べられるようにする ([#1352](https://github.com/bamiyanapp/examination/issues/1352)) ([8749caa](https://github.com/bamiyanapp/examination/commit/8749caadaa82af82831e2a1ea0289d6c5b9c31f2)), closes [#1351](https://github.com/bamiyanapp/examination/issues/1351) [#1020](https://github.com/bamiyanapp/examination/issues/1020)
+
 # [1.185.0](https://github.com/bamiyanapp/examination/compare/v1.184.0...v1.185.0) (2026-12-21)
 
 
