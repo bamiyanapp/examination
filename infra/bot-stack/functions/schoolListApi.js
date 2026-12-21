@@ -55,6 +55,12 @@ function rankItems(schools, selection) {
   return { items: [...matched, ...out], ranked: true };
 }
 
+// 候補の学校（家族ごと。examination#1348）に、印を付ける。選択が読めなかったときは、すべて false
+function markCandidates(items, selection) {
+  const candidates = new Set(selection?.candidates ?? []);
+  return items.map((item) => ({ ...item, isCandidate: candidates.has(item.id) }));
+}
+
 // 登録済みの学校の一覧を返す。想定問答の閲覧等と同じ短期トークン（/_voice-token）で認証する。
 // 認証した本人の条件（個人別。examination#1024）で並べる。条件の読み取りに失敗しても、並べ替えなしで返す
 exports.handler = async (event) => {
@@ -67,8 +73,9 @@ exports.handler = async (event) => {
     console.error("Failed to load school selection for ranking", error.message);
   }
   const { items, ranked } = rankItems(loadSchools(), selection);
-  return jsonResponse(200, { schools: items, ranked });
+  return jsonResponse(200, { schools: markCandidates(items, selection), ranked });
 };
 
 exports.toListItem = toListItem;
+exports.markCandidates = markCandidates;
 exports.rankItems = rankItems;

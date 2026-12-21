@@ -144,4 +144,11 @@ describe("SchoolListPage", () => {
     open("C学校");
     expect(screen.getByText("🚃 最寄駅: 青葉台駅 バス約17分")).toBeInTheDocument();
   });
+
+  it("地図で候補に入れた学校には、「★候補」の印を出す。候補でなければ、出さない（examination#1348）", async () => {
+    apiResponse = ok({ ranked: false, schools: [school("A学校", { isCandidate: true }), school("B学校", { isCandidate: false }), school("C学校")] });
+    render(<SchoolListPage />);
+    await waitFor(() => expect(screen.getByText("A学校")).toBeInTheDocument());
+    expect(screen.getAllByText("★候補")).toHaveLength(1);
+  });
 });

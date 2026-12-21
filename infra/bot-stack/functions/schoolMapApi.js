@@ -36,9 +36,10 @@ exports.handler = async (event) => {
     lat: locations.get(school.id)?.lat ?? null,
     lng: locations.get(school.id)?.lng ?? null,
     rank: ranks.get(school.id) ?? null,
+    isCandidate: (selection.candidates ?? []).includes(school.id),
     distanceKm: stationLocation && locations.get(school.id) ? placeLocations.straightDistanceKm(stationLocation, locations.get(school.id)) : null,
   }));
-  return jsonResponse(200, { home: stationLocation ? { station: stationName, ...stationLocation } : null, schools: items, mapsApiKey: process.env.GOOGLE_MAPS_BROWSER_API_KEY || null, resultAt: selection.results?.[0]?.computedAt ?? null });
+  return jsonResponse(200, { candidates: selection.candidates ?? [], home: stationLocation ? { station: stationName, ...stationLocation } : null, schools: items, mapsApiKey: process.env.GOOGLE_MAPS_BROWSER_API_KEY || null, resultAt: selection.results?.[0]?.computedAt ?? null });
 };
 
 exports.rankOf = rankOf;

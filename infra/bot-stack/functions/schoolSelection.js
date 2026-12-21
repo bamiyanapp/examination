@@ -3,6 +3,7 @@
 const crypto = require("node:crypto");
 const { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } = require("@aws-sdk/client-dynamodb");
 const { normalizeConditions } = require("./schoolData/scoring");
+const { loadSchools } = require("./schoolData");
 const { ValuesError, buildParentValues } = require("./schoolData/valuesProfile");
 const { DiagnosisError, buildDiagnosis } = require("./schoolData/valuesDiagnosis");
 
@@ -13,6 +14,8 @@ const MAX_CONDITION_PARAMS_LENGTH = 1000;
 const MAX_COMMUTE_ENTRIES = 100;
 const MAX_ROUTE_LENGTH = 200;
 const MAX_COMMUTE_MINUTES = 300;
+// 候補の学校（examination#1348）。家族ごとに、学校の idだけを保存する。上限は10校
+const MAX_CANDIDATES = 10;
 // 「結果」の履歴（examination#919）。新しい順に、直近の数回分だけ残す
 const MAX_RESULTS = 5;
 const GENDERS = ["女子", "男子"];
@@ -35,6 +38,25 @@ function validateStation(value) {
   if (station.length > MAX_STATION_LENGTH) throw new ValidationError(`最寄駅は${MAX_STATION_LENGTH}文字以内で入力してください`);
   if (/[0-9０-９]|丁目|番地/.test(station)) throw new ValidationError("駅名だけを入力してください（住所は保存しません）");
   return station;
+}
+
+// 候補の学校。登録済みの学校の idだけを受け付け、重複は除く。上限を超えたら、400
+function validateCandidates(value) {
+  if (value === null || value === undefined) return [];
+  if (!Array.isArray(value)) throw new ValidationError("候補は、学校の一覧（配列）で渡してください");
+  const known = new Set(loadSchools().map((school) => school.id));
+  const ids = [...new Set(value)];
+  if (ids.some((id) => typeof id !== "string" || !known.has(id))) throw new ValidationError("候補に、登録されていない学校が含まれています");
+  if (ids.length > MAX_CANDIDATES) throw new ValidationError(`候補は、${MAX_CANDIDATES}校までです`);
+  return ids;
+}
+
+// 保存済みの候補。壊れていても、例外にせず、既知の学校の idだけを残す
+function readCandidates(text) {
+  const saved = parseJson(text, []);
+  if (!Array.isArray(saved)) return [];
+  const known = new Set(loadSchools().map((school) => school.id));
+  return [...new Set(saved)].filter((id) => typeof id === "string" && known.has(id)).slice(0, MAX_CANDIDATES);
 }
 
 function validateGender(value) {
@@ -119,6 +141,7 @@ const VALIDATORS = {
   gender: (v) => validateGender(v),
   conditions: (v) => validateConditions(v),
   commute: (v) => validateCommute(v),
+  candidates: (v) => validateCandidates(v),
   values: (v, previous) => validateValues(v, previous),
 };
 
@@ -130,7 +153,7 @@ function applyChanges(current, payload) {
   return next;
 }
 
-const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null }, updatedAt: "" });
+const EMPTY_SELECTION = () => ({ nearestStation: "", gender: null, conditions: [], commute: {}, candidates: [], results: [], values: { parent: null, child: null }, updatedAt: "" });
 
 function parseJson(text, fallback) {
   try {
@@ -171,22 +194,24 @@ async function getSchoolSelection(familySlug, email) {
     nearestStation: shared.nearestStation?.S || "",
     gender: GENDERS.includes(shared.gender?.S) ? shared.gender.S : null,
     commute: parseJson(shared.commuteJson?.S, {}),
+    candidates: readCandidates(shared.candidatesJson?.S),
     ...readPersonalFields(personalItem ?? shared),
     updatedAt: (personalItem ?? shared).updatedAt?.S || "",
   };
 }
 
 // 家族共通の項目だけを更新する。従来の個人別の項目（条件・価値観・履歴）は、移行元として、そのまま残す
-async function saveSharedFields({ familySlug, nearestStation, gender, commute, updatedBy, updatedAt }) {
+async function saveSharedFields({ familySlug, nearestStation, gender, commute, candidates, updatedBy, updatedAt }) {
   await ddb.send(
     new UpdateItemCommand({
       TableName: SCHOOL_SELECTION_TABLE,
       Key: { familySlug: { S: familySlug } },
-      UpdateExpression: "SET nearestStation = :station, gender = :gender, commuteJson = :commute, updatedBy = :by, updatedAt = :at",
+      UpdateExpression: "SET nearestStation = :station, gender = :gender, commuteJson = :commute, candidatesJson = :candidates, updatedBy = :by, updatedAt = :at",
       ExpressionAttributeValues: {
         ":station": { S: nearestStation || "" },
         ":gender": { S: gender || "" },
         ":commute": { S: JSON.stringify(commute ?? {}) },
+        ":candidates": { S: JSON.stringify(candidates ?? []) },
         ":by": { S: updatedBy || "" },
         ":at": { S: updatedAt },
       },
@@ -210,7 +235,7 @@ async function savePersonalFields({ familySlug, email, conditions, results, valu
 }
 
 // email が無いときの、従来どおりの保存（家族の項目へ、全項目を書く）
-async function saveWholeFamilyItem({ familySlug, nearestStation, gender, conditions, commute, results, values, updatedBy, updatedAt }) {
+async function saveWholeFamilyItem({ familySlug, nearestStation, gender, conditions, commute, candidates, results, values, updatedBy, updatedAt }) {
   await ddb.send(
     new PutItemCommand({
       TableName: SCHOOL_SELECTION_TABLE,
@@ -220,6 +245,7 @@ async function saveWholeFamilyItem({ familySlug, nearestStation, gender, conditi
         gender: { S: gender || "" },
         conditionsJson: { S: JSON.stringify(conditions ?? []) },
         commuteJson: { S: JSON.stringify(commute ?? {}) },
+        candidatesJson: { S: JSON.stringify(candidates ?? []) },
         resultsJson: { S: JSON.stringify(results ?? []) },
         valuesJson: { S: JSON.stringify(values ?? { parent: null, child: null }) },
         updatedBy: { S: updatedBy || "" },
@@ -259,6 +285,8 @@ module.exports = {
   validateGender,
   validateConditions,
   validateCommute,
+  validateCandidates,
+  MAX_CANDIDATES,
   applyChanges,
   getSchoolSelection,
   saveSchoolSelection,

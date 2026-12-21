@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import SchoolMapPage from "./SchoolMapPage.tsx";
 
 let fetchMock: Mock;
@@ -60,5 +60,17 @@ describe("SchoolMapPage", () => {
     apiResponse = ok({ home: { station: "調布", lat: "x", lng: null }, schools: [school("A学校")], mapsApiKey: null });
     render(<SchoolMapPage />);
     expect(await screen.findByRole("button", { name: "A学校" })).toBeInTheDocument();
+  });
+
+  it("候補を保存するときは、トークンつきで POST /school-selection に、候補の一覧を渡す（examination#1348）", async () => {
+    apiResponse = ok({ schools: [school("A学校")], mapsApiKey: null });
+    render(<SchoolMapPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "A学校" }));
+    apiResponse = ok({});
+    fireEvent.click(await screen.findByRole("button", { name: "候補に入れる" }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/school-selection") && init?.method === "POST")).toBe(true));
+    const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/school-selection") && init?.method === "POST");
+    expect(call?.[1].headers.Authorization).toBe("Bearer t");
+    expect(JSON.parse(call?.[1].body)).toEqual({ candidates: ["A学校"] });
   });
 });

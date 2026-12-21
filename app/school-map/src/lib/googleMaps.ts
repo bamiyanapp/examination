@@ -19,6 +19,8 @@ export interface BoundsInstance {
 export interface MarkerInstance {
   addListener(event: string, handler: () => void): void;
   map: unknown;
+  // 印の見た目。候補に入れたとき、地図を作り直さずに、差し替える（examination#1348）
+  content?: unknown;
 }
 export type MapsLoader = (apiKey: string) => Promise<MapsLike>;
 

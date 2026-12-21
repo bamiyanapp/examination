@@ -86,7 +86,7 @@ async function runSchoolConversation({ text, state, email, familySlug, callModel
   const shown = turn.snapshot ?? turn.previous;
   // Googleマップの写真は、保存せず、その場で取る（規約。取れなくても、結果は返す）
   const photos = shown ? await resolvePlacePhotos({ schools: (shown.top3 ?? []).map((s) => ({ id: s.schoolId, placeId: s.placeId })) }) : undefined;
-  const flex = buildResultFlex(shown, photos);
+  const flex = buildResultFlex(shown, photos, current.candidates ?? []);
   return { reply: turn.reply, state: turn.state, choices: quickReplyChoices(turn.state), flex };
 }
 

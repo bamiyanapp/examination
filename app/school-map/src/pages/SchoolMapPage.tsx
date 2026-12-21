@@ -25,6 +25,20 @@ async function issueVoiceToken(): Promise<string> {
   return data.token;
 }
 
+// 候補の一覧を、家族ごとに保存する（POST /school-selection。条件・最寄駅と同じ保存先。examination#1348）
+async function saveCandidates(ids: string[]): Promise<void> {
+  const token = await issueVoiceToken();
+  const res = await fetch(`${API_BASE_URL}/school-selection`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ candidates: ids }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `候補の保存に失敗しました（${res.status}）`);
+  }
+}
+
 async function fetchMapData(): Promise<MapData> {
   const token = await issueVoiceToken();
   const res = await fetch(SCHOOL_MAP_API_URL, { headers: { Authorization: `Bearer ${token}` } });
@@ -74,7 +88,7 @@ export default function SchoolMapPage() {
           {error}
         </div>
       )}
-      {status === "loaded" && data && <SchoolMap schools={data.schools} mapsApiKey={data.mapsApiKey} home={data.home} />}
+      {status === "loaded" && data && <SchoolMap schools={data.schools} mapsApiKey={data.mapsApiKey} home={data.home} onSaveCandidates={saveCandidates} />}
     </main>
   );
 }

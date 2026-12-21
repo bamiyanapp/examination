@@ -108,4 +108,16 @@ describe("schoolMapApi", () => {
     expect(body.schools.every((s) => s.distanceKm === null)).toBe(true);
     vi.restoreAllMocks();
   });
+
+  it("候補の学校に、isCandidate を付け、候補の一覧も返す（examination#1348）", async () => {
+    authorize();
+    ddbMock.on(GetItemCommand, { TableName: "examination-school-selection" }).resolves({
+      Item: { nearestStation: { S: "" }, gender: { S: "" }, conditionsJson: { S: "[]" }, commuteJson: { S: "{}" }, candidatesJson: { S: JSON.stringify(["toin-gakuen-shogakko"]) } },
+    });
+    delete process.env.GOOGLE_MAPS_API_KEY;
+    const body = JSON.parse((await handler(request, {})).body);
+    expect(body.candidates).toEqual(["toin-gakuen-shogakko"]);
+    expect(body.schools.find((s) => s.id === "toin-gakuen-shogakko").isCandidate).toBe(true);
+    expect(body.schools.filter((s) => s.isCandidate)).toHaveLength(1);
+  });
 });

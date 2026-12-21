@@ -65,6 +65,8 @@ interface SchoolItem {
   sourceUrl: string | null;
   score?: number | null;
   excludedReasons?: string[] | null;
+  // 地図で、候補に入れた学校（家族ごと。examination#1348）
+  isCandidate?: boolean;
   matches?: Match[] | null;
 }
 
@@ -185,7 +187,10 @@ function SchoolRow({ school, open, onToggle }: { school: SchoolItem; open: boole
       <button type="button" className="btn text-start d-flex align-items-center gap-3 p-2" aria-expanded={open} onClick={onToggle}>
         <Thumbnail school={school} />
         <span className="flex-grow-1" style={{ minWidth: 0 }}>
-          <span className="d-block fw-bold text-truncate">{school.name}</span>
+          <span className="d-block fw-bold text-truncate">
+            {school.isCandidate && <span className="badge text-bg-warning me-1">★候補</span>}
+            {school.name}
+          </span>
           <span className="d-block small text-muted text-truncate">{[school.area, school.establishment].filter(Boolean).join(" / ")}</span>
         </span>
         <ScoreBadge school={school} />
