@@ -47,6 +47,15 @@
       "fields": [
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://ps.toyoeiwa.ac.jp/education/subject/",
+      "retrievedOn": "2026-12-21",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%B4%8B%E8%8B%B1%E5%92%8C%E5%A5%B3%E5%AD%A6%E9%99%A2%E5%B0%8F%E5%AD%A6%E9%83%A8&query_place_id=ChIJz9_3pJ2LGGARSWezBXGFzO8",
@@ -56,5 +65,35 @@
     "pageUrl": "https://ps.toyoeiwa.ac.jp/",
     "credit": "東洋英和女学院小学部公式サイト",
     "checkedAt": "2026-12-19"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "理科は自分で予想し、実験や観察を通して答えをさがす"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "国際教育があり、国際社会で活躍できる自分を養う"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "パイプオルガン・ハンドベルなどの音楽活動がある"
+    },
+    "nature": null,
+    "social": {
+      "level": "some",
+      "evidence": "仲間と協力するまとめ作業や見学・体験を行う"
+    },
+    "autonomy": {
+      "level": "some",
+      "evidence": "委員会活動やクラブ活動などの特別活動がある"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "礼拝や聖書の授業など、キリスト教の教育が日常にある"
+    },
+    "sports": null,
+    "safety": null
   }
 }

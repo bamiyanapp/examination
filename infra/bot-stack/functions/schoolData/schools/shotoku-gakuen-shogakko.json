@@ -56,6 +56,15 @@
         "progression",
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://el.shotoku.ed.jp/curriculum/",
+      "retrievedOn": "2026-12-21",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%81%96%E5%BE%B3%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ0bYHiJfvGGARRSsgtzckBsU",
@@ -65,5 +74,32 @@
     "pageUrl": "https://el.shotoku.ed.jp/",
     "credit": "聖徳学園小学校公式サイト",
     "checkedAt": "2026-12-19"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "観察や実験の経験を重視し、科学的な見方を養う"
+    },
+    "english": {
+      "level": "some",
+      "evidence": "英語教育がある。知能訓練や特別研究にも力を入れる"
+    },
+    "academics": null,
+    "arts": {
+      "level": "strong",
+      "evidence": "音楽活動を通した体験や感動の分かち合いを大切にする"
+    },
+    "nature": null,
+    "social": null,
+    "autonomy": {
+      "level": "some",
+      "evidence": "5・6年生は特別研究で、児童の創意工夫を活かす"
+    },
+    "discipline": null,
+    "sports": {
+      "level": "some",
+      "evidence": "体育で「調整力」を育てる"
+    },
+    "safety": null
   }
 }
