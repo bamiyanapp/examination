@@ -4,7 +4,7 @@ import { DynamoDBClient, GetItemCommand } from "@aws-sdk/client-dynamodb";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { handler, toListItem, rankItems } = require("./schoolListApi.js");
+const { handler, toListItem, rankItems, markCandidates } = require("./schoolListApi.js");
 
 const ddbMock = mockClient(DynamoDBClient);
 
@@ -90,5 +90,14 @@ describe("rankItems（条件に合う順。examination#1037）", () => {
     expect(item.emblem).toEqual({ url: "https://i.example/a.png", pageUrl: "https://p.example/", credit: "A学園" });
     expect(item).not.toHaveProperty("image");
     expect(toListItem({ id: "b", name: "B" }).emblem).toBeNull();
+  });
+});
+
+describe("markCandidates（候補の印。examination#1348）", () => {
+  it("候補の学校に isCandidate: true を付ける。選択が無い・候補が空なら、すべて false", () => {
+    const items = [{ id: "a" }, { id: "b" }];
+    expect(markCandidates(items, { candidates: ["b"] }).map((i) => i.isCandidate)).toEqual([false, true]);
+    expect(markCandidates(items, null).map((i) => i.isCandidate)).toEqual([false, false]);
+    expect(markCandidates(items, { candidates: [] }).map((i) => i.isCandidate)).toEqual([false, false]);
   });
 });

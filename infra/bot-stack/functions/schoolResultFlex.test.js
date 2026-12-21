@@ -152,3 +152,14 @@ describe("反応のボタン（examination#1122）", () => {
     expect(noId.footer).toBeUndefined();
   });
 });
+
+describe("候補の印（examination#1348）", () => {
+  const rankTexts = (flex) => flex.contents.contents.map((bubble) => bubble.body.contents[0].text);
+
+  it("候補の学校には「★候補」を付ける。候補が未指定なら、これまでどおり", () => {
+    const snapshot = { top3: [school(), school({ schoolId: "b", name: "B小学校" })] };
+    expect(rankTexts(buildResultFlex(snapshot))).toEqual(["1位", "2位"]);
+    expect(rankTexts(buildResultFlex(snapshot, new Map(), ["b"]))).toEqual(["1位", "2位 ★候補"]);
+    expect(rankTexts(buildResultFlex(snapshot, new Map(), []))).toEqual(["1位", "2位"]);
+  });
+});

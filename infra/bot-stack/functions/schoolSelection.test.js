@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { createRequire } from "node:module";
 import { mockClient } from "aws-sdk-client-mock";
 import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import {
@@ -7,6 +8,8 @@ import {
   validateGender,
   validateConditions,
   validateCommute,
+  validateCandidates,
+  MAX_CANDIDATES,
   getSchoolSelection,
   personalKey,
   saveSchoolSelection,
@@ -111,7 +114,7 @@ describe("validateCommute", () => {
 describe("getSchoolSelection", () => {
   it("未保存なら、空の既定値を返す", async () => {
     ddbMock.on(GetItemCommand).resolves({});
-    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null }, updatedAt: "" });
+    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "", gender: null, conditions: [], commute: {}, candidates: [], results: [], values: { parent: null, child: null }, updatedAt: "" });
   });
 
   it("保存済みの値を返す", async () => {
@@ -136,7 +139,7 @@ describe("getSchoolSelection", () => {
     ddbMock.on(GetItemCommand).resolves({
       Item: { nearestStation: { S: "喜多見" }, conditionsJson: { S: "{broken" }, commuteJson: { S: "" }, gender: { S: "不明" } },
     });
-    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "喜多見", gender: null, conditions: [], commute: {}, results: [], values: { parent: null, child: null }, updatedAt: "" });
+    expect(await getSchoolSelection("tanaka")).toEqual({ nearestStation: "喜多見", gender: null, conditions: [], commute: {}, candidates: [], results: [], values: { parent: null, child: null }, updatedAt: "" });
   });
 });
 
@@ -349,5 +352,57 @@ describe("個人別の保存（examination#1024）", () => {
     const put = ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item;
     expect(put.familySlug.S).toBe(personalKey("tanaka", "mama@example.com"));
     expect(put.updatedBy).toBeUndefined();
+  });
+});
+
+describe("候補の学校（家族ごと。examination#1348）", () => {
+  // 登録済みの学校の id（実データから、ふたつ取る）
+  const { loadSchools } = createRequire(import.meta.url)("./schoolData");
+  const [a, b, c] = loadSchools().map((school) => school.id);
+
+  it("validateCandidates: 登録済みの学校の idだけを、重複を除いて返す。未指定は空", () => {
+    expect(validateCandidates([a, b, a])).toEqual([a, b]);
+    expect(validateCandidates(null)).toEqual([]);
+    expect(validateCandidates(undefined)).toEqual([]);
+    expect(validateCandidates([])).toEqual([]);
+  });
+
+  it("validateCandidates: 配列でない・登録されていない・文字列でない・上限超えは、400相当のエラー", () => {
+    expect(() => validateCandidates("x")).toThrow(ValidationError);
+    expect(() => validateCandidates([a, "no-such-school"])).toThrow(/登録されていない/);
+    expect(() => validateCandidates([a, 1])).toThrow(ValidationError);
+    const many = loadSchools().slice(0, MAX_CANDIDATES + 1).map((school) => school.id);
+    expect(() => validateCandidates(many)).toThrow(/までです/);
+    expect(validateCandidates(many.slice(0, MAX_CANDIDATES))).toHaveLength(MAX_CANDIDATES);
+  });
+
+  it("applyChanges: candidates だけを渡すと、候補だけが変わり、ほかの項目は保たれる", () => {
+    const current = { nearestStation: "調布", gender: null, conditions: [], commute: {}, candidates: [a], results: [], values: { parent: null, child: null } };
+    const next = applyChanges(current, { candidates: [b, c] });
+    expect(next.candidates).toEqual([b, c]);
+    expect(next.nearestStation).toBe("調布");
+    expect(applyChanges(current, { nearestStation: "三鷹" }).candidates).toEqual([a]);
+  });
+
+  it("getSchoolSelection: 家族の項目から、候補を読む。壊れた値・登録されていない学校は、除く", async () => {
+    ddbMock.on(GetItemCommand).resolves({ Item: { nearestStation: { S: "" }, candidatesJson: { S: JSON.stringify([a, "no-such-school", a, 5]) } } });
+    expect((await getSchoolSelection("tanaka")).candidates).toEqual([a]);
+    ddbMock.reset();
+    ddbMock.on(GetItemCommand).resolves({ Item: { nearestStation: { S: "" }, candidatesJson: { S: "{broken" } } });
+    expect((await getSchoolSelection("tanaka")).candidates).toEqual([]);
+  });
+
+  it("saveSchoolSelection: 本人の項目があるときは、家族の項目へ候補を書く（夫婦で共有）。従来の保存にも書く", async () => {
+    ddbMock.on(UpdateItemCommand).resolves({});
+    ddbMock.on(PutItemCommand).resolves({});
+    await saveSchoolSelection({ familySlug: "tanaka", email: "family@example.com", candidates: [a, b] });
+    const update = ddbMock.commandCalls(UpdateItemCommand)[0].args[0].input;
+    expect(update.Key.familySlug.S).toBe("tanaka");
+    expect(update.UpdateExpression).toContain("candidatesJson = :candidates");
+    expect(JSON.parse(update.ExpressionAttributeValues[":candidates"].S)).toEqual([a, b]);
+    ddbMock.reset();
+    ddbMock.on(PutItemCommand).resolves({});
+    await saveSchoolSelection({ familySlug: "tanaka", candidates: [a] });
+    expect(JSON.parse(ddbMock.commandCalls(PutItemCommand)[0].args[0].input.Item.candidatesJson.S)).toEqual([a]);
   });
 });

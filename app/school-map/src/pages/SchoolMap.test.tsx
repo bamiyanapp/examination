@@ -53,6 +53,10 @@ function fakeMaps() {
       },
       PinElement: class {
         element = document.createElement("div");
+        constructor(options: Record<string, unknown> = {}) {
+          this.element.dataset.glyph = String(options.glyph ?? "");
+          this.element.dataset.border = String(options.borderColor ?? "");
+        }
       },
     },
   } as unknown as MapsLike;
@@ -183,5 +187,68 @@ describe("stationLabel", () => {
     render(<SchoolMap schools={[school("a", { distanceKm: 12.1 })]} mapsApiKey={null} home={{ station: "三鷹", lat: 35.7, lng: 139.56 }} />);
     fireEvent.click(screen.getByRole("button", { name: "a小学校" }));
     expect(screen.getByText("三鷹駅から 約12.1km（直線距離の目安）")).toBeInTheDocument();
+  });
+
+  describe("候補の学校（examination#1348）", () => {
+    const glyphOf = (marker: { content?: unknown; options: Record<string, unknown> }) => ((marker.content ?? marker.options.content) as HTMLElement).dataset.glyph;
+
+    it("候補の学校は、「★」の印で出す。順位のある学校は、順位の数字のまま、縁取りだけ変える", async () => {
+      const fake = fakeMaps();
+      const schools = [school("a", { isCandidate: true }), school("b"), school("c", { rank: 2, isCandidate: true })];
+      render(<SchoolMap schools={schools} mapsApiKey="k" onSaveCandidates={async () => {}} loader={async () => fake.maps} />);
+      await waitFor(() => expect(fake.markers).toHaveLength(3));
+      expect(glyphOf(fake.markers[0])).toBe("★");
+      expect(glyphOf(fake.markers[1])).toBe("");
+      expect(glyphOf(fake.markers[2])).toBe("2");
+      expect(((fake.markers[2].options.content as HTMLElement).dataset.border)).not.toBe("#ffffff");
+      expect(await screen.findByText(/★の印は、候補に入れた学校です（2校）/)).toBeInTheDocument();
+    });
+
+    it("「候補に入れる」を押すと、保存し、印を地図の作り直しなしで差し替える。「候補から外す」で戻す", async () => {
+      const fake = fakeMaps();
+      const save = vi.fn(async () => {});
+      render(<SchoolMap schools={[school("a"), school("b")]} mapsApiKey="k" onSaveCandidates={save} loader={async () => fake.maps} />);
+      await waitFor(() => expect(fake.markers).toHaveLength(2));
+      fake.markers[0].listeners.click();
+      fireEvent.click(await screen.findByRole("button", { name: "候補に入れる" }));
+      await waitFor(() => expect(save).toHaveBeenCalledWith(["a"]));
+      expect(await screen.findByText("★候補")).toBeInTheDocument();
+      expect(glyphOf(fake.markers[0])).toBe("★");
+      expect(fake.markers).toHaveLength(2);
+      fireEvent.click(await screen.findByRole("button", { name: "候補から外す" }));
+      await waitFor(() => expect(save).toHaveBeenLastCalledWith([]));
+      await waitFor(() => expect(glyphOf(fake.markers[0])).toBe(""));
+    });
+
+    it("保存に失敗したら、元に戻し、理由を出す", async () => {
+      const fake = fakeMaps();
+      render(<SchoolMap schools={[school("a")]} mapsApiKey="k" onSaveCandidates={async () => { throw new Error("候補は、10校までです"); }} loader={async () => fake.maps} />);
+      await waitFor(() => expect(fake.markers).toHaveLength(1));
+      fake.markers[0].listeners.click();
+      fireEvent.click(await screen.findByRole("button", { name: "候補に入れる" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("候補は、10校までです");
+      expect(screen.getByRole("button", { name: "候補に入れる" })).toBeInTheDocument();
+      expect(glyphOf(fake.markers[0])).toBe("");
+    });
+
+    it("11校目は、保存せず、画面で止める", async () => {
+      const fake = fakeMaps();
+      const save = vi.fn(async () => {});
+      const schools = Array.from({ length: 11 }, (_, i) => school(`s${i}`, { isCandidate: i < 10 }));
+      render(<SchoolMap schools={schools} mapsApiKey="k" onSaveCandidates={save} loader={async () => fake.maps} />);
+      await waitFor(() => expect(fake.markers).toHaveLength(11));
+      fake.markers[10].listeners.click();
+      fireEvent.click(await screen.findByRole("button", { name: "候補に入れる" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("候補は、10校までです");
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it("保存の処理が渡されなければ、候補の操作は出さない（これまでどおり）。一覧にも、候補の印を出す", async () => {
+      render(<SchoolMap schools={[school("a", { isCandidate: true }), school("b")]} mapsApiKey={null} />);
+      expect(screen.getByRole("button", { name: "★a小学校" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "★a小学校" }));
+      expect(screen.queryByRole("button", { name: /候補に入れる|候補から外す/ })).not.toBeInTheDocument();
+      expect(screen.getByText("★候補")).toBeInTheDocument();
+    });
   });
 });
