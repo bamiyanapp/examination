@@ -62,5 +62,11 @@
     }
   ],
   "placeId": "ChIJj4wj-vXjGGARjfG5o4uJL0U",
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%A1%90%E6%9C%8B%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJj4wj-vXjGGARjfG5o4uJL0U"
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%A1%90%E6%9C%8B%E5%AD%A6%E5%9C%92%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJj4wj-vXjGGARjfG5o4uJL0U",
+  "emblem": {
+    "url": "https://tohogakuen-e.ed.jp/wp2025/wp-content/uploads/2025/02/toho_logo-885x1024.png",
+    "pageUrl": "https://tohogakuen-e.ed.jp/",
+    "credit": "桐朋学園小学校公式サイト",
+    "checkedAt": "2026-12-21"
+  }
 }
