@@ -134,6 +134,52 @@ function MatchList({ matches }: { matches: Match[] }) {
   );
 }
 
+// 候補の比較表（examination#1351）。行は項目、列は学校。値が無い項目は「—」
+const NONE = "—";
+const COMPARE_ROWS: { label: string; value: (s: SchoolItem) => string }[] = [
+  { label: "📊 点数", value: (s) => (s.excludedReasons ? "条件外" : typeof s.score === "number" ? `${s.score}点` : NONE) },
+  { label: "🏫 設置・共学", value: (s) => [s.establishment, s.coeducation].filter(Boolean).join(" / ") || NONE },
+  { label: "🚃 最寄駅", value: (s) => s.stations.map(stationLabel).join(" / ") || NONE },
+  { label: "🚌 スクールバス", value: (s) => (s.schoolBus ? "あり" : NONE) },
+  { label: "🍱 昼食", value: (s) => s.lunch ?? NONE },
+  { label: "💴 年間の学費", value: (s) => (typeof s.annualCost === "number" ? `約${Math.round(s.annualCost / 10000)}万円（${s.costYear}）` : NONE) },
+  { label: "🎓 内部進学", value: (s) => (s.internalRate !== null ? `約${s.internalRate}%` : NONE) },
+  { label: "👥 募集", value: (s) => s.capacity ?? NONE },
+  { label: "✏️ 考査", value: (s) => s.exams.join("・") || NONE },
+];
+
+function CompareTable({ schools }: { schools: SchoolItem[] }) {
+  return (
+    <div className="table-responsive mb-3">
+      <table className="table table-sm table-bordered small align-top mb-1">
+        <caption className="small text-muted caption-top">候補の比較（横にスクロールできます）</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="bg-body position-sticky start-0">項目</th>
+            {schools.map((s) => (
+              <th key={s.id} scope="col" style={{ minWidth: "9rem" }}>
+                {s.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {COMPARE_ROWS.map((row) => (
+            <tr key={row.label}>
+              <th scope="row" className="bg-body position-sticky start-0 text-nowrap">
+                {row.label}
+              </th>
+              {schools.map((s) => (
+                <td key={s.id}>{row.value(s)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Details({ school }: { school: SchoolItem }) {
   const facts = [
     school.schoolBus && "🚌 スクールバスあり",
@@ -205,6 +251,7 @@ export default function SchoolListPage() {
   const [schools, setSchools] = useState<SchoolItem[]>([]);
   const [ranked, setRanked] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [onlyCandidates, setOnlyCandidates] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -226,6 +273,9 @@ export default function SchoolListPage() {
     };
   }, []);
 
+  const candidates = schools.filter((s) => s.isCandidate);
+  const shown = onlyCandidates ? candidates : schools;
+
   return (
     <main className="container py-5" style={{ maxWidth: "42rem" }}>
       <h1 className="h3 fw-bold">学校情報一覧</h1>
@@ -246,7 +296,20 @@ export default function SchoolListPage() {
       {status === "loaded" && (
         <>
           <p className="small text-muted">{ranked ? `${schools.length}校（条件に合う順）` : `${schools.length}校（条件が未設定のため、並べ替えていません）`}</p>
-          {schools.map((s) => (
+          {candidates.length > 0 && (
+            <fieldset className="btn-group mb-3">
+              <legend className="visually-hidden">表示する学校</legend>
+              <button type="button" className={`btn btn-sm ${onlyCandidates ? "btn-outline-primary" : "btn-primary"}`} aria-pressed={!onlyCandidates} onClick={() => setOnlyCandidates(false)}>
+                すべて
+              </button>
+              <button type="button" className={`btn btn-sm ${onlyCandidates ? "btn-primary" : "btn-outline-primary"}`} aria-pressed={onlyCandidates} onClick={() => setOnlyCandidates(true)}>
+                ★候補だけ（{candidates.length}校）
+              </button>
+            </fieldset>
+          )}
+          {onlyCandidates && candidates.length >= 2 && <CompareTable schools={candidates} />}
+          {onlyCandidates && candidates.length === 1 && <p className="small text-muted">候補が2校以上になると、比較の表が出ます（地図で、候補に入れられます）。</p>}
+          {shown.map((s) => (
             <SchoolRow key={s.id} school={s} open={openId === s.id} onToggle={() => setOpenId(openId === s.id ? null : s.id)} />
           ))}
         </>
