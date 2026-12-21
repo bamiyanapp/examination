@@ -1,3 +1,10 @@
+# [1.185.0](https://github.com/bamiyanapp/examination/compare/v1.184.0...v1.185.0) (2026-12-21)
+
+
+### Features
+
+* **school-map:** 地図から学校を候補に入れ、一覧とLINEの結果に印を出す（段階3） ([#1349](https://github.com/bamiyanapp/examination/issues/1349)) ([0523905](https://github.com/bamiyanapp/examination/commit/0523905080b67736cb53f9d1a6b8c4776dff4af8)), closes [#1348](https://github.com/bamiyanapp/examination/issues/1348) [#1020](https://github.com/bamiyanapp/examination/issues/1020)
+
 # [1.184.0](https://github.com/bamiyanapp/examination/compare/v1.183.4...v1.184.0) (2026-12-20)
 
 
