@@ -90,6 +90,15 @@
       "fields": [
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://caritas.or.jp/es/about/philosophy/",
+      "retrievedOn": "2026-12-21",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E3%82%AB%E3%83%AA%E3%82%BF%E3%82%B9%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJ7ThlPPDwGGARiJsDM5kEUE8",
@@ -105,5 +114,29 @@
     "year": "2027年度入学（募集要項）",
     "items": "授業料 年432,000円・維持費 年180,000円・学習費 年72,000円（以上の計 年684,000円）・積立金 年110,000円・後援会費 年30,000円",
     "note": "入学金200,000円・入学前の施設拡充費300,000円・教材用品代・寄付金（任意）・給食費・制服などは含めない。"
+  },
+  "education": {
+    "stem": null,
+    "english": {
+      "level": "strong",
+      "evidence": "英語とフランス語を学ぶ。3年生はフランス語劇に取り組む"
+    },
+    "academics": {
+      "level": "some",
+      "evidence": "算数や外国語は少人数制で、きめ細かく指導する"
+    },
+    "arts": null,
+    "nature": null,
+    "social": null,
+    "autonomy": {
+      "level": "strong",
+      "evidence": "教育理念に「自律した人間」への成長を掲げる"
+    },
+    "discipline": {
+      "level": "strong",
+      "evidence": "宗教教育を軸に、朝の黙想や祈りの時間を設ける"
+    },
+    "sports": null,
+    "safety": null
   }
 }

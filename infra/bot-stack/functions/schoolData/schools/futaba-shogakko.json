@@ -55,6 +55,15 @@
         "admission",
         "cost"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://www.futabagakuen-jh.ed.jp/primary/education/subjects/",
+      "retrievedOn": "2026-12-21",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E9%9B%99%E8%91%89%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJMV9A3WGMGGARw_gEZGXdq-c",
@@ -64,5 +73,35 @@
     "pageUrl": "https://www.futabagakuen-jh.ed.jp/primary/",
     "credit": "雙葉小学校公式サイト",
     "checkedAt": "2026-12-19"
+  },
+  "education": {
+    "stem": {
+      "level": "some",
+      "evidence": "算数は答えに至る過程を重視。理科は観察・実験を行う"
+    },
+    "english": {
+      "level": "strong",
+      "evidence": "外国人教員と日本人教員で授業を行い、1年生から学ぶ"
+    },
+    "academics": null,
+    "arts": {
+      "level": "some",
+      "evidence": "合唱・グループでの創作・楽器演奏を行う"
+    },
+    "nature": {
+      "level": "some",
+      "evidence": "理科は飼育・栽培や観察、実験を通して学ぶ"
+    },
+    "social": null,
+    "autonomy": null,
+    "discipline": {
+      "level": "some",
+      "evidence": "1年生から寝食を共にし、集団生活のマナーを身に付ける"
+    },
+    "sports": {
+      "level": "some",
+      "evidence": "自分で目標を決め、成功体験を積む体育を目指す"
+    },
+    "safety": null
   }
 }

@@ -49,8 +49,47 @@
       "fields": [
         "admission"
       ]
+    },
+    {
+      "type": "web",
+      "url": "https://shogakko.toho.ac.jp/education/feature",
+      "retrievedOn": "2026-12-21",
+      "status": "公式で確認",
+      "fields": [
+        "education"
+      ]
     }
   ],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%A1%90%E6%9C%8B%E5%B0%8F%E5%AD%A6%E6%A0%A1&query_place_id=ChIJz1rcUrvxGGARCUKrZnmfyng",
-  "placeId": "ChIJz1rcUrvxGGARCUKrZnmfyng"
+  "placeId": "ChIJz1rcUrvxGGARCUKrZnmfyng",
+  "education": {
+    "stem": {
+      "level": "strong",
+      "evidence": "理科は実験・観察を重視。独自の算数テキストを使う"
+    },
+    "english": null,
+    "academics": {
+      "level": "some",
+      "evidence": "小学校算数の系統性を組み立てた独自テキストで学力を習得"
+    },
+    "arts": {
+      "level": "strong",
+      "evidence": "劇活動を通じた「表現活動」を教育の柱にしている"
+    },
+    "nature": {
+      "level": "some",
+      "evidence": "3日間の合宿など、大自然の中で過ごす活動がある"
+    },
+    "social": {
+      "level": "some",
+      "evidence": "社会科は仙川のフィールドワーク、米作り・水産業の学習"
+    },
+    "autonomy": {
+      "level": "strong",
+      "evidence": "原則に「子どもの主体性を育てる」を掲げる"
+    },
+    "discipline": null,
+    "sports": null,
+    "safety": null
+  }
 }
