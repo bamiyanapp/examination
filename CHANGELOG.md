@@ -1,3 +1,10 @@
+# [1.189.0](https://github.com/bamiyanapp/examination/compare/v1.188.1...v1.189.0) (2026-12-23)
+
+
+### Features
+
+* **profile-edit:** 候補の学校から、志望先の特色の下書きを作る ([#1374](https://github.com/bamiyanapp/examination/issues/1374)) ([044f90b](https://github.com/bamiyanapp/examination/commit/044f90b0234be594a02897fc5b923b43fdabd9b7)), closes [#1373](https://github.com/bamiyanapp/examination/issues/1373)
+
 ## [1.188.1](https://github.com/bamiyanapp/examination/compare/v1.188.0...v1.188.1) (2026-12-23)
 
 
