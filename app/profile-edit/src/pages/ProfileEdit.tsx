@@ -46,6 +46,32 @@ async function saveProfile(token: string, profile: Profile): Promise<Profile> {
   return data;
 }
 
+interface CandidateSchool {
+  name: string;
+  summary: string;
+}
+
+// 学校選びで「候補」に入れた学校の、名前と教育理念の要約（examination#1373）。
+// 一覧のAPI（GET /schools）は、本人の候補に印（isCandidate）を付けて返す
+async function fetchCandidateSchools(token: string): Promise<CandidateSchool[]> {
+  const res = await fetch(`${API_BASE_URL}/schools`, { headers: { Authorization: `Bearer ${token}` } });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || `学校情報の取得に失敗しました（${res.status}）`);
+  }
+  const schools: { name?: string; summary?: string | null; isCandidate?: boolean }[] = Array.isArray(data.schools) ? data.schools : [];
+  return schools
+    .filter((school) => school.isCandidate && school.name && school.summary)
+    .map((school) => ({ name: school.name as string, summary: school.summary as string }));
+}
+
+// 下書きに入れる学校の上限（面接官のプロンプトを長くしすぎない）
+const MAX_DRAFT_SCHOOLS = 3;
+
+function buildDraft(schools: CandidateSchool[]): string {
+  return schools.slice(0, MAX_DRAFT_SCHOOLS).map((school) => `${school.name}: ${school.summary}`).join("\n");
+}
+
 // プロフィール編集画面（examination#125）。「志望先の特色」「その他前提情報」は
 // 以前は面接練習（音声対話ページ・LINE bot）のたびに毎回自由入力していたが、
 // 練習の度に入力し直すものではないため、この専用画面で編集・保存するように移設した。
@@ -62,6 +88,9 @@ export default function ProfileEdit() {
   const [motherName, setMotherName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
+  const [draft, setDraft] = useState("");
+  const [draftMessage, setDraftMessage] = useState("");
+  const [isDrafting, setIsDrafting] = useState(false);
   const tokenRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -108,6 +137,34 @@ export default function ProfileEdit() {
     } finally {
       setIsSaving(false);
     }
+  }
+
+  // 志望先の特色の下書きを、候補の学校から作る（examination#1373）。自動では入れない。
+  // 家庭が「追記する」を押し、確認して「保存する」を押すまで、保存済みの値は変わらない
+  async function handleMakeDraft() {
+    setIsDrafting(true);
+    setDraft("");
+    setDraftMessage("");
+    try {
+      const token = tokenRef.current || (await issueVoiceToken());
+      tokenRef.current = token;
+      const schools = await fetchCandidateSchools(token);
+      if (schools.length === 0) {
+        setDraftMessage("候補の学校がありません。「地図で選ぶ」で候補に入れると、ここで下書きを作れます。");
+      } else {
+        setDraft(buildDraft(schools));
+      }
+    } catch (error) {
+      setDraftMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsDrafting(false);
+    }
+  }
+
+  function handleAppendDraft() {
+    setSchoolCharacteristics((current) => (current.trim() ? `${current.trimEnd()}\n${draft}` : draft));
+    setDraft("");
+    setDraftMessage("入力欄に追記しました。内容を確認して、「保存する」を押してください。");
   }
 
   return (
@@ -190,6 +247,20 @@ export default function ProfileEdit() {
                 className="form-control"
                 style={{ resize: "none", overflow: "hidden" }}
               />
+              <div className="mt-2">
+                <button type="button" className="btn btn-outline-secondary btn-sm" disabled={isDrafting} onClick={handleMakeDraft}>
+                  候補の学校から下書きを作る
+                </button>
+              </div>
+              {draftMessage && <output className="d-block small text-muted mt-2">{draftMessage}</output>}
+              {draft && (
+                <div className="border rounded p-2 mt-2">
+                  <div className="small text-muted">下書き（学校情報の要約です。出典は「学校情報一覧」で見られます）</div>
+                  <pre className="mb-2" style={{ whiteSpace: "pre-wrap", font: "inherit" }}>{draft}</pre>
+                  <button type="button" className="btn btn-secondary btn-sm me-2" onClick={handleAppendDraft}>追記する</button>
+                  <button type="button" className="btn btn-link btn-sm" onClick={() => setDraft("")}>閉じる</button>
+                </div>
+              )}
             </div>
             <div>
               <label htmlFor={`${formId}-other`} className="form-label fw-medium">その他前提情報（任意）:</label>
