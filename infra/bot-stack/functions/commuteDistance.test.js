@@ -16,6 +16,12 @@ describe("haversineKm / minutesFromKm", () => {
     expect(km).toBeGreaterThan(6.0);
     expect(km).toBeLessThan(6.3);
   });
+  it("対蹠点（地球の反対側）でもNaNにならず、半周分の距離になる", () => {
+    const km = haversineKm({ latitude: 8, longitude: 0 }, { latitude: -8, longitude: 180 });
+    expect(Number.isFinite(km)).toBe(true);
+    expect(km).toBeGreaterThan(20000);
+    expect(km).toBeLessThan(20030);
+  });
   it("同じ地点は0km・0分。10kmは、迂回係数と速度で、31分", () => {
     expect(haversineKm({ latitude: 35, longitude: 139 }, { latitude: 35, longitude: 139 })).toBe(0);
     expect(minutesFromKm(10)).toBe(31);
