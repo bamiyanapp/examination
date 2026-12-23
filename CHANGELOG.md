@@ -1,3 +1,10 @@
+## [1.188.1](https://github.com/bamiyanapp/examination/compare/v1.188.0...v1.188.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **commute:** 対蹠点付近で直線距離がNaNにならないよう中間値hを丸める ([#1369](https://github.com/bamiyanapp/examination/issues/1369)) ([afeee6d](https://github.com/bamiyanapp/examination/commit/afeee6dbcc1a86b333b92ca0df59fea61fdb77bb)), closes [#1368](https://github.com/bamiyanapp/examination/issues/1368)
+
 # [1.188.0](https://github.com/bamiyanapp/examination/compare/v1.187.0...v1.188.0) (2026-12-21)
 
 
