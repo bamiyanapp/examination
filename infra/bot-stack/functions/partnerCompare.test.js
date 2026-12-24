@@ -28,6 +28,16 @@ describe("compareValues", () => {
     expect(result.unknown).toContain("体育・身体能力");
     expect(result.unknown).toContain("芸術・表現教育");
   });
+
+  it("NaNや文字列の重視度は「ふつう」に倒さず、まだ比べられない扱いにする", () => {
+    const self = values({ stem: Number.NaN, english: "80" });
+    const partner = values({ stem: 80, english: 80 });
+    const result = compareValues(self, partner);
+    expect(result.agree).not.toContain("STEM・探究教育");
+    expect(result.differ.map((d) => d.label)).not.toContain("英語・国際教育");
+    expect(result.unknown).toContain("STEM・探究教育");
+    expect(result.unknown).toContain("英語・国際教育");
+  });
 });
 
 describe("byGap", () => {
