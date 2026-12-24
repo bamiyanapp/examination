@@ -1,0 +1,18 @@
+# 上限（同時1件・1日の件数）で待機したイシューを、毎時、1件ずつ拾い直す（examination#1380）。
+# 中身は、dev-standardsの共通workflow（docs/claude-auto-pickup.md）。待機が無いときは、何もせず終わる。
+# 拾い直しは、BOT_TOKEN（repo権限のPAT）で、ラベルを付け直す。BOT_TOKENの持ち主は、リポジトリの管理者で、イシューの投稿者と同じにする。
+name: Claude Repick
+
+on:
+  schedule:
+    - cron: "17 0-12 * * *" # 日本時間の9時台〜21時台
+  workflow_dispatch:
+
+permissions:
+  issues: read
+
+jobs:
+  repick:
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-claude-repick.yml@v2.239.0
+    secrets:
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
