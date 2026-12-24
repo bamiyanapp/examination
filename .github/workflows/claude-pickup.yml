@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   pickup:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-claude-pickup.yml@v2.242.0
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-claude-pickup.yml@v2.251.3
     with:
       node_version: "26"
       # CLAUDE.md（@dev-standards/CLAUDE.md）とSkill（.claude/skills）の実体は、submoduleにある
