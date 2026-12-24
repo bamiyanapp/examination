@@ -4,9 +4,9 @@
 コメントの先頭に`@claude`と書くと、Claudeが応答し、実装する。
 仕組みの正本は、dev-standardsの次の3つである（[#1380](https://github.com/bamiyanapp/examination/issues/1380)）。
 
-- [自動着手](../dev-standards/docs/claude-auto-pickup.md)
-- [導入手順と運用](../dev-standards/docs/claude-auto-pickup-setup.md)
-- [@claude応答](../dev-standards/docs/claude-code-github-actions.md)
+- [自動着手](https://github.com/bamiyanapp/dev-standards/blob/main/docs/claude-auto-pickup.md)
+- [導入手順と運用](https://github.com/bamiyanapp/dev-standards/blob/main/docs/claude-auto-pickup-setup.md)
+- [@claude応答](https://github.com/bamiyanapp/dev-standards/blob/main/docs/claude-code-github-actions.md)
 
 本書は、このプロダクトの設定だけをまとめる。
 
