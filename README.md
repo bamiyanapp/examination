@@ -117,6 +117,7 @@
 | [自由な質問の設計](docs/free-question-design.md) | LINEの雑談・質問に答える機能 |
 | [学校の地図の設計](docs/school-map-design.md) | 学校のプロットと、地図から選ぶ画面 |
 | [CI/CD仕様](docs/cicd-pipeline-specification.md) | dev-standards共通規約に沿ったCI/CD |
+| [Claudeの自動着手](docs/claude-auto-pickup.md) | ラベルで着手し、PRまで作る仕組みの設定 |
 
 ### 面接ノウハウ（docs/）
 

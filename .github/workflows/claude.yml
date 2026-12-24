@@ -1,0 +1,29 @@
+# コメントの先頭の @claude に、Claudeが応答・実装する（examination#1380）。
+# 中身は、dev-standardsの共通workflow（docs/claude-code-github-actions.md）。起動できる人は、共通版が絞る。
+name: Claude
+
+on:
+  issue_comment: # zizmor: ignore[dangerous-triggers] 起動できる人（OWNER・MEMBER・COLLABORATOR）は、共通版が絞る
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+jobs:
+  claude:
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-claude.yml@v2.240.0
+    with:
+      node_version: "26"
+      setup_command: git submodule update --init dev-standards && npm ci
+      check_tools: Bash(npx --no-install textlint:*),Bash(node --test:*),Bash(npm run lint:css:*)
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
