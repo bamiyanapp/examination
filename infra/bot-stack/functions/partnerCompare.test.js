@@ -38,6 +38,39 @@ describe("compareValues", () => {
     expect(result.unknown).toContain("STEM・探究教育");
     expect(result.unknown).toContain("英語・国際教育");
   });
+
+  // 相手側を50（ふつう）にし、壊れた値が「ふつう」に倒れたら「一致」に出て失敗するようにする（#1376）
+  it.each([
+    ["NaN", Number.NaN],
+    ["Infinity", Number.POSITIVE_INFINITY],
+    ["数字の文字列", "50"],
+    ["数字でない文字列", "abc"],
+    ["オブジェクト", {}],
+    ["null", null],
+    ["undefined", undefined],
+  ])("重視度が%sなら、自分・パートナーのどちら側でも、まだ比べられない扱いにする", (_name, broken) => {
+    const normal = values({ stem: 50 });
+    for (const result of [compareValues(values({ stem: broken }), normal), compareValues(normal, values({ stem: broken }))]) {
+      expect(result.agree).toEqual([]);
+      expect(result.differ).toEqual([]);
+      expect(result.unknown).toContain("STEM・探究教育");
+    }
+  });
+
+  it.each([
+    [0, "弱い"],
+    [50, "ふつう"],
+    [100, "強い"],
+  ])("重視度が数値の%dなら「%s」として比べる", (value, level) => {
+    const same = compareValues(values({ stem: value }), values({ stem: value }));
+    expect(same.agree).toEqual(["STEM・探究教育"]);
+    expect(same.unknown).not.toContain("STEM・探究教育");
+
+    const other = value === 50 ? 100 : 50;
+    const different = compareValues(values({ stem: value }), values({ stem: other }));
+    expect(different.agree).toEqual([]);
+    expect(different.differ).toEqual([{ label: "STEM・探究教育", self: level, partner: levelOf(other) }]);
+  });
 });
 
 describe("byGap", () => {
