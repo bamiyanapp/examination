@@ -1,3 +1,10 @@
+## [1.189.1](https://github.com/bamiyanapp/examination/compare/v1.189.0...v1.189.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **partner:** 重視度がNaNや文字列の領域を「ふつう」と誤って比べないようにする ([#1376](https://github.com/bamiyanapp/examination/issues/1376)) ([#1377](https://github.com/bamiyanapp/examination/issues/1377)) ([61c0ea2](https://github.com/bamiyanapp/examination/commit/61c0ea29531f690b0bf72d2087673a6c672a55a2))
+
 # [1.189.0](https://github.com/bamiyanapp/examination/compare/v1.188.1...v1.189.0) (2026-12-23)
 
 
