@@ -14,7 +14,10 @@ function levelOf(value) {
   if (value >= STRONG) return "強い";
   return value <= WEAK ? "弱い" : "ふつう";
 }
-const isKnown = (values, key) => values?.importance?.[key] != null && CONFIDENT.includes(values.confidence?.[key]);
+// NaN・文字列などの壊れた重視度は、levelOfで「ふつう」に倒れて
+// 一致・違いを誤って出すため、有限の数値でなければ比べられない扱いにする。
+const isKnown = (values, key) =>
+  Number.isFinite(values?.importance?.[key]) && CONFIDENT.includes(values.confidence?.[key]);
 
 /**
  * @param {{importance: object, confidence: object}|null} self 自分の要約
