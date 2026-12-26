@@ -1,0 +1,30 @@
+diff --git a/.github/workflows/claude-pickup.yml b/.github/workflows/claude-pickup.yml
+index 490650f..7d4346d 100644
+--- a/.github/workflows/claude-pickup.yml
++++ b/.github/workflows/claude-pickup.yml
+@@ -21,8 +21,8 @@ jobs:
+     with:
+       node_version: "26"
+       # CLAUDE.md（@dev-standards/CLAUDE.md）とSkill（.claude/skills）の実体は、submoduleにある
+-      setup_command: git submodule update --init dev-standards && npm ci
+-      check_tools: Bash(npx --no-install textlint:*),Bash(node --test:*),Bash(npm run lint:css:*)
++      setup_command: git submodule update --init dev-standards && npm ci && npm --prefix dev-standards ci --ignore-scripts
++      check_tools: Bash(dev-standards/node_modules/.bin/textlint:*),Bash(node --test:*),Bash(npm run lint:css:*)
+     secrets:
+       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+diff --git a/.github/workflows/claude.yml b/.github/workflows/claude.yml
+index 2fb26da..23e4ac4 100644
+--- a/.github/workflows/claude.yml
++++ b/.github/workflows/claude.yml
+@@ -22,8 +22,8 @@ jobs:
+     uses: bamiyanapp/dev-standards/.github/workflows/reusable-claude.yml@v2.275.0
+     with:
+       node_version: "26"
+-      setup_command: git submodule update --init dev-standards && npm ci
+-      check_tools: Bash(npx --no-install textlint:*),Bash(node --test:*),Bash(npm run lint:css:*)
++      setup_command: git submodule update --init dev-standards && npm ci && npm --prefix dev-standards ci --ignore-scripts
++      check_tools: Bash(dev-standards/node_modules/.bin/textlint:*),Bash(node --test:*),Bash(npm run lint:css:*)
+     secrets:
+       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
