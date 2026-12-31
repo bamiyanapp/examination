@@ -1,6 +1,6 @@
 # CI/CD Pipeline Specification（examination固有）
 
-共通仕様（`reusable-ci.yml` / `reusable-cd.yml`）は [dev-standards/docs/cicd-pipeline-specification.md](../dev-standards/docs/cicd-pipeline-specification.md) を参照する。本ドキュメントにはexamination固有の構成のみを書く。
+共通仕様（`reusable-ci.yml` / `reusable-cd.yml`）は [dev-standards の CI/CD パイプライン仕様](https://github.com/bamiyanapp/dev-standards/blob/main/docs/ci-cd/cicd-security/cicd-pipeline-specification/README.md) を参照する。本ドキュメントにはexamination固有の構成のみを書く。
 
 ## CIワークフロー（`.github/workflows/ci.yml`）
 
