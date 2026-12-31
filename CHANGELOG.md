@@ -1,3 +1,10 @@
+## [1.189.2](https://github.com/bamiyanapp/examination/compare/v1.189.1...v1.189.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @fontsource/m-plus-rounded-1c to v6 ([23d479f](https://github.com/bamiyanapp/examination/commit/23d479fcbb0e38b476011dc42c5df03b0a80040f))
+
 ## [1.189.1](https://github.com/bamiyanapp/examination/compare/v1.189.0...v1.189.1) (2026-12-24)
 
 
