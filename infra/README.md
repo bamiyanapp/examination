@@ -22,7 +22,7 @@ Issue #6（AWS配信基盤: S3 + CloudFront + Cognito Google認証）のイン�
 
 ## 運用監視（Lambdaのサイレント障害検知、[Issue #604](https://github.com/bamiyanapp/examination/issues/604)）
 
-`bot-stack`の各Lambda関数（`lineWebhook`・`voiceChat`等8関数）にCloudWatch Alarmを設定している。`dev-standards/docs/ops-monitoring-pattern.md`参考の構成である。`Errors`メトリクスが5分間に1件以上で発火する。
+`bot-stack`の各Lambda関数（`lineWebhook`・`voiceChat`等8関数）にCloudWatch Alarmを設定している。`dev-standards/docs/backend/ops-integration/ops-monitoring-pattern/README.md`参考の構成である。`Errors`メトリクスが5分間に1件以上で発火する。
 
 通知先はSNS Topic（`OpsAlertTopic`）経由。運用監視専用のLINE Botチャンネルが未整備なため、暫定でメール（SNSのEmail protocol、`cd.yml`の`OPS_ALERT_EMAIL`）を通知先にしている（[Issue #604](https://github.com/bamiyanapp/examination/issues/604)）。LINEチャンネル整備後は`OpsAlertEmailSubscription`のProtocol/Endpointを切り替える想定。
 
