@@ -7,9 +7,12 @@
 // Cookieの注入そのものは、dev-standardsの共有の部品（loginWithCookies）に任せる。Cookie名（refresh_token）だけを、
 // ここで渡す（examination#722）。app/配下のE2E導入アプリ間で共通のため、app-shared/e2e/からsymlinkで共有する
 // 共有の部品は、同じ場所のsymlink（auth.shared.js）から読む（理由は、playwright.config.base.js と同じ）
+import { installApiRetry } from "./apiRetry.js";
 import { loginWithCookies } from "./auth.shared.js";
 
 export async function loginAsE2ETestUser(context) {
+  // すべてのテストが最初にここを通るため、API呼び出しの429・5xxの再試行も、ここで入れる（examination#1389）
+  await installApiRetry(context, { baseURL: process.env.E2E_BASE_URL });
   await loginWithCookies(context, {
     baseURL: process.env.E2E_BASE_URL,
     cookies: { refresh_token: process.env.E2E_REFRESH_TOKEN },
