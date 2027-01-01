@@ -16,4 +16,4 @@ permissions:
 
 jobs:
   codeql:
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-codeql.yml@v2.315.3
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-codeql.yml@v2.317.0
