@@ -14,6 +14,7 @@ frontend/backendの固定ディレクトリ構成を持たない。そのため�
 - `packages`: 各アプリと、`infra/bot-stack`・`infra/site-stack`を、matrixで、lint・test（・buildのあるもの）の対象にする。カバレッジのしきい値（`coverage_threshold`）は、パッケージごとに、実測の最小値を下回らない範囲で、ラチェット方式で設定する
 - `e2e_packages`・`enable_e2e_test`・`enable_e2e_path_selection`: E2Eは、デプロイ済みの本番に対して実行する。変更に関係するアプリだけ実行する。
 - `e2e_max_parallel`: Lambdaの同時実行の上限（10）を超えないよう、E2Eの並列数を絞る（[Issue #1094](https://github.com/bamiyanapp/examination/issues/1094)・[#1099](https://github.com/bamiyanapp/examination/issues/1099)）。E2Eのカバレッジ閾値（`coverage_threshold`・`e2e_coverage_threshold`）は、実測の最小値を下回らない範囲で、引き上げていく（[Issue #465](https://github.com/bamiyanapp/examination/issues/465)）
+- E2EのAPI呼び出しの再試行: 429はすべてのメソッド、5xxは読み取り（GET・HEAD）だけを、最大3回、再試行する（`app-shared/e2e/apiRetry.js`。[Issue #1389](https://github.com/bamiyanapp/examination/issues/1389)）
 - `enable_standards_check`: `dev-standards` submoduleのsymlink欠落・`.gitignore`の内容乖離を検知する
 - 検査（コード）: コード重複・シークレット・メール直書き・DynamoDBの保護・IAM
 - 検査（配信・文書）: セキュリティヘッダー・CDNフォント・依存更新のリスク・textlint・mermaid図（`mermaid_doc_paths`）
